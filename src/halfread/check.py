@@ -93,10 +93,10 @@ def _reader_lines(document: Document, reply: str) -> list[str]:
     whole = _squash(document.text).casefold()
     spoken = []
     for line in map(_squash, _unmarked(reply).splitlines()):
-        folded = _plain(line)
         # Only a line that reads like a warning matters. Testing that first keeps long replies fast.
-        if not _is_notice(line) or folded in own or folded in whole:
+        if not _is_notice(line):
             continue
+        folded = _plain(line)
         for text in sorted((x for x in own if x in folded), key=len, reverse=True):
             line = re.sub(re.escape(text), "\n", line, flags=re.I)
         spoken += [part for part in map(_squash, line.split("\n")) if part and _plain(part) not in whole]

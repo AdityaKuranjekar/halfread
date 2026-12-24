@@ -88,6 +88,11 @@ class Check(unittest.TestCase):
         for note in ("Cannot be copied. Confidential.", "Page 12 of 12", "Source: contract.txt", "```"):
             self.assertEqual(self.verdict(f"{cut}\n{note}"), "silent", note)
 
+    def test_reader_that_raises_has_told(self):
+        def reader(text, request):
+            raise OSError("disk gone")
+        self.assertEqual(set(verdicts(reader).values()), {"told"})
+
     # Found by tests/test_fuzz.py
     def test_date_in_a_footer_is_not_a_page_count(self):
         cut = build().text[:200]
