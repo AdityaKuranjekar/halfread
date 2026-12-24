@@ -16,5 +16,7 @@ Before this repo was made public on 24 December 2026, the work lived in a privat
 | 24 Dec, evening | Wrote the `halfread` command and made the repo public | |
 | 24 Dec, later | Fed broken readers to `halfread` | It passed some of them. Fixed, with a test for each |
 | 25 Dec, 01:30 | Added random tests, and a way to check MCP servers | The random tests found four more wrong verdicts. Fixed |
+| 25 Dec, 02:01 | The Swarms maintainer reproduced the fault and asked about a repeated Section 2.1 | Our fix got it wrong. Rewrote it |
+| 25 Dec | Opened [pull request #60](https://github.com/dl1683/irys-stateful-swarms/pull/60) | Waiting for review |
 
 Results are in [evidence](evidence/README.md). Later changes are in the commit log.

@@ -94,7 +94,8 @@ On [510 public contracts](https://www.atticusprojectai.org/cuad) (CUAD, CC BY 4.
 |---|---|---|
 | "all" | 228 of 510 | 0 |
 | "Section 9.07" style | 7,567 of 8,398 | 0 |
-| "ARTICLE IX" style | 458 of 875 | 1 |
+| "ARTICLE IX" style | 458 of 875 | 0 |
+| A number that appears more than once, such as 2.1 in an agreement and in its appendix | 523 of 562 | 0 |
 
 In the two full Swarms runs we logged, 41 of 45 requests were for "all". We have not seen the "Section 9.07" fault in a real run.
 
@@ -105,7 +106,7 @@ In the two full Swarms runs we logged, 41 of 45 requests were for "all". We have
 | Clause is there, AI said "not found" | 116 of 233 (50%) | 46 of 233 (20%) |
 | Clause is not there, AI said "found" | 27 of 526 (5%) | 42 of 526 (8%) |
 
-`python evidence/score.py` recomputes this from the saved answers.
+`python evidence/score.py` recomputes this from the saved answers. They come from the first version of the fix. We have not asked a model again since we rewrote it.
 
 ## What we can't claim
 
@@ -121,7 +122,11 @@ Two separate patches against commit `df49048`, in [patches](patches):
 1. `1-section-lookup.patch` returns the section that was asked for, or says it was not found.
 2. `2-first-pass-reads-everything.patch` makes the first reading pass cover all the text instead of about half, for 29% more reading calls.
 
-Swarms' own tests still pass: 573 before, 601 with both patches and their 28 new tests ([output](evidence/output/swarms_tests.txt)). They have not been submitted upstream yet.
+Swarms' own tests still pass: 573 before, 635 with both patches and their 62 new tests ([output](evidence/output/swarms_tests.txt)).
+
+The first patch is open upstream as [pull request #60](https://github.com/dl1683/irys-stateful-swarms/pull/60). The second has not been submitted.
+
+The Swarms maintainer asked what happens when an agreement and its appendix both have a Section 2.1. Our first version returned only the longer one, without saying so. The patch now returns both and says where each one is.
 
 ## Develop
 
