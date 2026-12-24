@@ -1,0 +1,59 @@
+# Evidence
+
+For tests 1 to 4 we wrote the pass marks into the script before running it. The `.sha256` files hold the checksums of the scripts included here.
+
+## 1. Every section of 510 contracts: passed
+
+`k_every_section.py`, no AI. "Wrong and silent" means wrong text and no warning line.
+
+| Request | Asked | Original | With the fix |
+|---|---|---|---|
+| "all" | 510 | 228 (45%) | 0 |
+| "Section 9.07" | 8,398 | 7,567 (90%) | 0 |
+| "9.07" | 8,398 | 584 (7%) | 0 |
+| "ARTICLE IX" | 875 | 458 (52%) | 1 |
+| the full heading | 11,701 | 0 | 7 (0.1%) |
+
+- The fix does slightly worse on full headings. Those 7 are near-identical repeated headings.
+- We changed the fix once after the first run, so that "Section 10.2" no longer matches "Exhibit 10.2".
+
+## 2. 100 random contracts, one small model: passed
+
+`j_random.py`, saved answers in `j_results.json`, recomputed by `score.py`.
+
+- Wrong "not found" fell from 116 to 46 of 233. That is 30 points; the mark was at least 15.
+- Wrong "found" rose from 27 to 42 of 526. That is 3 points; the limit was 10.
+
+Limits: one small local model (qwen3.5:4b), one answer per version, one worker call. It counts only clauses that start in the first 24,000 characters. In a full Swarms run, other workers may still find a clause that one worker missed.
+
+## 3. Full Swarms runs with Gemini: FAILED
+
+`h_fixed.py`, two contracts chosen because the fault affects them, one run each way. It passed 2 of 4 marks.
+
+| Mark | Original | Fixed | |
+|---|---|---|---|
+| Clauses reported with a real quote, higher on both contracts | 0 of 8 and 1 of 5 | 5 of 8 and 0 of 5 | failed |
+| Invented long quotes, at least 25 points lower | 50 of 52 (96%) | 87 of 104 (84%) | failed |
+| First verdict right, at least 3 more | 12 of 20 | 16 of 20 | passed |
+| Absent clauses first called found, at most 1 more | 0 | 1 | passed |
+
+- This used an earlier version of the fix, which also changed how "not found" notes were stored. We removed that part later.
+- One fixed run hit its cost cap with no answer and was repeated once with a higher cap and fewer sections written at once.
+- So getting the right text to the workers did not stop this model from inventing quotes.
+
+The run logs are not included, so this table can't be recomputed from this repo.
+
+## 4. "Not found outvotes found": FAILED
+
+We thought a worker that found a clause was often outvoted by workers that had not seen it. On 10 new contracts a find was lost in 1. We dropped the idea.
+
+## 5. Do other tools have this fault?
+
+We ran 15 other open-source reading tools, picked by hand for popularity, so this is not a rate.
+
+- None matched a heading by letters inside a word, or fell back to the start of the document without saying so.
+- 10 warned or returned an error in the cases we tried. Among them: the MCP fetch server, PageIndex, deepagents and basic-memory.
+- 4 had a different silent fault. We don't name them here because their authors have not all been told.
+- For the last one, the question did not apply.
+
+Some of these were run with a stand-in model, client or database.
