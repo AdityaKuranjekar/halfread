@@ -2,9 +2,9 @@
   font: 16px/1.5 "Segoe UI", system-ui, sans-serif; color: var(--ink); background: var(--page); }
 * { box-sizing: border-box; }
 body { margin: 0 auto; max-width: 1240px; padding: 24px 24px 48px; }
-h1 { font-size: clamp(1.6rem, 3.4vw, 2.5rem); line-height: 1.15; letter-spacing: -.01em; font-weight: 600; margin: 0 0 8px; text-wrap: balance; }
-h1 span { overflow-wrap: anywhere; }
-h2 { font-size: 1.05rem; margin: 0; }
+h1, .big { font-size: clamp(1.6rem, 3.4vw, 2.5rem); line-height: 1.15; letter-spacing: -.01em; font-weight: 600; margin: 0 0 8px; text-wrap: balance; }
+.big span { overflow-wrap: anywhere; }
+h2:not(.big) { font-size: 1.05rem; margin: 0; }
 p { margin: 0; max-width: 72ch; }
 nav { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-bottom: 16px; }
 nav b { font-weight: 600; margin-right: auto; }
@@ -44,7 +44,7 @@ mark { background: var(--lit); color: var(--ink); }
 #random b + b { margin-left: 16px; }
 #random .n { color: var(--soft); }
 #answers { margin-top: 48px; display: grid; gap: 12px; }
-#answers h2, #random h2 { font-size: 1.3rem; }
+#answers h2, #random h2, #reveal h2 { font-size: 1.3rem; }
 .scroll { overflow-x: auto; }
 table { border-collapse: collapse; width: 100%; max-width: 760px; }
 th, td { text-align: left; padding: 8px 16px 8px 0; border-bottom: 1px solid var(--line); }
@@ -59,7 +59,20 @@ dialog form { display: grid; gap: 10px; }
 textarea { width: 100%; resize: vertical; }
 .row { display: flex; flex-wrap: wrap; gap: 8px; }
 [hidden] { display: none !important; }
+#play { max-width: 760px; padding: 24px 0 48px; }
+blockquote { margin: 24px 0; padding: 20px 24px; background: var(--lit); border-radius: 6px; font: 20px/1.6 Georgia, "Times New Roman", serif; }
+.question { font-size: 1.3rem; font-weight: 600; margin-bottom: 16px; }
+#play .row button:first-child { background: var(--ink); color: #fff; border-color: var(--ink); }
+#play .row button:first-child:hover { background: #333c48; }
+.plain { border-color: transparent; color: var(--soft); text-decoration: underline; }
+#reveal { outline: none; }
+#reveal h2 { color: var(--bad); font-size: 1.6rem; }
+.unseen { background: var(--unsent); }
+.unseen b { display: block; margin-bottom: 8px; font: 600 1rem/1.5 "Segoe UI", system-ui, sans-serif; }
+#reveal u { font-weight: 600; text-decoration-thickness: 3px; text-underline-offset: 3px; }
+#result { border-top: 1px solid var(--line); padding-top: 32px; }
 @media (max-width: 760px) {
+  blockquote { font-size: 17px; padding: 16px; }
   body { padding: 20px 16px 40px; }
   #panes { grid-template-columns: 1fr; }
   .view { height: 26vh; }

@@ -3,14 +3,36 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>halfread: what did the AI get?</title>
+<title>halfread: be the AI for 20 seconds</title>
 <meta name="description" content="An AI worker asked for all of a contract. See which part it was handed, before and after a fix to Stateful Swarms.">
+<meta property="og:title" content="Be the AI for 20 seconds">
+<meta property="og:description" content="You asked for the whole contract. Can you answer one question about it?">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://adityakuranjekar.github.io/halfread/">
+<meta property="og:image" content="https://adityakuranjekar.github.io/halfread/card.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<nav><b>halfread</b><a href="https://github.com/AdityaKuranjekar/halfread">Check your own reader</a><a href="https://github.com/AdityaKuranjekar/halfread/tree/main/evidence">All results, with the failed ones</a></nav>
+
+<section id="play" aria-labelledby="t0">
+  <h1 id="t0">Be the AI for 20 seconds</h1>
+  <p class="lede">You need to answer a question about a contract. You ask your tool for <b>all</b> of it. This is what comes back.</p>
+  <blockquote id="handed"></blockquote>
+  <p class="question">Does the contract let one company check the other’s books?</p>
+  <p class="row"><button type="button" data-answer="no">Not found in the contract</button><button type="button" data-answer="yes">Yes, it does</button><button type="button" class="plain" data-answer="skip">Skip to the answer</button></p>
+  <div id="reveal" tabindex="-1" hidden>
+    <h2 id="verdict"></h2>
+    <p id="because"></p>
+    <blockquote class="unseen"><b>In the contract, but never shown to you</b><span id="unseen"></span></blockquote>
+    <p>You asked for “all”. The tool looked for those three letters, found them in “sh<u>all</u>”, and gave you that one clause: 1% of the contract, with no warning.</p>
+  </div>
+</section>
+
+<div id="result" hidden>
 <header>
-  <nav><b>halfread</b><a href="https://github.com/AdityaKuranjekar/halfread">Check your own reader</a><a href="https://github.com/AdityaKuranjekar/halfread/tree/main/evidence">All results, with the failed ones</a></nav>
-  <h1>An AI worker asked for “<span id="asked">all</span>”. This is what it got.</h1>
+  <h2 class="big">An AI worker asked for “<span id="asked">all</span>”. This is what it got.</h2>
   <p class="lede" id="lede"></p>
   <form id="ask">
     <label for="request">The worker asks for</label>
@@ -41,7 +63,7 @@
 
 <section id="answers" aria-labelledby="t3">
   <h2 id="t3">The same question, asked with each version of the text</h2>
-  <p>We asked a small AI model whether this contract has each clause. A lawyer-labelled dataset says which are really there.</p>
+  <p>We asked a small AI model whether this contract has each clause. Lawyers had already marked which ones are really there.</p>
   <div class="scroll"><table><thead><tr><th scope="col">Clause</th><th scope="col">In the contract?</th><th scope="col">AI, before</th><th scope="col">AI, after</th></tr></thead><tbody></tbody></table></div>
   <p>We chose this contract because it shows the fault clearly. The next numbers come from 100 contracts picked at random.</p>
 </section>
@@ -53,6 +75,8 @@
     <div><dt>Absent clauses the AI wrongly said were there</dt><dd><b>5%</b> before <b>8%</b> after</dd><dd class="n">27 of 526, then 42 of 526. This got slightly worse.</dd></div>
   </dl>
 </section>
+
+</div>
 
 <footer>
   <p>This page copies the section rules of IRYS’s open-source Stateful Swarms. It does not run Swarms and calls no AI. In a full run, other workers may still find a clause that one worker missed.</p>

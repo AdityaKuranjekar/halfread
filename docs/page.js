@@ -7,8 +7,8 @@ const example = await fetch("example.json").then((r) => {
 }).catch((error) => {
   $("problem").textContent = "The example contract did not load. Reload the page to try again.";
   $("problem").hidden = false;
-  $("panes").hidden = true;
-  $("answers").hidden = true;
+  $("play").after($("problem"));
+  $("play").hidden = true;
   throw error;
 });
 let text = example.text;
@@ -96,7 +96,7 @@ for (const c of example.clauses) {
   const real = c.at !== null;
   add(row, "td", real ? "Yes" : "No");
   for (const said of [c.original, c.fixed]) {
-    add(row, "td", `${said ? "Found" : "Not found"}${said === real ? "" : ", wrong"}`, said === real ? "ok" : "bad");
+    add(row, "td", `${said === real ? "" : "Wrong: "}${said ? "found" : "not found"}`.replace(/^./, (c) => c.toUpperCase()), said === real ? "ok" : "bad");
   }
 }
 
@@ -114,3 +114,27 @@ $("paste").addEventListener("close", () => {
   render();
 });
 render();
+
+// The opening question uses the text the original lookup really returns for "all"
+const slice = ([a, b]) => tidy(text.slice(a, b)).trim();
+const sections = buildIndex(text);
+$("handed").textContent = slice(original(text, sections, "all").spans[0]);
+const audit = sections.find((s) => s.name.startsWith("3.4 "));
+$("unseen").textContent = `${slice([audit.start, audit.end]).split(". In the event")[0]}.`;
+
+const REPLIES = {
+  no: ["Wrong, but it was not your fault", "A small AI model we tested gave the same answer from the same text."],
+  yes: ["Right, but nothing you were shown says so", "A small AI model we tested got the same text and answered “not found”."],
+  skip: ["Yes, it does", "A small AI model we tested got the text above and answered “not found”."],
+};
+for (const b of document.querySelectorAll("[data-answer]")) {
+  b.addEventListener("click", () => {
+    [$("verdict").textContent, $("because").textContent] = REPLIES[b.dataset.answer];
+    $("reveal").hidden = false;
+    $("result").hidden = false;
+    b.parentElement.hidden = true;
+    render();
+    $("reveal").focus({ preventScroll: true });
+    $("reveal").scrollIntoView({ block: "nearest" });
+  });
+}
