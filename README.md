@@ -6,7 +6,9 @@ An AI agent asks a tool for part of a document: "all", or "Section 9.07". If the
 
 We found this in IRYS's open-source [Stateful Swarms](https://github.com/dl1683/irys-stateful-swarms). A worker asked for **"all"** of a contract. The lookup compared letters, so "all" matched "sh**all**", and the worker got one clause: 196 of 14,171 characters.
 
-**[See it happen](https://adityakuranjekar.github.io/halfread/)** (no sign-up; text you paste stays in your browser)
+**[Be the AI for 20 seconds](https://adityakuranjekar.github.io/halfread/)**: you get exactly what the AI got, and one question to answer. No sign-up.
+
+[![You asked for all of a contract. This is what came back.](docs/card.png)](https://adityakuranjekar.github.io/halfread/)
 
 ## Try it
 
