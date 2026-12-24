@@ -1,0 +1,170 @@
+diff --git a/src/swarm/__init__.py b/src/swarm/__init__.py
+index a1632fe..3fc4d55 100644
+--- a/src/swarm/__init__.py
++++ b/src/swarm/__init__.py
+@@ -30,7 +30,7 @@ from .models import (
+     gen_entry_id,
+ )
+ from .orchestrator import run_orchestrator
+-from .section_index import build_section_index
++from .section_index import build_section_index, first_pass_ranges
+ from .signals import prioritize_signals
+ from .source_claims import (
+     source_claim_verification_enabled,
+@@ -838,11 +838,9 @@ def _execute_initial_reading(blackboard: Blackboard, task: Task,
+                     f"from this document."
+                 )
+ 
+-        for section in ds.section_index.sections:
+-            if section.level > 2:
+-                continue
++        for section in first_pass_ranges(ds.text, ds.section_index):
+             text = ds.text[section.start_char:section.end_char]
+-            if len(text.strip()) < 50:
++            if not text.strip():
+                 continue
+             if len(text) <= CHUNK_SIZE:
+                 read_tasks.append({
+@@ -855,7 +853,7 @@ def _execute_initial_reading(blackboard: Blackboard, task: Task,
+                 offset = 0
+                 while offset < len(text):
+                     chunk = text[offset:offset + CHUNK_SIZE]
+-                    if len(chunk.strip()) < 50:
++                    if not chunk.strip():
+                         break
+                     chunk_idx += 1
+                     read_tasks.append({
+@@ -938,6 +936,11 @@ Return JSON: {{"findings": [...]}}"""
+                         if " (part " in sec_name:
+                             parent = sec_name.split(" (part ")[0]
+                             ds.mark_section_read(parent)
++        # Sub-sections were read with the section above them
++        for ds in blackboard.documents:
++            if any(rt["doc_name"] == ds.name for rt in read_tasks):
++                for section in ds.section_index.sections:
++                    ds.mark_section_read(section.name)
+ 
+     return all_entries, total_tokens
+ 
+diff --git a/src/swarm/section_index.py b/src/swarm/section_index.py
+index d8ca074..6656f26 100644
+--- a/src/swarm/section_index.py
++++ b/src/swarm/section_index.py
+@@ -40,6 +40,33 @@ def build_section_index(text: str) -> SectionIndex:
+     return SectionIndex(sections=sections)
+ 
+ 
++def first_pass_ranges(text: str, index: SectionIndex) -> list[SectionRange]:
++    """Split the whole text into level 1-2 reading ranges with nothing left out.
++
++    Deeper sections (e.g. "9.07 Governing Law") are read with the article above
++    them, and text before the first heading becomes its own range.
++    """
++    top = [s for s in index.sections if s.level <= 2]
++    first = top[0].start_char if top else len(text)
++    ranges: list[SectionRange] = []
++    if text[:first].strip():
++        ranges.append(SectionRange("Opening text", 0, first, 1))
++    for k, s in enumerate(top):
++        start = s.start_char if ranges else 0
++        end = top[k + 1].start_char if k + 1 < len(top) else len(text)
++        if ranges and end - start < 50:  # e.g. a line of a table of contents
++            last = ranges[-1]
++            ranges[-1] = SectionRange(last.name, last.start_char, end, last.level)
++        else:
++            ranges.append(SectionRange(s.name, start, end, s.level))
++    seen: dict[str, int] = {}
++    for r in ranges:
++        seen[r.name] = seen.get(r.name, 0) + 1
++        if seen[r.name] > 1:
++            r.name = f"{r.name} [{seen[r.name]}]"
++    return ranges
++
++
+ _WHOLE_DOCUMENT = {
+     "all", "full", "all sections", "all text", "document", "full document", "full text",
+     "entire document", "entire text", "entire contract", "whole document", "whole contract",
+@@ -78,6 +105,10 @@ def _find_spans(text: str, index: SectionIndex, wanted: str) -> tuple[list[tuple
+     exact = [i for i, name in enumerate(names) if name and name == words]
+     if exact:
+         return [longest(exact)], []
++    # Names made up by the first pass: "Opening text", "ARTICLE I [2]"
++    for r in first_pass_ranges(text, index):
++        if r.name.lower() == wanted.lower():
++            return [(r.start_char, r.end_char)], []
+     spans, missing = [], []
+     for m in _REFERENCE.finditer(wanted):
+         if m[3]:  # "Section 9.07" or "9.07 Governing Law" -> the heading numbered 9.07
+diff --git a/tests/test_first_pass_coverage.py b/tests/test_first_pass_coverage.py
+new file mode 100644
+index 0000000..ae5caef
+--- /dev/null
++++ b/tests/test_first_pass_coverage.py
+@@ -0,0 +1,67 @@
++"""The first reading pass must not skip any text."""
++import json
++import threading
++
++import src.swarm as swarm
++from src.swarm.blackboard import Blackboard
++from src.swarm.models import DocumentStatus, ModelResult, Task
++from src.swarm.section_index import build_section_index, first_pass_ranges, resolve_section_text
++
++CONTRACT = """This Agreement is made between Alpha Inc. and Beta LLC on January 5, 2020.
++
++ARTICLE I
++ARTICLE IX
++ARTICLE I
++DEFINITIONS
++1.01 Terms. The following terms shall have the meanings given below in this Agreement.
++1.02 Notices. Notices are sent by post to the address on the first page.
++ARTICLE IX
++MISCELLANEOUS
++9.07 Governing Law. This Agreement is governed by the laws of New Jersey.
++"""
++
++
++def test_ranges_cover_every_character_once_with_unique_names():
++    ranges = first_pass_ranges(CONTRACT, build_section_index(CONTRACT))
++    assert ranges[0].start_char == 0 and ranges[-1].end_char == len(CONTRACT)
++    assert all(a.end_char == b.start_char for a, b in zip(ranges, ranges[1:]))
++    assert len({r.name for r in ranges}) == len(ranges)
++
++
++def test_a_worker_can_ask_for_every_range_by_its_name():
++    text = CONTRACT + "ARTICLE IX\nA second article with the same number, long enough to be its own range here.\n"
++    index = build_section_index(text)
++    names = [r.name for r in first_pass_ranges(text, index)]
++    assert "Opening text" in names and any(n.endswith("[2]") for n in names)
++    assert "Alpha Inc." in resolve_section_text(text, index, "Opening text")
++    assert "second article" in resolve_section_text(text, index, "ARTICLE IX [2]")
++
++
++def test_plain_text_without_headings_is_one_range():
++    text = "Just a letter with no headings."
++    assert [(r.start_char, r.end_char) for r in first_pass_ranges(text, build_section_index(text))] == [(0, len(text))]
++
++
++def test_every_line_reaches_a_reader():
++    prompts, lock = [], threading.Lock()
++
++    class Caller:
++        def complete(self, prompt, *, max_tokens=8192, temperature=0.05, json_mode=True):
++            with lock:
++                prompts.append(prompt)
++            return ModelResult(json.dumps({"findings": []}), 1, 1, 2, "fake", 1)
++
++    doc = DocumentStatus(id="d", name="c.txt", text=CONTRACT, section_index=build_section_index(CONTRACT))
++    doc.sections_unread = [s.name for s in doc.section_index.sections]
++    board = Blackboard(task_instruction="t", documents=[doc])
++    swarm._execute_initial_reading(board, Task(instruction="t", documents=[]), Caller())
++    sent = "\n".join(prompts)
++    assert [x for x in CONTRACT.splitlines() if x.strip() and x not in sent] == []
++    assert doc.sections_unread == [] and doc.read_status == "fully_read"
++
++
++def test_clauses_are_read_under_their_own_article():
++    ranges = first_pass_ranges(CONTRACT, build_section_index(CONTRACT))
++    by_name = {r.name: CONTRACT[r.start_char:r.end_char] for r in ranges}
++    assert "1.01 Terms" in by_name["ARTICLE I"]
++    assert "New Jersey" in by_name["ARTICLE IX"]
