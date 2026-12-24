@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>halfread: what did the AI get?</title>
+<meta name="description" content="An AI worker asked for all of a contract. See which part it was handed, before and after a fix to Stateful Swarms.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <nav><b>halfread</b><a href="https://github.com/AdityaKuranjekar/halfread">Check your own reader</a><a href="https://github.com/AdityaKuranjekar/halfread/tree/main/evidence">All results, with the failed ones</a></nav>
+  <h1>An AI worker asked for “<span id="asked">all</span>”. This is what it got.</h1>
+  <p class="lede" id="lede"></p>
+  <form id="ask">
+    <label for="request">The worker asks for</label>
+    <input id="request" value="all" autocomplete="off" spellcheck="false" maxlength="120">
+    <button>Show</button>
+    <span class="tries">or try <button type="button" data-ask="Section 10.1">Section 10.1</button>
+    <button type="button" data-ask="Sections 8.2, 10.1">Sections 8.2, 10.1</button></span>
+    <button type="button" class="own" id="own">Use my own text</button>
+  </form>
+</header>
+
+<p class="legend"><span class="key lit">Highlighted</span> text was handed to the worker. Grey text was not.</p>
+<p id="problem" role="alert" hidden></p>
+<noscript><p>This page needs JavaScript to draw the comparison. On the example contract, a worker that asked for “all” got 196 of 14,171 characters.</p></noscript>
+<main id="panes">
+  <section class="pane" id="original" aria-labelledby="t1">
+    <h2 id="t1">Before the fix</h2>
+    <p class="got"></p><p class="why"></p>
+    <div class="view"><div class="doc" tabindex="0" role="region" aria-label="Contract, before the fix"></div><div class="map" aria-hidden="true"></div></div>
+  </section>
+  <section class="pane" id="fixed" aria-labelledby="t2">
+    <h2 id="t2">After the fix</h2>
+    <p class="got"></p><p class="why"></p>
+    <div class="view"><div class="doc" tabindex="0" role="region" aria-label="Contract, after the fix"></div><div class="map" aria-hidden="true"></div></div>
+  </section>
+</main>
+<p class="limit">This shows what the worker was handed. It does not show that the AI read it well or answered correctly.</p>
+
+<section id="answers" aria-labelledby="t3">
+  <h2 id="t3">The same question, asked with each version of the text</h2>
+  <p>We asked a small AI model whether this contract has each clause. A lawyer-labelled dataset says which are really there.</p>
+  <div class="scroll"><table><thead><tr><th scope="col">Clause</th><th scope="col">In the contract?</th><th scope="col">AI, before</th><th scope="col">AI, after</th></tr></thead><tbody></tbody></table></div>
+  <p>We chose this contract because it shows the fault clearly. The next numbers come from 100 contracts picked at random.</p>
+</section>
+
+<section id="random" aria-labelledby="t5">
+  <h2 id="t5">On 100 random contracts</h2>
+  <dl>
+    <div><dt>Real clauses the AI wrongly said were not there</dt><dd><b>50%</b> before <b>20%</b> after</dd><dd class="n">116 of 233, then 46 of 233</dd></div>
+    <div><dt>Absent clauses the AI wrongly said were there</dt><dd><b>5%</b> before <b>8%</b> after</dd><dd class="n">27 of 526, then 42 of 526. This got slightly worse.</dd></div>
+  </dl>
+</section>
+
+<footer>
+  <p>This page copies the section rules of IRYS’s open-source Stateful Swarms. It does not run Swarms and calls no AI. In a full run, other workers may still find a clause that one worker missed.</p>
+  <p>Contract: <a href="https://www.atticusprojectai.org/cuad">CUAD, The Atticus Project</a>, CC BY 4.0. Model: qwen3.5:4b, one answer per contract and version.</p>
+</footer>
+
+<dialog id="paste" aria-labelledby="t4">
+  <form method="dialog">
+    <h2 id="t4">Use my own text</h2>
+    <p>Paste a contract as plain text. It stays in this browser tab and is not sent anywhere.</p>
+    <label for="mine">Contract text</label>
+    <textarea id="mine" rows="12"></textarea>
+    <p class="row"><button value="use" class="main">Show what it got</button><button value="example">Back to the example</button><button value="cancel" formnovalidate>Cancel</button></p>
+  </form>
+</dialog>
+<script type="module" src="page.js"></script>
+</body>
+</html>
