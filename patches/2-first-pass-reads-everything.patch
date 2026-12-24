@@ -47,10 +47,10 @@ index a1632fe..3fc4d55 100644
      return all_entries, total_tokens
  
 diff --git a/src/swarm/section_index.py b/src/swarm/section_index.py
-index d8ca074..6656f26 100644
+index a962ca7..593d8a8 100644
 --- a/src/swarm/section_index.py
 +++ b/src/swarm/section_index.py
-@@ -40,6 +40,33 @@ def build_section_index(text: str) -> SectionIndex:
+@@ -41,6 +41,33 @@ def build_section_index(text: str) -> SectionIndex:
      return SectionIndex(sections=sections)
  
  
@@ -84,17 +84,16 @@ index d8ca074..6656f26 100644
  _WHOLE_DOCUMENT = {
      "all", "full", "all sections", "all text", "document", "full document", "full text",
      "entire document", "entire text", "entire contract", "whole document", "whole contract",
-@@ -78,6 +105,10 @@ def _find_spans(text: str, index: SectionIndex, wanted: str) -> tuple[list[tuple
-     exact = [i for i, name in enumerate(names) if name and name == words]
-     if exact:
-         return [longest(exact)], []
-+    # Names made up by the first pass: "Opening text", "ARTICLE I [2]"
-+    for r in first_pass_ranges(text, index):
-+        if r.name.lower() == wanted.lower():
-+            return [(r.start_char, r.end_char)], []
-     spans, missing = [], []
-     for m in _REFERENCE.finditer(wanted):
-         if m[3]:  # "Section 9.07" or "9.07 Governing Law" -> the heading numbered 9.07
+@@ -183,6 +210,9 @@ def resolve_section_text(text: str, index: SectionIndex, section_name: str,
+     notes: list[str] = []
+     if wanted in ("", "*") or (not is_heading and " ".join(_words(wanted)) in _WHOLE_DOCUMENT):
+         chosen = text
++    elif not is_heading and (r := next((r for r in first_pass_ranges(text, index)
++                                        if r.name.lower() == wanted.lower()), None)):
++        chosen = text[r.start_char:r.end_char]  # a name made up by the first pass, such as "ARTICLE I [2]"
+     else:
+         found, notes = _find_sections(text, index, wanted)
+         parts, covered = [], 0
 diff --git a/tests/test_first_pass_coverage.py b/tests/test_first_pass_coverage.py
 new file mode 100644
 index 0000000..ae5caef

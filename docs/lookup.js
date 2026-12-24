@@ -1,5 +1,5 @@
 // Stateful Swarms' section rules, copied from Python (src/swarm/section_index.py).
-// `original` is upstream commit df49048, `fixed` is our branch fix/section-lookup.
+// `original` is upstream commit df49048, `fixed` is our pull request #60.
 // check_parity.py compares both with the real Python code on 510 contracts.
 
 export const LIMIT = 24000;
@@ -50,7 +50,9 @@ const WHOLE = new Set([
 ]);
 const LABELS = new Set(["section", "sec", "clause"]);
 const REFERENCE = /\b(article|exhibit|schedule)s?\s+([ivxlcdm]+|\d+(?:\.\d+)*|[a-z])\b|(?<![\w.$])(\d+(?:\.\d+)+)(?![\w%])/gi;
-const OVERLAP = 2000;
+const FILLER = new Set([...LABELS, "sections", "clauses", "article", "articles", "exhibit", "exhibits",
+  "schedule", "schedules", "and", "of", "the", "in", "or", "to", "through"]);
+const RANGE = /\d\s*(?:[-\u2013\u2014]|to|through)[\s\u00a7]*(?:sections?\s*)?\d/i;
 
 // Python's repr(): picks the quote mark and escapes unusual spaces
 const quote = (name) => {
@@ -61,82 +63,134 @@ const quote = (name) => {
       return code < 256 ? `\\x${code.toString(16).padStart(2, "0")}` : `\\u${code.toString(16).padStart(4, "0")}`;
     }) + mark;
 };
-const words = (value) => value.toLowerCase().match(/[a-z0-9]+(?:\.[a-z0-9]+)*/g) ?? [];
+const words = (value) => value.toLowerCase().match(/[\p{L}\p{N}]+(?:\.[\p{L}\p{N}]+)*/gu) ?? [];
 const contains = (all, part) =>
   part.length > 0 && all.some((_, i) => part.every((w, k) => all[i + k] === w));
 const same = (a, b) => a.length === b.length && a.every((w, i) => w === b[i]);
 
-function spanOf(text, sections, i) {
-  const next = sections.slice(i + 1).find((s) => s.level <= sections[i].level);
-  return [sections[i].start, next ? next.start : text.length];
+const unique = (list) => [...new Set(list)];
+
+// Position of the next heading of the same or a higher level, where section i ends
+function nextPeer(sections, i) {
+  const k = sections.findIndex((s, n) => n > i && s.level <= sections[i].level);
+  return k < 0 ? sections.length : k;
 }
 
-function findSpans(text, sections, wanted) {
+const bodyOf = (text, s) => {
+  const all = text.slice(s.start, s.end);
+  const line = all.indexOf("\n");
+  return line < 0 ? "" : all.slice(line + 1);
+};
+
+// Drop a heading with no text when a later hit has the same heading, less a page number, and text
+function dropContentsLines(text, sections, names, hits) {
+  if (hits.length < 2) return hits;
+  const hasText = (i) => sections.slice(i, nextPeer(sections, i)).some((s) => bodyOf(text, s).trim());
+  const withText = new Set(hits.filter(hasText));
+  const last = new Map([...withText].map((i) => [names[i].join(" "), i]));
+  return hits.filter((i) => {
+    if (withText.has(i)) return true;
+    const name = names[i];
+    const titles = name.length > 2 && /^\d{1,3}$/.test(name.at(-1)) ? [name, name.slice(0, -1)] : [name];
+    return !titles.some((t) => (last.get(t.join(" ")) ?? -1) > i);
+  });
+}
+
+function repeatNote(sections, label, hits) {
+  const places = hits.slice(0, 4).map((i) => {
+    const parent = sections.slice(0, i).findLast((p) => p.level < sections[i].level);
+    return parent ? `under ${quote(parent.name.slice(0, 60))}` : `as ${quote(sections[i].name.slice(0, 60))}`;
+  });
+  if (hits.length > 4) places.push("...");
+  return `[${label.slice(0, 60)} appears ${hits.length} times, in this order: ${places.join("; ")}.]`;
+}
+
+// Words of the request that no returned section accounts for, such as IX in "Articles I and IX"
+function unmatchedWords(text, sections, wanted, found) {
+  const returned = new Set(found.flatMap((i) => words(sections[i].name)));
+  const others = new Set(sections.flatMap((s, i) => (found.includes(i) ? [] : words(s.name))));
+  const titles = found.map((i) => {
+    const opening = words(`${sections[i].name}\n${bodyOf(text, sections[i]).trimStart().slice(0, 200)}`);
+    return opening.slice(/^\p{L}+$/u.test(opening[0]) ? 2 : 1).filter((w) => !FILLER.has(w));
+  });
+  const request = wanted.replace(/\([a-z0-9]{1,4}\)/gi, " ").replace(REFERENCE, "\n");
+  return request.split("\n").flatMap((part) => {
+    const asked = words(part).filter((w) => !FILLER.has(w));
+    const repeated = Math.max(...titles.map((t) => {
+      const k = asked.findIndex((w, n) => t[n] !== w);
+      return k < 0 ? asked.length : k;
+    }));
+    const isList = /^\s*(?:[,;&/]|and\b|or\b)/i.test(part);
+    return asked.filter((w, n) => (n < repeated ? isList && others.has(w) : isList || others.has(w) || !returned.has(w)));
+  });
+}
+
+function findSections(text, sections, wanted) {
   const names = sections.map((s) => words(s.name));
-  const longest = (hits) => hits.map((i) => spanOf(text, sections, i))
-    .reduce((best, x) => (x[1] - x[0] > best[1] - best[0] ? x : best));
   const where = (test) => names.flatMap((n, i) => (test(n) ? [i] : []));
+  const real = (hits) => dropContentsLines(text, sections, names, hits);
+  const request = words(wanted);
+  const exact = where((n) => n.length > 0 && same(n, request));
+  const asked = exact.length ? [[wanted, exact]] : [...wanted.matchAll(REFERENCE)].map((m) => [m[0], m[3]
+    ? where((n) => (LABELS.has(n[0]) ? n[1] : n[0]) === m[3])
+    : where((n) => n[0] === m[1].toLowerCase() && n[1] === m[2].toLowerCase())]);
 
-  const asked = words(wanted);
-  const exact = where((n) => n.length > 0 && same(n, asked));
-  if (exact.length) return { spans: [longest(exact)], notes: [] };
-
-  const found = [];
-  const missing = [];
-  for (const m of wanted.matchAll(REFERENCE)) {
-    const hits = m[3]
-      ? where((n) => n[0] === m[3] || (LABELS.has(n[0]) && n[1] === m[3]))
-      : where((n) => n[0] === m[1].toLowerCase() && n[1] === m[2].toLowerCase());
-    if (hits.length) found.push(longest(hits));
-    else missing.push(m[0]);
+  let found = [];
+  const notes = [];
+  for (const [label, all] of asked) {
+    const hits = real(all);
+    if (hits.length > 1) notes.push(repeatNote(sections, label, hits));
+    found.push(...hits);
   }
   if (found.length) {
-    const unique = found.filter((a, i) => found.findIndex((b) => same(a, b)) === i)
-      .sort((a, b) => a[0] - b[0] || a[1] - b[1]);
-    return {
-      spans: unique.filter((a) => !unique.some((b) => !same(a, b) && b[0] <= a[0] && a[1] <= b[1])),
-      notes: missing.length ? [`[Not found: ${missing.join(", ")}.]`] : [],
-    };
+    found = unique(found).sort((a, b) => a - b);
+    if (!exact.length) {
+      const missing = [...asked.filter(([, hits]) => !hits.length).map(([label]) => label),
+        ...unmatchedWords(text, sections, wanted, found)];
+      if (missing.length) notes.push(`[Not found: ${unique(missing).join(", ")}.]`);
+      if (RANGE.test(wanted)) notes.push("[Ranges are not expanded: only the sections named are included.]");
+    }
+    return { found, notes: unique(notes) };
   }
-  const near = where((n) => contains(asked, n));
-  const i = near.length
-    ? near.reduce((best, k) => (names[k].length > names[best].length ? k : best))
-    : names.findIndex((n) => contains(n, asked));
-  if (i < 0) return { spans: [], notes: [] };
-  return { spans: [spanOf(text, sections, i)], notes: [`[Closest heading: ${quote(sections[i].name)}.]`] };
+
+  const starts = real(where((n) => request.length > 0 && request.every((w, k) => n[k] === w)));
+  if (starts.length > 1) return { found: starts, notes: [repeatNote(sections, wanted, starts)] };
+  const inside = where((n) => contains(request, n));
+  const around = where((n) => contains(n, request));
+  if (!inside.length && !around.length) return { found: [], notes: [] };
+  const i = inside.length
+    ? inside.reduce((best, k) => (names[k].length > names[best].length ? k : best))
+    : real(around)[0];
+  return { found: [i], notes: [`[Closest heading: ${quote(sections[i].name)}.]`] };
 }
 
 export function fixed(text, sections, request) {
-  let wanted = request.trim();
-  let part = 1;
-  const m = wanted.match(/^([\s\S]*?)\s*\(part (\d+)\)$/i);
-  if (m) [wanted, part] = [m[1], Math.max(1, Number(m[2]))];
-
+  const wanted = request.trim();
+  const isHeading = sections.some((s) => s.name.toLowerCase() === wanted.toLowerCase());
   let spans = [[0, text.length]];
   let notes = [];
-  if (wanted !== "" && wanted !== "*" && !WHOLE.has(words(wanted).join(" "))) {
-    const r = findSpans(text, sections, wanted);
-    if (r.spans.length) ({ spans, notes } = r);
-    else notes = [`[Section ${quote(wanted)} was not found. This is the start of the document.]`];
+  if (wanted !== "" && wanted !== "*" && (isHeading || !WHOLE.has(words(wanted).join(" ")))) {
+    const r = findSections(text, sections, wanted);
+    if (r.found.length) {
+      notes = r.notes;
+      spans = [];
+      let covered = 0;
+      for (const i of r.found) {
+        const stop = nextPeer(sections, i);
+        if (stop <= covered) continue; // inside a section already returned
+        spans.push([sections[i].start, stop < sections.length ? sections[stop].start : text.length]);
+        covered = stop;
+      }
+    } else notes = [`[Section ${quote(wanted)} was not found. This is the start of the document.]`];
   }
   const total = spans.reduce((n, [a, b]) => n + b - a, 0) + spans.length - 1;
-  const from = (part - 1) * (LIMIT - OVERLAP);
-  if (from && from >= total) {
-    return { spans: [], notes: [`[There is no part ${part}: this text has ${total} characters.]`], via: null };
-  }
-  const to = Math.min(total, from + LIMIT);
-  if (to - from < total) {
-    const more = to < total ? ` For more, ask for "${wanted || "all"} (part ${part + 1})".` : "";
-    notes = [...notes, `[Characters ${from + 1} to ${to} of ${total}.${more}]`];
-  }
-  // Cut the spans to the characters from..to; one newline is placed between two spans
+  if (total > LIMIT) notes = [...notes, `[First ${LIMIT} of ${total} characters.]`];
+  // Cut the spans to the limit; one newline is placed between two spans
   const shown = [];
-  let at = 0;
+  let left = LIMIT;
   for (const [a, b] of spans) {
-    const lo = Math.max(a, a + from - at);
-    const hi = Math.min(b, a + to - at);
-    if (hi > lo) shown.push([lo, hi]);
-    at += b - a + 1;
+    if (left > 0) shown.push([a, Math.min(b, a + left)]);
+    left -= b - a + 1;
   }
   return { spans: shown, notes, via: null };
 }

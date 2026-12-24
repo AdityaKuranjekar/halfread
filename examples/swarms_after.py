@@ -5,6 +5,7 @@ Only the two small data classes and read() at the end were written for this exam
 from __future__ import annotations
 
 import re
+from os.path import commonprefix
 
 from dataclasses import dataclass
 
@@ -62,13 +63,18 @@ _WHOLE_DOCUMENT = {
     "entire document", "entire text", "entire contract", "whole document", "whole contract",
 }
 _LABELS = {"section", "sec", "clause"}
+_FILLER = _LABELS | {
+    "sections", "clauses", "article", "articles", "exhibit", "exhibits", "schedule", "schedules",
+    "and", "of", "the", "in", "or", "to", "through",
+}
 _REFERENCE = re.compile(
-    r"\b(article|exhibit|schedule)s?\s+([ivxlcdm]+|\d+(?:\.\d+)*|[a-z])\b|(?<![\w.$])(\d+(?:\.\d+)+)(?![\w%])", re.I)
-_PART_OVERLAP = 2000
+    r"\b(?P<kind>article|exhibit|schedule)s?\s+(?P<id>[ivxlcdm]+|\d+(?:\.\d+)*|[a-z])\b"
+    r"|(?<![\w.$])(?P<number>\d+(?:\.\d+)+)(?![\w%])", re.I)
+_RANGE = re.compile(r"\d\s*(?:[-\u2013\u2014]|to|through)[\s\u00a7]*(?:sections?\s*)?\d", re.I)
 
 
 def _words(value: str) -> list[str]:
-    return re.findall(r"[a-z0-9]+(?:\.[a-z0-9]+)*", value.lower())
+    return re.findall(r"[^\W_]+(?:\.[^\W_]+)*", value.lower())
 
 
 def _contains(words: list[str], part: list[str]) -> bool:
@@ -76,79 +82,139 @@ def _contains(words: list[str], part: list[str]) -> bool:
     return n > 0 and any(words[i:i + n] == part for i in range(len(words) - n + 1))
 
 
-def _span(text: str, index: SectionIndex, i: int) -> tuple[int, int]:
-    """A section runs to the next heading of the same or a higher level."""
-    s = index.sections[i]
-    end = next((x.start_char for x in index.sections[i + 1:] if x.level <= s.level), len(text))
-    return s.start_char, end
+def _next_peer(index: SectionIndex, i: int) -> int:
+    """Position of the next heading of the same or a higher level, where section i ends."""
+    sections = index.sections
+    return next((k for k in range(i + 1, len(sections)) if sections[k].level <= sections[i].level), len(sections))
 
 
-def _find_spans(text: str, index: SectionIndex, wanted: str) -> tuple[list[tuple[int, int]], list[str]]:
-    """Spans for ``wanted`` in document order, and lines a worker should be told."""
+def _drop_contents_lines(text: str, index: SectionIndex, names: list[list[str]], hits: list[int]) -> list[int]:
+    """Drop a heading with no text when a later hit has the same heading, less a page number, and text."""
+    has_body = [bool(text[s.start_char:s.end_char].partition("\n")[2].strip()) for s in index.sections]
+    with_text = {i for i in hits if any(has_body[i:_next_peer(index, i)])}
+    last = {tuple(names[i]): i for i in sorted(with_text)}
+
+    def is_contents_line(i: int) -> bool:
+        name = names[i]
+        titles = [name, name[:-1]] if len(name) > 2 and re.fullmatch(r"\d{1,3}", name[-1]) else [name]
+        return i not in with_text and any(last.get(tuple(t), -1) > i for t in titles)
+
+    return [i for i in hits if not is_contents_line(i)]
+
+
+def _repeat_note(index: SectionIndex, label: str, hits: list[int]) -> str:
+    places = []
+    for i in hits[:4]:
+        s = index.sections[i]
+        parent = next((p for p in reversed(index.sections[:i]) if p.level < s.level), None)
+        places.append(f"under {parent.name[:60]!r}" if parent else f"as {s.name[:60]!r}")
+    if len(hits) > 4:
+        places.append("...")
+    return f"[{label[:60]} appears {len(hits)} times, in this order: {'; '.join(places)}.]"
+
+
+def _find_sections(text: str, index: SectionIndex, wanted: str) -> tuple[list[int], list[str]]:
+    """Positions of the headings that match ``wanted``, and the notes a reader needs."""
     names = [_words(s.name) for s in index.sections]
-
-    def longest(matches: list[int]) -> tuple[int, int]:
-        # A heading is often repeated in a table of contents; the longest one is the real section
-        return max((_span(text, index, i) for i in matches), key=lambda x: x[1] - x[0])
-
     words = _words(wanted)
     exact = [i for i, name in enumerate(names) if name and name == words]
-    if exact:
-        return [longest(exact)], []
-    spans, missing = [], []
-    for m in _REFERENCE.finditer(wanted):
-        if m[3]:  # "Section 9.07" or "9.07 Governing Law" -> the heading numbered 9.07
-            hits = [i for i, n in enumerate(names)
-                    if n[:1] == [m[3]] or (n[:1] and n[0] in _LABELS and n[1:2] == [m[3]])]
-        else:
-            hits = [i for i, n in enumerate(names) if n[:2] == [m[1].lower(), m[2].lower()]]
-        if hits:
-            spans.append(longest(hits))
-        else:
-            missing.append(m[0])
-    if spans:
-        spans = sorted(set(spans))
-        spans = [a for a in spans if not any(b != a and b[0] <= a[0] and a[1] <= b[1] for b in spans)]
-        return spans, [f"[Not found: {', '.join(missing)}.]"] if missing else []
+    # Pairs of what was asked for and the headings that match it
+    asked = [(wanted, exact)] if exact else []
+    if not exact:
+        for m in _REFERENCE.finditer(wanted):
+            if m["number"]:  # "Section 9.07" or "9.07 Governing Law" -> the heading numbered 9.07
+                hits = [i for i, n in enumerate(names)
+                        if (n[1:2] if n[:1] and n[0] in _LABELS else n[:1]) == [m["number"]]]
+            else:
+                hits = [i for i, n in enumerate(names) if n[:2] == [m["kind"].lower(), m["id"].lower()]]
+            asked.append((m[0], hits))
+
+    found: set[int] = set()
+    notes = []
+    for label, hits in asked:
+        hits = _drop_contents_lines(text, index, names, hits)
+        # An agreement and its appendix can both have a section 2.1: return each one and say so
+        if len(hits) > 1:
+            notes.append(_repeat_note(index, label, hits))
+        found.update(hits)
+    if found:
+        if not exact:
+            missing = [label for label, hits in asked if not hits] + _unmatched_words(text, index, wanted, found)
+            if missing:
+                notes.append(f"[Not found: {', '.join(dict.fromkeys(missing))}.]")
+            if _RANGE.search(wanted):
+                notes.append("[Ranges are not expanded: only the sections named are included.]")
+        return sorted(found), list(dict.fromkeys(notes))
+
+    def closest(i: int) -> tuple[list[int], list[str]]:
+        return [i], [f"[Closest heading: {index.sections[i].name!r}.]"]
+
+    # "Section 2" -> every heading that starts with it
+    starts = [i for i, name in enumerate(names) if words and name[:len(words)] == words]
+    starts = _drop_contents_lines(text, index, names, starts)
+    if len(starts) > 1:
+        return starts, [_repeat_note(index, wanted, starts)]
+
     # Whole words only: "all" must not match "shall", nor "ARTICLE I" match "ARTICLE IX"
-    near = [i for i, name in enumerate(names) if _contains(words, name)]
-    if near:
-        i = max(near, key=lambda k: len(names[k]))
-    else:
-        i = next((k for k, name in enumerate(names) if _contains(name, words)), None)
-    if i is None:
-        return [], []
-    return [_span(text, index, i)], [f"[Closest heading: {index.sections[i].name!r}.]"]
+    inside_request = [i for i, name in enumerate(names) if _contains(words, name)]
+    around_request = [i for i, name in enumerate(names) if _contains(name, words)]
+    if inside_request:
+        return closest(max(inside_request, key=lambda k: len(names[k])))
+    if around_request:
+        return closest(_drop_contents_lines(text, index, names, around_request)[0])
+    return [], []
+
+
+def _unmatched_words(text: str, index: SectionIndex, wanted: str, found: set[int]) -> list[str]:
+    """Words of the request that no returned section accounts for, such as IX in "Articles I and IX"."""
+    returned, titles = set(), []
+    for i in found:
+        s = index.sections[i]
+        returned.update(_words(s.name))
+        body = text[s.start_char:s.end_char].partition("\n")[2]
+        opening = _words(s.name + "\n" + body.lstrip()[:200])  # a title is often on the line after the number
+        titles.append([w for w in opening[2 if opening[0].isalpha() else 1:] if w not in _FILLER])
+    others = {w for i, s in enumerate(index.sections) if i not in found for w in _words(s.name)}
+
+    unmatched = []
+    request = re.sub(r"\([a-z0-9]{1,4}\)", " ", wanted, flags=re.I)  # 9.07(a) is inside 9.07
+    for part in _REFERENCE.sub("\n", request).split("\n"):
+        words = [w for w in _words(part) if w not in _FILLER]
+        # In "9.07 Governing Law" the words after the number repeat its title,
+        # but in "9.07 and Termination" they can name another section
+        repeated = max(len(commonprefix([words, title])) for title in titles)
+        is_list = re.match(r"\s*(?:[,;&/]|and\b|or\b)", part, re.I)
+        unmatched += [w for w in words[:repeated] if is_list and w in others]
+        unmatched += [w for w in words[repeated:] if is_list or w in others or w not in returned]
+    return unmatched
 
 
 def resolve_section_text(text: str, index: SectionIndex, section_name: str,
                          max_chars: int = 24000) -> str:
-    """Return the text of the section(s) asked for, including their sub-sections.
+    """Return the text of the section(s) asked for, with their sub-sections, cut at ``max_chars``.
 
-    When the result is not exactly what was asked for, it starts with a bracketed
-    line that says so: a near match, a section that was not found, or text cut at
-    ``max_chars``. Cut text can be continued by asking for "<name> (part 2)".
+    If that is not exactly what was asked for, bracketed lines before the text say why.
     """
-    wanted, part = section_name.strip(), 1
-    m = re.fullmatch(r"(.*?)\s*\(part (\d+)\)", wanted, re.I | re.S)
-    if m:
-        wanted, part = m[1], max(1, int(m[2]))
+    wanted = section_name.strip()
+    is_heading = any(s.name.lower() == wanted.lower() for s in index.sections)
     notes: list[str] = []
-    if wanted in ("", "*") or " ".join(_words(wanted)) in _WHOLE_DOCUMENT:
+    if wanted in ("", "*") or (not is_heading and " ".join(_words(wanted)) in _WHOLE_DOCUMENT):
         chosen = text
     else:
-        spans, notes = _find_spans(text, index, wanted)
-        chosen = "\n".join(text[a:b] for a, b in spans)
-        if not spans:
+        found, notes = _find_sections(text, index, wanted)
+        parts, covered = [], 0
+        for i in found:
+            stop = _next_peer(index, i)
+            if stop > covered:  # skip a section inside one already returned
+                end = index.sections[stop].start_char if stop < len(index.sections) else len(text)
+                parts.append(text[index.sections[i].start_char:end])
+                covered = stop
+        chosen = "\n".join(parts)
+        if not found:
             chosen, notes = text, [f"[Section {wanted!r} was not found. This is the start of the document.]"]
-    start = (part - 1) * max(1, max_chars - _PART_OVERLAP)
-    if start and start >= len(chosen):
-        return f"[There is no part {part}: this text has {len(chosen)} characters.]\n"
-    shown = chosen[start:start + max_chars]
-    if len(shown) < len(chosen):
-        more = f" For more, ask for \"{wanted or 'all'} (part {part + 1})\"." if start + max_chars < len(chosen) else ""
-        notes.append(f"[Characters {start + 1} to {start + len(shown)} of {len(chosen)}.{more}]")
-    return "".join(n + "\n" for n in notes) + shown
+    if len(chosen) > max_chars:
+        notes.append(f"[First {max_chars} of {len(chosen)} characters.]")
+    return "".join(n + "\n" for n in notes) + chosen[:max_chars]
 
 
 def read(text: str, request: str) -> str:

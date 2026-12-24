@@ -1,6 +1,6 @@
 """Does docs/lookup.js hand over exactly the same text as the real Python code? 510 CUAD contracts, no AI calls.
-Usage: python check_parity.py <CUAD data.zip> <original Swarms copy> <Swarms copy on fix/section-lookup>
-Needs Node 18+. For each contract it asks for "all", "all (part 2)", a missing section, and up to 12 real sections in five ways."""
+Usage: python check_parity.py <CUAD data.zip> <original Swarms copy> <Swarms copy with pull request #60>
+Needs Node 18+. For each contract it asks for "all", a missing section, and up to 12 real sections in up to eight ways."""
 import json, pathlib, re, subprocess, sys, tempfile, zipfile
 from concurrent.futures import ThreadPoolExecutor
 
@@ -23,13 +23,14 @@ console.log(JSON.stringify(out));""" % json.dumps((HERE.parent / "docs" / "looku
 
 
 def requests(text):
-    asks = ["all", "All", "all (part 2)", "Schedule ZZ", "Governing Law"]
+    asks = ["all", "All", "Document", "Section 2", "Articles I and IX", "Definition", "Schedule ZZ", "Governing Law"]
     heads = [x.strip() for x in text.split("\n") if re.match(r"\s*(\d+\.\d+\s+[A-Z]|(ARTICLE|Article|Section|SECTION)\s+[\dIVX]+)", x)]
     for h in heads[:: max(1, len(heads) // 12)][:12]:
         asks.append(h[:120])
         m = re.match(r"(\d+\.\d+)", h)
         if m:
-            asks += [m[1], "Section " + m[1], f"Sections {m[1]} and 1.01"]
+            asks += [m[1], "Section " + m[1], f"Sections {m[1]} and 1.01",
+                     f"Sections {m[1]}-9.9", f"{m[1]} and Termination", f"{m[1]} / Term (a)"]
         else:
             asks += [" ".join(h.split()[:2]), " ".join(h.split()[:2]) + " and ARTICLE II"]
     return asks
