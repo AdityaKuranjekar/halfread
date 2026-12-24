@@ -1,0 +1,18 @@
+# How this was built
+
+Before this repo was made public on 24 December 2026, the work lived in a private folder. The first commits hold finished files, so this page gives the real order. Times are in IST, from file and commit dates in that folder.
+
+| When | What we did | What happened |
+|---|---|---|
+| 23 Dec, afternoon | Read the Swarms code. Built a first idea, a page called Unquoted | Set aside for a problem we could measure |
+| 24 Dec, 01:00 | "Receipt": compare a file with everything an AI was sent. Also a check with codes planted in a file | Receipt passed after one fix. The planted codes gave too many false alarms (12%, limit 5%), so we dropped them |
+| 24 Dec, 02:40 | Studied full Swarms runs on one contract | Sending all the text did not fix the final answer |
+| 24 Dec, 03:10 | Tested whether "not found" outvotes "found", on 10 new contracts | Failed. Dropped |
+| 24 Dec, 04:10 | Asked why workers saw so little text | Found the cause: "all" matched "shall". Wrote the first fix |
+| 24 Dec, 15:00 | Split the fix into two patches and removed a risky part. Tested every section of 510 contracts, then 100 random contracts | Both passed |
+| 24 Dec, 15:20 | Built the before and after page | The page matches the Python code |
+| 24 Dec, 15:46 | Finished the full runs with Gemini | Failed 2 of 4 marks |
+| 24 Dec, 16:25 | Ran 15 other reading tools | None had this exact fault |
+| 24 Dec, evening | Wrote the `halfread` command and made the repo public | |
+
+Results are in [evidence](evidence/README.md). Later changes are in the commit log.
