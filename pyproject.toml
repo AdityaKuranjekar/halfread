@@ -1,0 +1,18 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "halfread"
+version = "0.1.0"
+description = "Checks whether a document reader hands an AI the wrong text without saying so."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+dependencies = []
+
+[project.scripts]
+halfread = "halfread.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/halfread"]

@@ -1,0 +1,4 @@
+* text=auto eol=lf
+evidence/*.py -text
+evidence/*.sha256 -text
+*.png binary
