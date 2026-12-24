@@ -55,7 +55,7 @@ Limits: one small local model (qwen3.5:4b), one answer per version, one worker c
 - One fixed run hit its cost cap with no answer and was repeated once with a higher cap and fewer sections written at once.
 - So getting the right text to the workers did not stop this model from inventing quotes.
 
-The run logs are not included, so this table can't be recomputed from this repo.
+The logs of these four runs are in [gemini_runs.zip](gemini_runs.zip) (1.2 MB): the final reports, the prompts and the files Swarms saved. The fixed runs used the earlier version named above, not the code in pull request #60. The scoring code is in `h_fixed.py`, but it also needs files that are not in this repo.
 
 ## 4. "Not found outvotes found": FAILED
 
