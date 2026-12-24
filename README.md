@@ -64,6 +64,28 @@ If no request at all gets the right text, it exits with 2. That usually means th
 
 halfread brings its own invented contract. No line in it repeats, so it can see exactly which lines your reader returned.
 
+## Check an MCP server
+
+If your AI reads documents through an [MCP](https://modelcontextprotocol.io) server, you can check it without writing any code. Install halfread as above, then give it the command that starts your server, the tool to call, and the tool's arguments. `some-server` and `read_section` stand for yours:
+
+```
+halfread --mcp "npx -y some-server@1.0.0 {dir}" --tool read_section --arg "path={file}" --arg "section={request}"
+```
+
+halfread writes its invented contract into a temporary folder, starts your server, calls the tool once for each request, then stops the server and deletes the folder. It fills in three placeholders, so type them as they are:
+
+| Placeholder | halfread puts in |
+|---|---|
+| `{dir}` | the temporary folder, for servers that must be told which folder they may read |
+| `{file}` | the contract inside that folder |
+| `{request}` | what is asked for, such as `all` or `Section 9.07` |
+
+Give one `--arg name=value` for each argument of the tool. The value is sent as text. For a number, `true` or a list, write `:=` and JSON, such as `--arg limit:=100`. If you do not know the tool's name, type any name and halfread lists the tools your server offers.
+
+Results read as above. An error from the tool counts as **told**. halfread exits with 2, and no verdict, if the server does not start, stops, or takes more than 60 seconds to answer (`--timeout` changes that). Add `--markdown` if your tool finds sections by `#` headings.
+
+It only works with servers that run on your computer and talk over stdio, not ones reached by a web address. It runs the command you give it, with your permissions. A tool that has no argument for choosing a section can only be asked for the same thing every time, so most of the requests say little about it.
+
 ## What we measured
 
 On [510 public contracts](https://www.atticusprojectai.org/cuad) (CUAD, CC BY 4.0), with no AI involved:
