@@ -1,0 +1,9 @@
+What later workers asked for in two finished runs of the original Swarms, with Gemini, from our saved prompts (not included).
+260_before contract 25647 chars; requests 23
+    21 x 'all' -> 193 chars
+     1 x '4.2' -> 151 chars
+     1 x '5.1' -> 264 chars
+87_before contract 32093 chars; requests 22
+    20 x 'all' -> 2889 chars
+     1 x 'all_unread' -> 24000 chars
+     1 x 'all_remaining' -> 24000 chars

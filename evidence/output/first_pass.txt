@@ -1,0 +1,1 @@
+text sent: original 50.5%, fixed 100.0% | reading calls 3318 -> 4267 (+29%) | contracts with a gap 0 of 510

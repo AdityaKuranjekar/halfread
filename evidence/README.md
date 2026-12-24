@@ -1,6 +1,6 @@
 # Evidence
 
-For tests 1 to 4 we wrote the pass marks into the script before running it. The `.sha256` files hold the checksums of the scripts included here.
+For tests 1 to 4 we wrote the pass marks into the script before running it. The `.sha256` files hold the checksums we took then. They were published together with the results, so they show the scripts are unchanged, but they cannot prove the order to you.
 
 ## 1. Every section of 510 contracts: passed
 
@@ -45,6 +45,8 @@ The run logs are not included, so this table can't be recomputed from this repo.
 
 ## 4. "Not found outvotes found": FAILED
 
+`f_fresh.py`, saved answers in `f_results.json`. It used a simple setup of our own, not Swarms.
+
 We thought a worker that found a clause was often outvoted by workers that had not seen it. On 10 new contracts a find was lost in 1. We dropped the idea.
 
 ## 5. Do other tools have this fault?
@@ -52,8 +54,14 @@ We thought a worker that found a clause was often outvoted by workers that had n
 We ran 15 other open-source reading tools, picked by hand for popularity, so this is not a rate.
 
 - None matched a heading by letters inside a word, or fell back to the start of the document without saying so.
-- 10 warned or returned an error in the cases we tried. Among them: the MCP fetch server, PageIndex, deepagents and basic-memory.
+- 10 warned or returned an error in the cases we tried: the MCP fetch server, PageIndex, deepagents, basic-memory, cyanheads/obsidian-mcp-server, AutoGen, Desktop Commander, pdf-mcp, Office-Word-MCP-Server and CrewAI.
 - 4 had a different silent fault. We don't name them here because their authors have not all been told.
-- For the last one, the question did not apply.
+- For the last one, the MCP filesystem server, the question did not apply.
 
 Some of these were run with a stand-in model, client or database.
+
+## 6. Other numbers in the main README
+
+- `output/swarms_tests.txt`: Swarms' own tests, before and after the patches.
+- `output/first_pass.txt`: how much text the first reading pass sends, from `m_first_pass.py`.
+- `output/real_requests.txt`: what workers asked for in two finished runs. The prompts themselves are not included.
