@@ -4,7 +4,7 @@ For tests 1 to 4 we wrote the pass marks into the script before running it. The 
 
 ## 1. Every section of 510 contracts: passed
 
-`k_every_section.py`, no AI. "Wrong and silent" means wrong text and no warning line.
+`k_every_section.py`, no AI. This table is for the first version of the fix. "Wrong and silent" means wrong text and no warning line.
 
 | Request | Asked | Original | With the fix |
 |---|---|---|---|
@@ -17,12 +17,26 @@ For tests 1 to 4 we wrote the pass marks into the script before running it. The 
 - The fix does slightly worse on full headings. Those 7 are near-identical repeated headings.
 - We changed the fix once after the first run, so that "Section 10.2" no longer matches "Exhibit 10.2".
 
+**After the rewrite for pull request #60 (25 Dec).** The new version words its warning lines differently, so `o_every_section_new_notes.py` is the same script with those lines added. Wrong and silent: 0 in every row except one full heading. That one is a contents page entry, "EXHIBIT C Forecast Format", where the fix returns the real "EXHIBIT C: Forecast Format" instead.
+
+**Numbers that appear more than once.** The Swarms maintainer asked about an agreement and an appendix that both have a Section 2.1. `n_repeated_sections.py` asks for each such number in two ways, 562 requests in 43 contracts:
+
+| | All sections returned | Some missing, says so | Some missing, silent |
+|---|---|---|---|
+| Original | 23 | 16 | 523 |
+| First version of the fix | 4 | 8 | 550 |
+| Pull request #60 | 556 | 6 | 0 |
+
+Our first version was worse than the original here. We wrote this script after seeing the fault, and changed it once so that contents page entries do not count.
+
 ## 2. 100 random contracts, one small model: passed
 
 `j_random.py`, saved answers in `j_results.json`, recomputed by `score.py`.
 
 - Wrong "not found" fell from 116 to 46 of 233. That is 30 points; the mark was at least 15.
 - Wrong "found" rose from 27 to 42 of 526. That is 3 points; the limit was 10.
+
+This used the first version of the fix. No model has been run on the version in pull request #60.
 
 Limits: one small local model (qwen3.5:4b), one answer per version, one worker call. It counts only clauses that start in the first 24,000 characters. In a full Swarms run, other workers may still find a clause that one worker missed.
 

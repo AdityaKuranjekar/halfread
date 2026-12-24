@@ -1,3 +1,7 @@
 Swarms' own tests, 24 Dec 2026, Python 3.12, all packages installed (mcp below 2).
 Original (df49048): 573 passed, 3 skipped in 74.90s (0:01:14)
 With both patches:  601 passed, 3 skipped in 74.89s (0:01:14)
+
+25 Dec 2026, after the lookup patch was rewritten, run as two halves at the same time.
+Pull request #60 alone: 630 passed, 3 skipped (262 + 368)
+With both patches:      635 passed, 3 skipped (267 + 368)
