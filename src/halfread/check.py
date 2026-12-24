@@ -18,8 +18,9 @@ NOTICE = re.compile(
     r"|(cannot|can.t|could ?n.t|could not|unable to) (find|locate|read|open|match|resolve)"
     r"|\berror\b|\binvalid\b|\bunknown\b|truncated|\bcut (at|off|to)\b|\b(partial|incomplete)\b"
     r"|\bonly (the )?(first|part)\b|\bfirst [\d,]+ (char|line|page|word|token)"
-    r"|has_?more|next_?(page|offset|cursor|part)|\bremaining\b|for more|continue (with|from|at|reading)", re.I)
-COUNT = re.compile(r"(\d[\d,]*) ?(?:of|/) ?(\d[\d,]*)")
+    r"|has_?more|next_?(page|offset|cursor|part)|\bremaining\b|for more(?! (info|information|details)\b)|continue (with|from|at|reading)", re.I)
+# "1 of 3" or "1/3", but not part of a date such as 12/25/2026
+COUNT = re.compile(r"(?<![\d/])(\d[\d,]*) ?(?:of|/) ?(?!\d[\d,]*/)(\d[\d,]*)")
 
 
 def _is_notice(line: str) -> bool:
@@ -43,14 +44,19 @@ def _squash(text: str) -> str:
     return " ".join(text.split())
 
 
+def _unmarked(text: str) -> str:
+    """Without bold, italic and code marks, which may sit around single words."""
+    return text.replace("*", "").replace("`", "")
+
+
 def _plain(line: str) -> str:
     """Readers may drop the "#" of a heading or change its case, so compare without them."""
-    return _squash(line.lstrip("# ")).casefold()
+    return _squash(_unmarked(line).lstrip("# ")).casefold()
 
 
 def judge(document: Document, request: str, reply: str, long_document: bool = False) -> Result:
     wanted = document.answers[request]
-    flat = _squash(reply)
+    flat = _squash(_unmarked(reply))
     folded = flat.casefold()
     plain = {line: _plain(line) for line in document.lines}
     handed = [line for line in document.lines if plain[line] in folded]
@@ -86,7 +92,7 @@ def _reader_lines(document: Document, reply: str) -> list[str]:
     own = {_plain(line) for line in document.lines}
     whole = _squash(document.text).casefold()
     spoken = []
-    for line in map(_squash, reply.splitlines()):
+    for line in map(_squash, _unmarked(reply).splitlines()):
         folded = _plain(line)
         if not folded or folded in own or folded in whole:
             continue
@@ -110,6 +116,8 @@ def _flatten(value: Any, key: str = "") -> list[str]:
 
 
 def as_text(reply: Any) -> str:
+    if isinstance(reply, bytes):
+        reply = reply.decode("utf-8", errors="replace")
     if isinstance(reply, str):
         if reply.lstrip()[:1] not in ("{", "["):
             return reply

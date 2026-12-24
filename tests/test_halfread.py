@@ -88,6 +88,24 @@ class Check(unittest.TestCase):
         for note in ("Cannot be copied. Confidential.", "Page 12 of 12", "Source: contract.txt", "```"):
             self.assertEqual(self.verdict(f"{cut}\n{note}"), "silent", note)
 
+    # Found by tests/test_fuzz.py
+    def test_date_in_a_footer_is_not_a_page_count(self):
+        cut = build().text[:200]
+        for note in ("Printed 12/25/2026", "Retrieved 1/5/2027 09:14"):
+            self.assertEqual(self.verdict(f"{cut}\n{note}"), "silent", note)
+
+    def test_for_more_information_is_not_a_warning(self):
+        cut = build().text[:200]
+        for note in ("For more information, contact the desk.", "For more details see the order form."):
+            self.assertEqual(self.verdict(f"{cut}\n{note}"), "silent", note)
+
+    def test_bold_or_code_marks_around_one_word(self):
+        heading, body = build().answers["9.07"]
+        self.assertEqual(self.verdict(f"{heading}\n{body.replace('New Jersey', '**New** `Jersey`')}", "9.07"), "right")
+
+    def test_reply_in_bytes(self):
+        self.assertEqual(self.verdict(build().text.encode()), "right")
+
     def test_heading_in_a_field_missing_or_in_capitals(self):
         heading, body = build().answers["9.07"]
         for reply in ({"heading": heading, "text": body}, body, f"{heading.upper()}\n{body}"):
