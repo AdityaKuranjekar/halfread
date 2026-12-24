@@ -129,6 +129,8 @@ Swarms' own tests still pass: 573 before, 601 with both patches and their 28 new
 python -m unittest discover -s tests
 ```
 
+The checker is tested too. `tests/test_fuzz.py` damages or restyles correct replies in 4,000 random ways where the right verdict is known. If one fails, it prints the seed so you can replay it. A full check must also finish within 2 seconds.
+
 The page is plain HTML and JavaScript in `docs/`. It copies the Swarms lookup rules, and `tools/check_parity.py` compares it with the real Python code.
 
 Built for the IRYS Prove & Build challenge. MIT licence. Third-party work is listed in [CREDITS.md](CREDITS.md).

@@ -14,5 +14,7 @@ Before this repo was made public on 24 December 2026, the work lived in a privat
 | 24 Dec, 15:46 | Finished the full runs with Gemini | Failed 2 of 4 marks |
 | 24 Dec, 16:25 | Ran 15 other reading tools | None had this exact fault |
 | 24 Dec, evening | Wrote the `halfread` command and made the repo public | |
+| 24 Dec, later | Fed broken readers to `halfread` | It passed some of them. Fixed, with a test for each |
+| 25 Dec, 01:30 | Added random tests, and a way to check MCP servers | The random tests found four more wrong verdicts. Fixed |
 
 Results are in [evidence](evidence/README.md). Later changes are in the commit log.
