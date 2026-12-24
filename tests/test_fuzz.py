@@ -86,9 +86,14 @@ def numbered(rng, lines):
 RESTYLES = (spacing, wrap, case, marks, emphasis, numbered)
 
 
+def is_empty(text):
+    """Nothing but leftover bold or code marks is still an empty reply."""
+    return not text.replace("*", "").replace("`", "").split()
+
+
 def wrapped(rng, text):
     quiet = {"truncated": False, "error": None, "missing": [], "error_count": 0}
-    if text.strip():  # a file name next to no text at all is ambiguous, so not generated
+    if not is_empty(text):  # a file name next to no text at all is ambiguous, so not generated
         quiet["source"] = "contract.txt"
     return rng.choice((
         lambda: text,
@@ -127,7 +132,7 @@ def make(number, seed=SEED):
     if wanted:
         truth = "right" if complete else "told" if warned else "silent"
     else:
-        truth = "told" if warned or not text.split() else "silent"
+        truth = "told" if warned or is_empty(text) else "silent"
     return document, request, wrapped(rng, text), truth, f"{'+'.join(used)} notes={notes}"
 
 
