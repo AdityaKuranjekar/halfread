@@ -9,7 +9,7 @@ import tempfile
 from dataclasses import asdict
 from pathlib import Path
 
-from .check import SILENT, check
+from .check import RIGHT, SILENT, check
 
 LABEL = {"right": "ok     ", "told": "told   ", "silent": "SILENT "}
 
@@ -68,4 +68,9 @@ def main(argv: list[str] | None = None) -> int:
             request = r.request + (" (long file)" if r.long_document else "")
             print(f"{LABEL[r.verdict]} {request:24} {r.detail}")
         print(f"\n{silent} of {len(results)} requests got wrong or partial text with no warning.")
+    if not any(r.verdict == RIGHT for r in results):
+        print("halfread: not one request got the right text, so this is not a pass. Is the function called as "
+              "function(text, request)? Use --path if it takes a file path, --markdown if it needs # headings.",
+              file=sys.stderr)
+        return 2
     return 1 if silent else 0

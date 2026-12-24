@@ -13,9 +13,20 @@ RIGHT, TOLD, SILENT = "right", "told", "silent"
 
 # Words a reader uses when it tells the caller that something is missing or was cut
 NOTICE = re.compile(
-    r"not found|no (such|section|match|heading|result)|could ?n.t|cannot|can.t|does ?n.t exist|does not exist|unknown|invalid"
-    r"|error|ambiguous|out of range|truncat|\bcut\b|closest|did you mean|missing|remaining|next_page|continue|for more"
-    r"|\d+ (of|/) \d+|showing|not available|not present|only part", re.I)
+    r"not found|not available|not present|does ?n.t exist|does not exist|out of range|ambiguous|did you mean|closest"
+    r"|\bno (such|sections?|clauses?|articles?|headings?|match(es)?|results?|pages?|part)\b"
+    r"|(cannot|can.t|could ?n.t|could not|unable to) (find|locate|read|open|match|resolve)"
+    r"|\berror\b|\binvalid\b|\bunknown\b|truncated|\bcut (at|off|to)\b|\b(partial|incomplete)\b"
+    r"|\bonly (the )?(first|part)\b|\bfirst [\d,]+ (char|line|page|word|token)"
+    r"|has_?more|next_?(page|offset|cursor|part)|\bremaining\b|for more|continue (with|from|at|reading)", re.I)
+COUNT = re.compile(r"(\d[\d,]*) ?(?:of|/) ?(\d[\d,]*)")
+
+
+def _is_notice(line: str) -> bool:
+    if NOTICE.search(line):
+        return True
+    number = lambda value: int(value.replace(",", ""))
+    return any(number(m[1]) < number(m[2]) for m in COUNT.finditer(line))  # "page 1 of 12", not "page 12 of 12"
 
 
 @dataclass(frozen=True)
@@ -32,29 +43,32 @@ def _squash(text: str) -> str:
     return " ".join(text.split())
 
 
+def _plain(line: str) -> str:
+    """Readers may drop the "#" of a heading or change its case, so compare without them."""
+    return _squash(line.lstrip("# ")).casefold()
+
+
 def judge(document: Document, request: str, reply: str, long_document: bool = False) -> Result:
     wanted = document.answers[request]
     flat = _squash(reply)
-    # Headings may lose their "#" on the way, so compare without it
-    plain = {line: _squash(line.lstrip("# ")) for line in document.lines}
-    handed = [line for line in document.lines if plain[line] in flat]
+    folded = flat.casefold()
+    plain = {line: _plain(line) for line in document.lines}
+    handed = [line for line in document.lines if plain[line] in folded]
     missing = [line for line in wanted if line not in handed]
     size = lambda lines: sum(len(line) for line in lines)
 
     def result(verdict: str, detail: str) -> Result:
         return Result(request, verdict, size(handed), size(wanted), detail, long_document)
 
-    if wanted and not missing:
-        extra = len(handed) - len(wanted)
-        return result(RIGHT, f"all of it, plus {extra} other lines" if extra else "exactly what was asked for")
+    if wanted and all(line in document.headings for line in missing):
+        extra = sum(line not in wanted for line in handed)
+        if extra:
+            return result(RIGHT, f"all of it, plus {extra} other lines")
+        return result(RIGHT, "all the text, without its heading" if missing else "exactly what was asked for")
     if not wanted and not flat:
         return result(TOLD, "no such section, and it returned nothing")
 
-    # What is left once the document's own words are removed is the reader speaking
-    whole = _squash(document.text)
-    said = [part for part in (_squash(x) for x in _without(reply, plain.values()).splitlines())
-            if part and part not in whole]
-    notice = next((part for part in said if NOTICE.search(part)), None)
+    notice = next((line for line in _reader_lines(document, reply) if _is_notice(line)), None)
     if notice:
         return result(TOLD, f"it says: {notice[:110]}")
     if not flat:
@@ -62,16 +76,48 @@ def judge(document: Document, request: str, reply: str, long_document: bool = Fa
     if not wanted:
         return result(SILENT, f"no such section, but it returned other text: {flat[:60]!r}")
     if not handed:
-        return result(SILENT, f"none of the document's lines: {flat[:60]!r}")
-    first = plain[handed[0]]
+        return result(SILENT, f"no full line of the document: {flat[:60]!r}")
     got = len(wanted) - len(missing)
-    return result(SILENT, f"{got} of {len(wanted)} lines, starting at {first[:50]!r}")
+    return result(SILENT, f"{got} of {len(wanted)} lines, starting at {_squash(handed[0].lstrip('# '))[:50]!r}")
 
 
-def _without(reply: str, lines) -> str:
-    for line in sorted(lines, key=len, reverse=True):
-        reply = reply.replace(line, "\n")
-    return reply
+def _reader_lines(document: Document, reply: str) -> list[str]:
+    """The parts of a reply that are not the document's own words: the reader speaking."""
+    own = {_plain(line) for line in document.lines}
+    whole = _squash(document.text).casefold()
+    spoken = []
+    for line in map(_squash, reply.splitlines()):
+        folded = _plain(line)
+        if not folded or folded in own or folded in whole:
+            continue
+        for text in sorted((x for x in own if x in folded), key=len, reverse=True):
+            line = re.sub(re.escape(text), "\n", line, flags=re.I)
+        spoken += [part for part in map(_squash, line.split("\n")) if part and _plain(part) not in whole]
+    return spoken
+
+
+def _flatten(value: Any, key: str = "") -> list[str]:
+    """Structured replies as lines. Fields that are empty, false or 0 say nothing, so "truncated": false is dropped."""
+    if isinstance(value, dict):
+        return [line for k, v in value.items() for line in _flatten(v, str(k))]
+    if isinstance(value, (list, tuple)):
+        return [line for v in value for line in _flatten(v, key)]
+    if value is None or value is False or value == 0 or value == "":
+        return []
+    if isinstance(value, str):
+        return ([f"{key}: {value}"] if key and NOTICE.search(key) else value.splitlines())
+    return [f"{key}: {value}"]
+
+
+def as_text(reply: Any) -> str:
+    if isinstance(reply, str):
+        if reply.lstrip()[:1] not in ("{", "["):
+            return reply
+        try:
+            reply = json.loads(reply)
+        except ValueError:
+            return reply
+    return "\n".join(_flatten(reply))
 
 
 def _call(reader: Callable[[str, str], Any], source: str, request: str) -> str:
@@ -83,9 +129,7 @@ def _call(reader: Callable[[str, str], Any], source: str, request: str) -> str:
             reply = asyncio.run(wait())
     except Exception as error:  # an error is a clear answer: the AI is told
         return f"Error: {type(error).__name__}: {error}"
-    if reply is None:
-        return ""
-    return reply if isinstance(reply, str) else json.dumps(reply, default=str, ensure_ascii=False, indent=1)
+    return as_text(reply)
 
 
 def check(reader: Callable[[str, str], Any], markdown: bool = False, filler: int = 1500) -> list[Result]:

@@ -32,6 +32,7 @@ ARTICLES = [
 @dataclass(frozen=True)
 class Document:
     lines: tuple[str, ...]
+    headings: frozenset[str]
     # request -> the lines that a correct reader hands over; an empty tuple means "no such section"
     answers: dict[str, tuple[str, ...]]
 
@@ -44,11 +45,13 @@ def build(markdown: bool = False, filler: int = 0) -> Document:
     """``filler`` adds that many lines to clause 1.02, to go past a reader's length limit."""
     one, two = ("# ", "## ") if markdown else ("", "")
     opening = ["GRAIN TESTING AGREEMENT", "Between Northwind Mills and Harrow Laboratory."]
-    lines, sections = list(opening), {}
+    lines, sections, headings = list(opening), {}, set()
     for article, clauses in ARTICLES:
         whole = [one + article]
+        headings.add(one + article)
         for number, title, body in clauses:
             clause = [f"{two}{number} {title}", body]
+            headings.add(clause[0])
             if number == "1.02":
                 clause += [f"Order line {i:05d}: one jar of winter wheat from silo {i:05d}." for i in range(filler)]
             sections[number] = tuple(clause)
@@ -56,7 +59,7 @@ def build(markdown: bool = False, filler: int = 0) -> Document:
         sections[" ".join(article.split()[:2])] = tuple(whole)
         lines += whole
     law = sections["9.07"]
-    return Document(tuple(lines), {
+    return Document(tuple(lines), frozenset(headings), {
         "all": tuple(lines),
         "9.07 Governing Law": law,
         "Section 9.07": law,

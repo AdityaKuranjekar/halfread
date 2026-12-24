@@ -1,3 +1,4 @@
+import json
 import subprocess
 import sys
 import unittest
@@ -7,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "src"), str(ROOT / "examples")]
 
 from halfread import check  # noqa: E402
-from halfread.check import judge  # noqa: E402
+from halfread.check import as_text, judge  # noqa: E402
 from halfread.document import build  # noqa: E402
 
 
@@ -62,6 +63,37 @@ class Check(unittest.TestCase):
             for end in range(5, len(line)):
                 self.assertEqual(judge(build(filler=3), "all", line[:end]).verdict, "silent", line[:end])
 
+    def verdict(self, reply, request="all"):
+        return judge(build(), request, as_text(reply)).verdict
+
+    def test_field_that_says_nothing_is_not_a_warning(self):
+        cut = build().text[:200]
+        for field in ({"truncated": False}, {"error": None}, {"error_count": 0}, {"missing": []}):
+            self.assertEqual(self.verdict({"text": cut, **field}), "silent", field)
+            self.assertEqual(self.verdict(json.dumps({"text": cut, **field})), "silent", field)
+
+    def test_field_that_warns(self):
+        cut = build().text[:200]
+        for field in ({"truncated": True}, {"has_more": True}, {"next_page": 2}, {"error": "file ended early"}):
+            self.assertEqual(self.verdict({"text": cut, **field}), "told", field)
+
+    def test_phrases_that_warn(self):
+        cut = build().text[:200]
+        for note in ("[Only the first 24000 characters]", "(first 24000 characters)", "Page 1/3", "Showing page 1 of 12",
+                     "No clause 9.99 here.", "Could not find that section"):
+            self.assertEqual(self.verdict(f"{cut}\n{note}"), "told", note)
+
+    def test_other_added_text_is_not_a_warning(self):
+        cut = build().text[:200]
+        for note in ("Cannot be copied. Confidential.", "Page 12 of 12", "Source: contract.txt", "```"):
+            self.assertEqual(self.verdict(f"{cut}\n{note}"), "silent", note)
+
+    def test_heading_in_a_field_missing_or_in_capitals(self):
+        heading, body = build().answers["9.07"]
+        for reply in ({"heading": heading, "text": body}, body, f"{heading.upper()}\n{body}"):
+            self.assertEqual(self.verdict(reply, "9.07"), "right", reply)
+        self.assertEqual(self.verdict(heading, "9.07"), "silent")
+
     def test_async_reader_and_structured_reply(self):
         async def reader(text, request):
             return {"content": lookup(text, request).splitlines()}
@@ -89,6 +121,12 @@ class CommandLine(unittest.TestCase):
     def test_exit_code(self):
         self.assertEqual(self.run_it("examples/swarms_before.py:read").returncode, 1)
         self.assertEqual(self.run_it("examples/swarms_after.py:read").returncode, 0)
+
+    def test_reader_that_never_answers_is_not_a_pass(self):
+        for name in ("wrong_arguments", "always_an_error"):
+            out = self.run_it(f"tests/broken_readers.py:{name}")
+            self.assertEqual(out.returncode, 2, out.stdout)
+            self.assertIn("not a pass", out.stderr)
 
     def test_path_reader(self):
         out = self.run_it("examples/whole_file.py:read", "--path")
