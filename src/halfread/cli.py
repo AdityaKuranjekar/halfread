@@ -81,7 +81,12 @@ def main(argv: list[str] | None = None) -> int:
     else:
         if args.tool or args.arg:
             p.error("--tool and --arg go with --mcp")
-        reader = load(args.reader)
+        try:
+            reader = load(args.reader)
+        except (Exception, SystemExit) as error:  # 1 means a silent wrong answer, so do not exit with it here
+            reason = error if isinstance(error, SystemExit) else f"halfread: {args.reader} did not load: {type(error).__name__}: {error}"
+            print(reason, file=sys.stderr)
+            return 2
         if args.path:
             reader = from_path(reader, suffix)
         results = check(reader, markdown=args.markdown)

@@ -60,7 +60,7 @@ Each request ends in one of three ways:
 - **told**: it was not, but the reply says so. An error, "not found" or "characters 1 to 24000 of 89403" are all fine.
 - **SILENT**: wrong or partial text, and nothing that says so. The command exits with 1, so it can fail a build.
 
-If no request at all gets the right text, it exits with 2. That usually means the function was called the wrong way.
+If no request at all gets the right text, it exits with 2. That usually means the function was called the wrong way. It also exits with 2 if your function cannot be loaded.
 
 halfread brings its own invented contract. No line in it repeats, so it can see exactly which lines your reader returned. One section number does: 2.01 is in an article and again in an exhibit at the end. A reader that returns only one of the two, and does not say there is another, is SILENT.
 

@@ -1,4 +1,5 @@
 import json
+import os
 import subprocess
 import sys
 import unittest
@@ -234,6 +235,16 @@ class CommandLine(unittest.TestCase):
 
     def test_bad_target_is_explained(self):
         self.assertIn("no file", self.run_it("nope.py:read").stderr)
+
+
+class ReaderThatDoesNotLoad(unittest.TestCase):
+    def test_it_is_not_reported_as_a_silent_answer(self):
+        for target in ("no_such_file.py:read", "tests/broken_readers.py:no_such_function", "no_such_module:read", "read"):
+            with self.subTest(target):
+                run = subprocess.run([sys.executable, "-m", "halfread", target], cwd=ROOT, capture_output=True, text=True,
+                                     env={**os.environ, "PYTHONPATH": str(ROOT / "src")})
+                self.assertEqual(run.returncode, 2)
+                self.assertTrue(run.stderr.startswith("halfread: "), run.stderr)
 
 
 if __name__ == "__main__":
