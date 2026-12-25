@@ -11,6 +11,7 @@ from unittest import mock
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
+from halfread import mcp  # noqa: E402
 from halfread.cli import main  # noqa: E402
 from halfread.mcp import McpFailure, parse_args, split_command, substitute  # noqa: E402
 
@@ -68,6 +69,17 @@ class Mcp(unittest.TestCase):
 
     def test_server_without_initialize(self):
         self.assertEqual(self.run_it("modern")[0], 0)
+
+    @unittest.skipUnless(os.name == "nt", "only Windows needs a job")
+    def test_a_child_started_at_once_does_not_escape(self):
+        contain = mcp._contain
+
+        def late(process):
+            time.sleep(0.7)  # time enough for the server to start its child
+            return contain(process)
+
+        with mock.patch.object(mcp, "_contain", late):
+            self.assertEqual(self.run_it("good")[0], 0)
 
     def test_silent_server(self):
         code, out, _, _ = self.run_it("silent")

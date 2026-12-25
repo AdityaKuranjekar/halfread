@@ -76,7 +76,8 @@ def substitute(value, places: dict[str, str]):
 
 def _contain(process: subprocess.Popen):
     """Windows: put the server in a job, so that closing the job also ends what it started
-    (npx starts cmd, which starts node). Returns the function that closes the job."""
+    (npx starts cmd, which starts node). The server is started paused and only runs once it is in
+    the job, or a program it starts at once would stay outside. Returns the function that closes the job."""
     import ctypes
     from ctypes import wintypes
 
@@ -98,6 +99,7 @@ def _contain(process: subprocess.Popen):
     limits.basic.LimitFlags = 0x2000  # JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
     kernel.SetInformationJobObject(job, 9, ctypes.byref(limits), ctypes.sizeof(limits))
     kernel.AssignProcessToJobObject(job, int(process._handle))
+    ctypes.WinDLL("ntdll").NtResumeProcess(wintypes.HANDLE(int(process._handle)))
     return lambda: kernel.CloseHandle(job)
 
 
@@ -116,7 +118,8 @@ class Server:
         self.timeout, self.next_id, self.modern = timeout, 0, False
         try:
             self.process = subprocess.Popen(argv, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                                            start_new_session=os.name != "nt")
+                                            start_new_session=os.name != "nt",
+                                            creationflags=0x4 if os.name == "nt" else 0)  # CREATE_SUSPENDED
         except OSError as error:
             raise McpFailure(f"cannot start {command[0]!r}: {error}") from None
         self.release = _contain(self.process) if os.name == "nt" else None
