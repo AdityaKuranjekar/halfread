@@ -1,0 +1,67 @@
+name: test
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python: ["3.10", "3.14"]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Unit tests
+        run: python -m unittest discover -s tests
+      - name: Install
+        run: python -m pip install .
+      - name: The unchanged Swarms lookup must exit with 1
+        shell: bash
+        run: |
+          status=0
+          halfread examples/swarms_before.py:read || status=$?
+          test "$status" -eq 1
+      - name: The fixed lookup must exit with 0
+        run: halfread examples/swarms_after.py:read
+
+  action:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - name: Action on the fixed lookup
+        uses: ./
+        with:
+          reader: examples/swarms_after.py:read
+      - name: Action on the unchanged lookup
+        id: before
+        continue-on-error: true
+        uses: ./
+        with:
+          reader: examples/swarms_before.py:read
+      - name: The action must have failed on the unchanged lookup
+        shell: bash
+        env:
+          OUTCOME: ${{ steps.before.outcome }}
+        run: test "$OUTCOME" = failure
