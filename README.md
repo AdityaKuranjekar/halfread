@@ -1,5 +1,7 @@
 # halfread
 
+[![test](https://github.com/AdityaKuranjekar/halfread/actions/workflows/test.yml/badge.svg)](https://github.com/AdityaKuranjekar/halfread/actions/workflows/test.yml)
+
 **Checks whether your document reader hands an AI the wrong text without saying so.**
 
 An AI agent asks a tool for part of a document: "all", or "Section 9.07". If the tool returns the wrong part and gives no warning, the AI answers from it anyway, and "not found" may only mean "I was never shown that page".
