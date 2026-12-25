@@ -85,6 +85,14 @@ class Mcp(unittest.TestCase):
         self.assertEqual((code, out), (2, ""))
         self.assertIn("did not answer tools/call within 1 seconds", err)
 
+    def test_last_stderr_lines_of_a_noisy_server_are_shown(self):
+        code, _, err, _ = self.run_it("crashes")
+        self.assertEqual(code, 2)
+        self.assertIn("the server stopped before it answered tools/list", err)
+        self.assertEqual(err.count("server stderr: "), 5, err[:500])
+        self.assertTrue(err.rstrip().endswith("server stderr: cannot open the database"), err[-300:])
+        self.assertLess(len(err), 1000)
+
     def test_wrong_tool_name_lists_the_tools(self):
         code, _, err, _ = self.run_it("good", tool="read")
         self.assertEqual(code, 2)

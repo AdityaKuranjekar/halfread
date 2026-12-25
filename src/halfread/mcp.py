@@ -18,6 +18,7 @@ import subprocess
 import tempfile
 import threading
 import time
+from collections import deque
 from pathlib import Path
 
 LEGACY, MODERN = "2025-11-25", "2026-07-28"
@@ -113,17 +114,18 @@ class Server:
                 if before != after and " " not in after and set("&|<>^") & set(after):
                     raise McpFailure(f"unsafe to pass {after!r} to {command[0]}: set TEMP to a plain folder")
         self.timeout, self.next_id, self.modern = timeout, 0, False
-        self.log = tempfile.TemporaryFile()
         try:
-            self.process = subprocess.Popen(argv, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=self.log,
+            self.process = subprocess.Popen(argv, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                                             start_new_session=os.name != "nt")
         except OSError as error:
-            self.log.close()
             raise McpFailure(f"cannot start {command[0]!r}: {error}") from None
         self.release = _contain(self.process) if os.name == "nt" else None
         self.lines: queue.Queue = queue.Queue()
+        self.log: deque[bytes] = deque(maxlen=5)  # the last lines the server wrote to stderr
         self.reader = threading.Thread(target=self._read, daemon=True)
+        self.log_reader = threading.Thread(target=self._read_log, daemon=True)
         self.reader.start()
+        self.log_reader.start()
 
     def _read(self):
         try:
@@ -132,10 +134,15 @@ class Server:
         finally:
             self.lines.put(None)
 
+    def _read_log(self):
+        while line := self.process.stderr.readline(10_000):  # a limit, in case a server never ends its line
+            if line.strip():
+                self.log.append(line)
+
     def fail(self, message: str) -> McpFailure:
-        self.log.seek(0)
-        tail = self.log.read().decode("utf-8", "replace").strip().splitlines()[-5:]
-        return McpFailure("\n".join([message, *("  server stderr: " + line[:200] for line in tail)]))
+        self.log_reader.join(0.5)  # a server that has just stopped may have left lines to read
+        tail = [line.decode("utf-8", "replace").strip()[:200] for line in list(self.log)]
+        return McpFailure("\n".join([message, *("  server stderr: " + line for line in tail)]))
 
     def send(self, message: dict):
         try:
@@ -152,15 +159,20 @@ class Server:
                                           "io.modelcontextprotocol/clientCapabilities": {},
                                           "io.modelcontextprotocol/clientInfo": CLIENT}}
         self.send({"id": self.next_id, "method": method, "params": params})
-        deadline = time.monotonic() + self.timeout
+        deadline, stopped = time.monotonic() + self.timeout, f"the server stopped before it answered {method}"
         while True:
+            left = deadline - time.monotonic()
             try:
-                line = self.lines.get(timeout=max(0, deadline - time.monotonic()))
+                line = self.lines.get(timeout=min(1, max(0, left)))
             except queue.Empty:
+                if self.process.poll() is not None:  # something it started may keep its output open
+                    raise self.fail(stopped) from None
+                if left > 1:
+                    continue
                 raise self.fail(f"the server did not answer {method} within {self.timeout:g} seconds "
                                 "(--timeout changes the limit)") from None
             if line is None:
-                raise self.fail(f"the server stopped before it answered {method}")
+                raise self.fail(stopped)
             try:
                 message = json.loads(line.decode("utf-8", "replace"))
             except ValueError:
@@ -236,10 +248,10 @@ class Server:
                     pass
             self.process.kill()
             self.process.wait()
-            self.reader.join(2)
-            if not self.reader.is_alive():
-                self.process.stdout.close()
-            self.log.close()
+            for reader, stream in ((self.reader, self.process.stdout), (self.log_reader, self.process.stderr)):
+                reader.join(2)
+                if not reader.is_alive():
+                    stream.close()
 
 
 class McpReader:

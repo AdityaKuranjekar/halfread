@@ -3,6 +3,7 @@
 good    reads a section of a file          silent  answers every call with no text
 errors  answers every call with isError    hangs   never answers a call
 modern  like good, but has no initialize handshake
+crashes writes a lot to stderr, then stops
 """
 import json
 import subprocess
@@ -39,6 +40,9 @@ for line in sys.stdin:
         reply(message, result={"protocolVersion": "2025-11-25", "capabilities": {"tools": {}}})
     elif mode == "modern" and "_meta" not in message.get("params", {}):
         reply(message, error={"code": -32602, "message": "unsupported"})
+    elif mode == "crashes":
+        sys.stderr.write("noise " * 500_000 + "\n" + "still starting\n" * 20_000 + "cannot open the database\n")
+        sys.exit(3)
     elif method == "tools/list":
         reply(message, result={"tools": [{"name": "read_section",
                                           "inputSchema": {"properties": {"path": {}, "section": {}}}}]})
