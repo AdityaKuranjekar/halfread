@@ -63,7 +63,21 @@ The logs of these four runs are in [gemini_runs.zip](gemini_runs.zip) (1.2 MB): 
 
 We thought a worker that found a clause was often outvoted by workers that had not seen it. On 10 new contracts a find was lost in 1. We dropped the idea.
 
-## 5. Do other tools have this fault?
+## 5. One line that says how much was handed over: FAILED
+
+`p_one_line.py`, saved answers in `p_results.json`. 100 random contracts that test 2 did not use, the same small model. We added a line such as "You were given 196 of 14,171 characters of this document" above the text, to see if the AI would stop saying "no" about clauses it was never shown. Codex, Gemini CLI and Claude Code already show notes like this.
+
+| Mark | Without the line | With it | |
+|---|---|---|---|
+| Never shown, AI said "no": at least 15 points lower | 21 of 297 (7%) | 18 of 297 (6%) | failed |
+| Whole contract, clause absent, AI said "no": at most 10 points lower | 120 of 329 (36%) | 143 of 329 (43%) | passed |
+| Shown, AI said "yes": at most 10 points lower | 59 of 65 (91%) | 59 of 65 (91%) | passed |
+
+The first mark could not be met: wrong "no" was only 7% to begin with. Here the AI could also answer "cannot tell", which test 2 did not allow. That may be what matters, but the two tests used different contracts and questions, so this does not prove it. `q_two_lines.py` tests it on 80 other contracts. Its marks were published before it ran.
+
+We published the script for test 5 while it was running. The marks and the script did not change.
+
+## 6. Do other tools have this fault?
 
 We ran 15 other open-source reading tools, picked by hand for popularity, so this is not a rate.
 
