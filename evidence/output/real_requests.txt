@@ -1,4 +1,4 @@
-What later workers asked for in two finished runs of the original Swarms, with Gemini, from our saved prompts (not included).
+What later workers asked for in two finished runs of the original Swarms, with Gemini, from our saved prompts (in ../gemini_runs.zip).
 260_before contract 25647 chars; requests 23
     21 x 'all' -> 193 chars
      1 x '4.2' -> 151 chars

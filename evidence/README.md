@@ -110,8 +110,8 @@ We ran 15 other open-source reading tools, picked by hand for popularity, so thi
 
 Some of these were run with a stand-in model, client or database.
 
-## 6. Other numbers in the main README
+## 8. Other numbers in the main README
 
 - `output/swarms_tests.txt`: Swarms' own tests, before and after the patches.
 - `output/first_pass.txt`: how much text the first reading pass sends, from `m_first_pass.py`.
-- `output/real_requests.txt`: what workers asked for in two finished runs. The prompts themselves are not included.
+- `output/real_requests.txt`: what workers asked for in two finished runs. The prompts are in `gemini_runs.zip`.

@@ -6,7 +6,7 @@
 
 An AI agent asks a tool for part of a document: "all", or "Section 9.07". If the tool returns the wrong part and gives no warning, the AI answers from it anyway, and "not found" may only mean "I was never shown that page".
 
-We found this in IRYS's open-source [Stateful Swarms](https://github.com/dl1683/irys-stateful-swarms). A worker asked for **"all"** of a contract. The lookup compared letters, so "all" matched "sh**all**", and the worker got one clause: 196 of 14,171 characters.
+We found this in IRYS's open-source [Stateful Swarms](https://github.com/dl1683/irys-stateful-swarms). Its lookup compared letters. Ask it for **"all"** of [this public contract](https://adityakuranjekar.github.io/halfread/) and "all" matches "sh**all**", so one clause comes back: 196 of 14,171 characters. In a full run we logged on another contract, its AI workers asked for "all" 21 times and got 193 of 25,647 characters each time.
 
 **[Be the AI for 20 seconds](https://adityakuranjekar.github.io/halfread/)**: you get exactly what the AI got, and one question to answer. No sign-up.
 
@@ -123,7 +123,7 @@ On [510 public contracts](https://www.atticusprojectai.org/cuad) (CUAD, CC BY 4.
 | "ARTICLE IX" style | 458 of 875 | 0 |
 | A number that appears more than once, such as 2.1 in an agreement and in its appendix | 523 of 562 | 0 |
 
-In the two full Swarms runs we logged, 41 of 45 requests were for "all". We have not seen the "Section 9.07" fault in a real run.
+In the two full Swarms runs we logged, 41 of 45 requests were for "all". We chose both contracts because the fault affects them. We have not seen the "Section 9.07" fault in a real run.
 
 **Does it change answers?** On 100 contracts picked at random, we gave a small local model what "all" returns and asked which of 10 clauses the contract has:
 
@@ -146,7 +146,7 @@ It is not free: with a whole contract in front of it, the AI gave a correct "no"
 ## What we can't claim
 
 - **It does not make full Swarms reports better.** We ran full Swarms on two contracts, with four pass marks written down first. The fix met only two of them, and most long quotes in the reports were still invented. Details are in [evidence](evidence/README.md).
-- **It is not a common bug.** We ran 15 other reading tools, chosen by hand. None had this exact fault, and most warn the AI properly.
+- **It is not a common bug.** We ran 15 other reading tools, chosen by hand. None had this exact fault, and 10 warned the AI or returned an error. Four had a different silent fault.
 - **Handed over is not the same as read.** halfread checks what the AI was given, not what it understood.
 - **It can misjudge a warning.** To decide that a reply "says so", halfread looks for phrases such as "not found" or "page 1 of 3". It prints the line it matched so you can check.
 

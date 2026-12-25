@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>halfread: be the AI for 20 seconds</title>
-<meta name="description" content="An AI worker asked for all of a contract. See which part it was handed, before and after a fix to Stateful Swarms.">
+<meta name="description" content="Ask Stateful Swarms for all of a contract. See which part its AI workers would be handed, before and after a fix.">
 <meta property="og:title" content="Be the AI for 20 seconds">
 <meta property="og:description" content="You asked for the whole contract. Can you answer one question about it?">
 <meta property="og:type" content="website">
@@ -37,7 +37,7 @@
 
 <div id="result" hidden>
 <header>
-  <h2 class="big">An AI worker asked for “<span id="asked">all</span>”. This is what it got.</h2>
+  <h2 class="big">An AI worker asks for “<span id="asked">all</span>”. This is what it gets.</h2>
   <p class="lede" id="lede"></p>
   <form id="ask">
     <label for="request">The worker asks for</label>
@@ -49,9 +49,9 @@
   </form>
 </header>
 
-<p class="legend"><span class="key lit">Highlighted</span> text was handed to the worker. Grey text was not.</p>
+<p class="legend"><span class="key lit">Highlighted</span> text is handed to the worker. Grey text is not.</p>
 <p id="problem" role="alert" hidden></p>
-<noscript><p>This page needs JavaScript to draw the comparison. On the example contract, a worker that asked for “all” got 196 of 14,171 characters.</p></noscript>
+<noscript><p>This page needs JavaScript to draw the comparison. On the example contract, a worker that asks for “all” gets 196 of 14,171 characters.</p></noscript>
 <main id="panes">
   <section class="pane" id="original" aria-labelledby="t1">
     <h2 id="t1">Before the fix</h2>
@@ -64,7 +64,7 @@
     <div class="view"><div class="doc" tabindex="0" role="region" aria-label="Contract, after the fix"></div><div class="map" aria-hidden="true"></div></div>
   </section>
 </main>
-<p class="limit">This shows what the worker was handed. It does not show that the AI read it well or answered correctly.</p>
+<p class="limit">This replays the lookup on a real contract and shows what a worker is handed. It does not show that the AI read it well or answered correctly.</p>
 
 <section id="answers" aria-labelledby="t3">
   <h2 id="t3">The same question, asked with each version of the text</h2>
