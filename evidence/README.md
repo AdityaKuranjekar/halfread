@@ -1,6 +1,6 @@
 # Evidence
 
-For tests 1 to 4 we wrote the pass marks into the script before running it. The `.sha256` files hold the checksums we took then. They were published together with the results, so they show the scripts are unchanged, but they cannot prove the order to you.
+For tests 1 to 4, we wrote the pass marks into the script before running it. The `.sha256` files hold the checksums we took then. They were published together with the results, so they show the scripts are unchanged, but they cannot prove the order to you.
 
 ## 1. Every section of 510 contracts: passed
 
@@ -73,11 +73,33 @@ We thought a worker that found a clause was often outvoted by workers that had n
 | Whole contract, clause absent, AI said "no": at most 10 points lower | 120 of 329 (36%) | 143 of 329 (43%) | passed |
 | Shown, AI said "yes": at most 10 points lower | 59 of 65 (91%) | 59 of 65 (91%) | passed |
 
-The first mark could not be met: wrong "no" was only 7% to begin with. Here the AI could also answer "cannot tell", which test 2 did not allow. That may be what matters, but the two tests used different contracts and questions, so this does not prove it. `q_two_lines.py` tests it on 80 other contracts. Its marks were published before it ran.
+The first mark could not be met: wrong "no" was only 7% to begin with. Here the AI could also answer "cannot tell", which test 2 did not allow. Test 6 checks whether that is what matters.
 
 We published the script for test 5 while it was running. The marks and the script did not change.
 
-## 6. Do other tools have this fault?
+## 6. Letting the AI say "cannot tell": 2 of 3 marks passed
+
+`q_two_lines.py`, saved answers in `q_results.json`. 80 random contracts that tests 2 and 5 did not use, the same small model, the same text each time. We changed two things: the allowed answers (yes/no, or yes/no/cannot tell) and the line from test 5. We got the idea from the first 9 texts of test 5, and [published the marks](https://github.com/AdityaKuranjekar/halfread/commit/a60d14a) before this test ran.
+
+| | Yes or no only | "Cannot tell" allowed | Only the line | Both |
+|---|---|---|---|---|
+| Part of a contract, clause never shown, AI said "no" (wrong) | 281 of 299 (94%) | 17 of 299 (6%) | 278 (93%) | 18 (6%) |
+| Whole contract, clause absent, AI said "no" (right) | 162 of 173 (94%) | 104 of 173 (60%) | 162 (94%) | 112 (65%) |
+| Clause shown, AI said "yes" (right) | 114 of 130 (88%) | 117 of 130 (90%) | 114 (88%) | 115 (88%) |
+
+| Mark | Result | |
+|---|---|---|
+| "Cannot tell" cuts wrong "no" by at least 15 points | 88 points | passed |
+| With "cannot tell" allowed, the line brings back at least 10 points of right "no" on whole contracts | 5 points | failed |
+| Both together cost at most 10 points of right "yes" | gained 1 point | passed |
+
+- **The cost is real.** With the whole contract in front of it, the AI said "cannot tell" for 58 of 173 clauses that are not there. The line did not fix that well enough.
+- It is no surprise that a model stops saying "no" when it has another choice. What we did not expect was the size, and that telling it how little it had been given did nothing on its own.
+- Limits: one small model, one wording, ten clause types, one answer each. We have not tried it inside Swarms or with a larger model.
+
+`python evidence/score_q.py` recomputes the table.
+
+## 7. Do other tools have this fault?
 
 We ran 15 other open-source reading tools, picked by hand for popularity, so this is not a rate.
 

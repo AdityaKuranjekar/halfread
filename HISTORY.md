@@ -19,5 +19,7 @@ Before this repo was made public on 24 December 2026, the work lived in a privat
 | 25 Dec, 02:01 | The Swarms maintainer reproduced the fault and asked about a repeated Section 2.1 | Our fix got it wrong. Rewrote it |
 | 25 Dec | Opened [pull request #60](https://github.com/dl1683/irys-stateful-swarms/pull/60) | Waiting for review |
 | 25 Dec, later | Added a repeated section number to `halfread` | It fails the original Swarms lookup and our own first fix. It passes the rewritten one |
+| 25 Dec, later | Tested one line that tells the AI how much it was given | Failed. Not added to `halfread` |
+| 25 Dec, later | Tested letting the AI answer "cannot tell" | Wrong "no" fell from 94% to 6%, and right "no" on whole contracts fell too |
 
 Results are in [evidence](evidence/README.md). Later changes are in the commit log.

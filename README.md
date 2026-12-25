@@ -108,6 +108,15 @@ In the two full Swarms runs we logged, 41 of 45 requests were for "all". We have
 
 `python evidence/score.py` recomputes this from the saved answers. They come from the first version of the fix. We have not asked a model again since we rewrote it.
 
+**Give your AI a third answer.** We showed the same model parts of 62 contracts, and asked about clauses that were not in those parts:
+
+| Allowed answers | Wrongly said "no" |
+|---|---|
+| yes, no | 281 of 299 (94%) |
+| yes, no, cannot tell | 17 of 299 (6%) |
+
+It is not free: with a whole contract in front of it, the AI gave a correct "no" for 60% of absent clauses instead of 94%. Telling it how much of the contract it had been given did not help. [Marks, failures and limits](evidence/README.md#6-letting-the-ai-say-cannot-tell-2-of-3-marks-passed).
+
 ## What we can't claim
 
 - **It does not make full Swarms reports better.** We ran full Swarms on two contracts, with four pass marks written down first. The fix met only two of them, and most long quotes in the reports were still invented. Details are in [evidence](evidence/README.md).
