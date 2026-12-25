@@ -62,8 +62,6 @@ textarea { width: 100%; resize: vertical; }
 #play { max-width: 760px; padding: 24px 0 48px; }
 blockquote { margin: 24px 0; padding: 20px 24px; background: var(--lit); border-radius: 6px; font: 20px/1.6 Georgia, "Times New Roman", serif; }
 .question { font-size: 1.3rem; font-weight: 600; margin-bottom: 16px; }
-#play .row button:first-child { background: var(--ink); color: #fff; border-color: var(--ink); }
-#play .row button:first-child:hover { background: #333c48; }
 .plain { border-color: transparent; color: var(--soft); text-decoration: underline; }
 #reveal { outline: none; }
 #reveal h2 { color: var(--bad); font-size: 1.6rem; }

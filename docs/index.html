@@ -19,7 +19,7 @@
 <section id="play" aria-labelledby="t0">
   <h1 id="t0">Be the AI for 20 seconds</h1>
   <p class="lede">You need to answer a question about a contract. You ask your tool for <b>all</b> of it. This is what comes back.</p>
-  <blockquote id="handed"></blockquote>
+  <blockquote id="handed">2.1 LICENSOR shall make a first delivery of Content to plan_b within 14 days after the signing of this Agreement unless separately agreed between the Parties.</blockquote>
   <p class="question">Does the contract let one company check the other’s books?</p>
   <p class="row"><button type="button" data-answer="no">Not found in the contract</button><button type="button" data-answer="yes">Yes, it does</button><button type="button" class="plain" data-answer="skip">Skip to the answer</button></p>
   <div id="reveal" tabindex="-1" hidden>
@@ -70,6 +70,7 @@
 
 <section id="random" aria-labelledby="t5">
   <h2 id="t5">On 100 random contracts</h2>
+  <p>Measured with the first version of the fix. We have not asked a model again since we rewrote it.</p>
   <dl>
     <div><dt>Real clauses the AI wrongly said were not there</dt><dd><b>50%</b> before <b>20%</b> after</dd><dd class="n">116 of 233, then 46 of 233</dd></div>
     <div><dt>Absent clauses the AI wrongly said were there</dt><dd><b>5%</b> before <b>8%</b> after</dd><dd class="n">27 of 526, then 42 of 526. This got slightly worse.</dd></div>
