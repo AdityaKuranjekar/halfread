@@ -64,6 +64,30 @@ If no request at all gets the right text, it exits with 2. That usually means th
 
 halfread brings its own invented contract. No line in it repeats, so it can see exactly which lines your reader returned. One section number does: 2.01 is in an article and again in an exhibit at the end. A reader that returns only one of the two, and does not say there is another, is SILENT.
 
+## Add it to your build
+
+On GitHub Actions, add these steps to a workflow:
+
+```yaml
+- uses: actions/checkout@v7
+- uses: actions/setup-python@v7
+  with:
+    python-version: "3.14"
+# install your own project here, if your reader imports it
+- uses: AdityaKuranjekar/halfread@v0.2
+  with:
+    reader: my_reader.py:read
+    options: --markdown   # leave out if you need no options
+```
+
+The step fails when halfread exits with 1 or 2, and the results appear in the run's summary. It uses the `python` that is already set up, so your reader can import your own packages.
+
+Anywhere else, install it without cloning and run the same command:
+
+```
+pip install git+https://github.com/AdityaKuranjekar/halfread
+```
+
 ## Check an MCP server
 
 If your AI reads documents through an [MCP](https://modelcontextprotocol.io) server, you can check it without writing any code. Install halfread as above, then give it the command that starts your server, the tool to call, and the tool's arguments. `some-server` and `read_section` stand for yours:
