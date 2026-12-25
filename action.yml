@@ -1,0 +1,47 @@
+name: halfread
+description: Fail the build when a document reader hands an AI wrong or partial text without saying so.
+
+inputs:
+  reader:
+    description: "file.py:function or module:function, called as function(text, request)"
+    required: true
+  options:
+    description: "Extra halfread options, such as --markdown or --path"
+    default: ""
+
+runs:
+  using: composite
+  steps:
+    - name: Run halfread
+      shell: bash
+      env:
+        HALFREAD_READER: ${{ inputs.reader }}
+        HALFREAD_OPTIONS: ${{ inputs.options }}
+        HALFREAD_SOURCE: ${{ github.action_path }}
+        PYTHONIOENCODING: utf-8
+      run: |
+        # Uses the python already on PATH, so the reader can import your packages.
+        # Installed into its own folder, so your packages are not changed.
+        # A failed install ends with 2, because 1 means a silent wrong answer.
+        target="$RUNNER_TEMP/halfread-pkg"
+        python -m pip install --quiet --disable-pip-version-check --upgrade --target "$target" "$HALFREAD_SOURCE" || {
+          echo "::error::halfread could not be installed. It needs Python 3.10 or newer with pip."
+          exit 2
+        }
+
+        set -f  # split the options into words without expanding * or ?
+        options=($HALFREAD_OPTIONS)
+        set +f
+
+        log="$RUNNER_TEMP/halfread.log"
+        status=0
+        python -c 'import sys; sys.path[0] = sys.argv.pop(1); from halfread.cli import main; sys.exit(main())' \
+          "$target" ${options[@]+"${options[@]}"} "$HALFREAD_READER" > "$log" 2>&1 || status=$?
+        cat "$log"
+        {
+          echo "### halfread: exit code $status"
+          echo
+          sed 's/^/    /' "$log"
+          echo
+        } >> "$GITHUB_STEP_SUMMARY"
+        exit "$status"
