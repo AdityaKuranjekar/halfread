@@ -22,9 +22,12 @@ DOCUMENTS = [build(markdown, filler) for markdown in (False, True) for filler in
 WARNINGS = ("[Truncated]", "[Showing 100 of 900 characters]", "Page 1 of 3", "(1/3)", "Section not found.",
             "[Output cut at 4000 characters]", 'For more, ask for "all (part 2)".', "Error: file ended early",
             "Only the first part is shown.", "Part 2/5.", "[Characters 1 to 24,000 of 89,403.]")
+# These excuse a reply only when the number asked for appears twice
+REPEATS = ("[2.01 appears 2 times.]", "2 matches", "Multiple sections match.", "Also in Exhibit A.")
 FOOTERS = ("Page 1 of 1", "Page 12 of 12", "Source: contract.txt", "Confidential. Do not copy.", "End of document.",
            "Printed 12/25/2026", "Retrieved 1/5/2027 09:14", "For more information, contact the contracts desk.",
-           "For more details see the order form.", "Copyright 2019-2024 Northwind Mills", "---", "Rev. 2")
+           "For more details see the order form.", "Copyright 2019-2024 Northwind Mills", "---", "Rev. 2",
+           "The document has 12 sections.", "1 match")
 
 
 # Damage: each returns the lines of a wrong or partial reply (it may still happen to be complete)
@@ -44,6 +47,12 @@ def cut(rng, document, lines):
 
 def swap(rng, document, lines):
     return list(rng.choice([found for found in document.answers.values() if found]))
+
+
+def one_copy(rng, document, lines):
+    """Only one of the sections that share a number."""
+    copies = [c for c in document.repeated.values() if lines == [line for copy in c for line in copy]]
+    return list(rng.choice(copies[0])) if copies else lines
 
 
 def start(rng, document, lines):
@@ -111,7 +120,7 @@ def make(number, seed=SEED):
     document = rng.choice(DOCUMENTS)
     request = rng.choice(list(document.answers))
     wanted = document.answers[request]
-    damage = rng.choice((keep, drop, cut, swap, start))
+    damage = rng.choice((keep, drop, cut, swap, start, one_copy))
     lines = damage(rng, document, list(wanted))
     # Ground truth is taken before restyling: which wanted lines are there, whole?
     complete = all(line in lines or line in document.headings for line in wanted)
@@ -123,6 +132,9 @@ def make(number, seed=SEED):
 
     warned = rng.random() < 0.3
     notes = [rng.choice(WARNINGS)] if warned else []
+    if rng.random() < 0.2:
+        notes.append(rng.choice(REPEATS))
+        warned = warned or request in document.repeated
     notes += rng.sample(FOOTERS, rng.choice((0, 0, 1, 2)))
     rng.shuffle(notes)
     for note in notes:

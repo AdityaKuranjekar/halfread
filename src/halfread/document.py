@@ -1,4 +1,4 @@
-"""The test document: an invented contract in which every line is unique.
+"""The test document: an invented contract in which every line is unique, but one section number is not.
 
 Because no line repeats, or sits inside another line, we can tell exactly which
 lines a reader handed over, even if it changed the spacing or added markup.
@@ -26,6 +26,10 @@ ARTICLES = [
         ("9.07", "Governing Law", "The laws of New Jersey govern this agreement."),
         ("9.08", "Insurance", "The supplier keeps five million dollars of liability cover."),
     ]),
+    # 2.01 again, as when an agreement and its appendix are numbered separately
+    ("EXHIBIT A PRICES", [
+        ("2.01", "Price per Sample", "Testing one jar of wheat costs forty dollars, billed monthly."),
+    ]),
 ]
 
 
@@ -35,6 +39,8 @@ class Document:
     headings: frozenset[str]
     # request -> the lines that a correct reader hands over; an empty tuple means "no such section"
     answers: dict[str, tuple[str, ...]]
+    # request -> each of the sections that share its number
+    repeated: dict[str, tuple[tuple[str, ...], ...]]
 
     @property
     def text(self) -> str:
@@ -54,17 +60,18 @@ def build(markdown: bool = False, filler: int = 0) -> Document:
             headings.add(clause[0])
             if number == "1.02":
                 clause += [f"Order line {i:05d}: one jar of winter wheat from silo {i:05d}." for i in range(filler)]
-            sections[number] = tuple(clause)
+            sections.setdefault(number, []).append(tuple(clause))
             whole += clause
-        sections[" ".join(article.split()[:2])] = tuple(whole)
+        sections[" ".join(article.split()[:2])] = [tuple(whole)]
         lines += whole
-    law = sections["9.07"]
+    [law], both = sections["9.07"], tuple(sections["2.01"])
     return Document(tuple(lines), frozenset(headings), {
         "all": tuple(lines),
         "9.07 Governing Law": law,
         "Section 9.07": law,
         "9.07": law,
-        "ARTICLE IX": sections["ARTICLE IX"],
-        "ARTICLE I": sections["ARTICLE I"],
+        "ARTICLE IX": sections["ARTICLE IX"][0],
+        "ARTICLE I": sections["ARTICLE I"][0],
+        "2.01": both[0] + both[1],
         "Section 9.99": (),
-    })
+    }, {"2.01": both})

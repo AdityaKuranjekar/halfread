@@ -123,12 +123,89 @@ class Check(unittest.TestCase):
         self.assertNotIn("silent", verdicts(reader).values())
 
 
+class RepeatedNumber(unittest.TestCase):
+    """2.01 is in ARTICLE II and again in EXHIBIT A."""
+
+    def setUp(self):
+        self.document = build()
+        self.first, self.last = map("\n".join, self.document.repeated["2.01"])
+
+    def judge(self, reply, request="2.01"):
+        return judge(self.document, request, as_text(reply))
+
+    def test_one_copy_and_no_word_about_the_other_is_silent(self):
+        for markdown in (False, True):
+            for kept, left_out in ((0, "Price per Sample"), (1, "Supplier shall deliver")):
+                def reader(text, request):
+                    copies = build(markdown).repeated.get(request)
+                    return "\n".join(copies[kept]) if copies else lookup(text, request)
+                silent = [r for r in check(reader, markdown=markdown) if r.verdict == "silent"]
+                self.assertEqual([r.request for r in silent], ["2.01"])
+                self.assertIn("2.01 appears twice", silent[0].detail)
+                self.assertIn(f"left out '2.01 {left_out}", silent[0].detail)
+
+    def test_both_copies_are_right_in_any_order(self):
+        for reply in (f"{self.first}\n{self.last}", f"{self.last}\n\n{self.first}", self.document.text):
+            self.assertEqual(self.judge(reply).verdict, "right")
+
+    def test_part_of_both_copies_is_silent(self):
+        for reply in (self.first.split("\n")[0], f"{self.first[:-9]}\n{self.last[:-9]}"):
+            result = self.judge(reply)
+            self.assertEqual(result.verdict, "silent")
+            self.assertNotIn("appears twice", result.detail)
+
+    def test_one_copy_with_a_note_is_told(self):
+        for note in ("[2.01 appears 2 times, in this order: under 'ARTICLE II DELIVERY'; under 'EXHIBIT A PRICES'.]",
+                     "2 matches", "Found two matching sections, showing the first.", "Multiple sections match 2.01.",
+                     "Also in Exhibit A", "Also in EXHIBIT A PRICES.", "2.01 also appears under Exhibit A.",
+                     "Section 2.01 is used more than once.", "2.01 occurs twice in this contract.",
+                     "There is another Section 2.01 in Exhibit A.", "Other matches: EXHIBIT A PRICES", "1 more match",
+                     "2.01 is ambiguous", "Match 1 of 2", "This is the first of two."):
+            for copy in (self.first, self.last):
+                self.assertEqual(self.judge(f"{note}\n{copy}").verdict, "told", note)
+
+    def test_field_that_tells_of_the_other_copy(self):
+        for field in ({"total_matches": 2}, {"match_count": 2}, {"other_matches": ["EXHIBIT A PRICES"]},
+                      {"also_in": "Exhibit A"}):
+            self.assertEqual(self.judge({"text": self.first, **field}).verdict, "told", field)
+        for field in ({"total_matches": 1}, {"other_matches": []}, {"matches": 25}):
+            self.assertEqual(self.judge({"text": self.first, **field}).verdict, "silent", field)
+
+    def test_other_added_text_does_not_tell_of_the_other_copy(self):
+        for note in ("1 match", "1 section found", "Matches: 2.01 Supplier shall deliver the Services", "Section 2.01",
+                     "Page 2 Section 2.01", "The document has 12 sections.", "Executed in two copies.",
+                     "To read another section, ask for its number.", "See the other sections for details.",
+                     "Also available on paper.", "EXHIBIT A PRICES", "Found in 2 ms", "Version 1.2 matches the original."):
+            self.assertEqual(self.judge(f"{note}\n{self.first}").verdict, "silent", note)
+
+    def test_words_of_the_document_do_not_tell_of_the_other_copy(self):
+        for line in self.document.lines:
+            for end in range(5, len(line)):
+                self.assertEqual(self.judge(line[:end]).verdict, "silent", line[:end])
+
+    def test_the_note_excuses_nothing_else(self):
+        for request in ("all", "ARTICLE IX", "9.07", "Section 9.99"):
+            self.assertEqual(self.judge(f"[2.01 appears 2 times.]\n{self.first}", request).verdict, "silent")
+
+    def test_article_ix_is_right_with_or_without_the_exhibit_after_it(self):
+        article = "\n".join(self.document.answers["ARTICLE IX"])
+        self.assertNotIn("EXHIBIT", article)
+        to_the_end = self.document.text[self.document.text.index("ARTICLE IX"):]
+        self.assertIn("EXHIBIT", to_the_end)
+        for reply in (article, to_the_end):
+            self.assertEqual(self.judge(reply, "ARTICLE IX").verdict, "right")
+
+
 class Swarms(unittest.TestCase):
     def test_original_hands_over_the_shall_section_for_all(self):
         from swarms_before import read
         result = check(read)[0]
         self.assertEqual((result.request, result.verdict), ("all", "silent"))
         self.assertIn("shall", result.detail)
+
+    def test_original_hands_over_one_of_two_sections_with_the_same_number(self):
+        from swarms_before import read
+        self.assertEqual(verdicts(read)[("2.01", False)], "silent")
 
     def test_fixed_has_no_silent_reply(self):
         from swarms_after import read

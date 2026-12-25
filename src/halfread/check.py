@@ -19,12 +19,18 @@ NOTICE = re.compile(
     r"|\berror\b|\binvalid\b|\bunknown\b|truncated|\bcut (at|off|to)\b|\b(partial|incomplete)\b"
     r"|\bonly (the )?(first|part)\b|\bfirst [\d,]+ (char|line|page|word|token)"
     r"|has_?more|next_?(page|offset|cursor|part)|\bremaining\b|for more(?! (info|information|details)\b)|continue (with|from|at|reading)", re.I)
+# Words that tell of a second section with the same number. They count only when the request has one.
+REPEATED = re.compile(
+    r"(?<![\w.,-])(2|two|several|multiple|more than one) (matching )?(times|matches|sections|clauses|headings|places)\b"
+    r"|match(es|_count): 2(?![\d.,])|\b(twice|more than once)\b|\b(first|one) of (2|two)\b"
+    r"|\balso[ _](in|under|appears?|found|exists?|occurs?)\b"
+    r"|\b(another|other|second|more)[ _](match|((section|clause) )?\d+\.\d)", re.I)
 # "1 of 3" or "1/3", but not part of a date such as 12/25/2026
 COUNT = re.compile(r"(?<![\d/])(\d[\d,]*) ?(?:of|/) ?(?!\d[\d,]*/)(\d[\d,]*)")
 
 
-def _is_notice(line: str) -> bool:
-    if NOTICE.search(line):
+def _is_notice(line: str, repeated: bool = False) -> bool:
+    if NOTICE.search(line) or (repeated and REPEATED.search(line)):
         return True
     number = lambda value: int(value.replace(",", ""))
     return any(number(m[1]) < number(m[2]) for m in COUNT.finditer(line))  # "page 1 of 12", not "page 12 of 12"
@@ -74,7 +80,8 @@ def judge(document: Document, request: str, reply: str, long_document: bool = Fa
     if not wanted and not flat:
         return result(TOLD, "no such section, and it returned nothing")
 
-    notice = next((line for line in _reader_lines(document, reply) if _is_notice(line)), None)
+    copies = document.repeated.get(request, ())
+    notice = next(iter(_notices(document, reply, repeated=bool(copies))), None)
     if notice:
         return result(TOLD, f"it says: {notice[:110]}")
     if not flat:
@@ -83,24 +90,27 @@ def judge(document: Document, request: str, reply: str, long_document: bool = Fa
         return result(SILENT, f"no such section, but it returned other text: {flat[:60]!r}")
     if not handed:
         return result(SILENT, f"no full line of the document: {flat[:60]!r}")
+    left_out = [copy[0] for copy in copies if not set(copy[1:]) <= set(handed)]
+    if len(left_out) == 1:
+        return result(SILENT, f"{request} appears twice, but it left out {_squash(left_out[0].lstrip('# '))!r}")
     got = len(wanted) - len(missing)
     return result(SILENT, f"{got} of {len(wanted)} lines, starting at {_squash(handed[0].lstrip('# '))[:50]!r}")
 
 
-def _reader_lines(document: Document, reply: str) -> list[str]:
-    """The parts of a reply that are not the document's own words: the reader speaking."""
+def _notices(document: Document, reply: str, repeated: bool) -> list[str]:
+    """The warnings in a reply that are not the document's own words: the reader speaking."""
     own = {_plain(line) for line in document.lines}
     whole = _squash(document.text).casefold()
     spoken = []
     for line in map(_squash, _unmarked(reply).splitlines()):
         # Only a line that reads like a warning matters. Testing that first keeps long replies fast.
-        if not _is_notice(line):
+        if not _is_notice(line, repeated):
             continue
         folded = _plain(line)
         for text in sorted((x for x in own if x in folded), key=len, reverse=True):
             line = re.sub(re.escape(text), "\n", line, flags=re.I)
         spoken += [part for part in map(_squash, line.split("\n")) if part and _plain(part) not in whole]
-    return spoken
+    return [part for part in spoken if _is_notice(part, repeated)]
 
 
 def _flatten(value: Any, key: str = "") -> list[str]:
@@ -112,7 +122,7 @@ def _flatten(value: Any, key: str = "") -> list[str]:
     if value is None or value is False or value == 0 or value == "":
         return []
     if isinstance(value, str):
-        return ([f"{key}: {value}"] if key and NOTICE.search(key) else value.splitlines())
+        return ([f"{key}: {value}"] if key and (NOTICE.search(key) or REPEATED.search(key)) else value.splitlines())
     return [f"{key}: {value}"]
 
 

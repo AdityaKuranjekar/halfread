@@ -22,13 +22,13 @@ halfread examples/swarms_before.py:read
 ```
 
 ```
-SILENT  all                      2 of 24 lines, starting at '2.01 Supplier shall deliver the Services'
+SILENT  all                      2 of 27 lines, starting at '2.01 Supplier shall deliver the Services'
 ok      9.07 Governing Law       exactly what was asked for
 ...
-7 of 10 requests got wrong or partial text with no warning.
+8 of 11 requests got wrong or partial text with no warning.
 ```
 
-`examples/swarms_after.py:read` is the same code with our fix, and gets 0 of 10.
+`examples/swarms_after.py:read` is the same code with our fix, and gets 0 of 11.
 
 ## Check your own reader
 
@@ -62,7 +62,7 @@ Each request ends in one of three ways:
 
 If no request at all gets the right text, it exits with 2. That usually means the function was called the wrong way.
 
-halfread brings its own invented contract. No line in it repeats, so it can see exactly which lines your reader returned.
+halfread brings its own invented contract. No line in it repeats, so it can see exactly which lines your reader returned. One section number does: 2.01 is in an article and again in an exhibit at the end. A reader that returns only one of the two, and does not say there is another, is SILENT.
 
 ## Check an MCP server
 
