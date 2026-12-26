@@ -1,4 +1,4 @@
-"""The test document: an invented contract in which every line is unique, but one section number is not.
+"""The built-in test document: an invented contract in which every line is unique, but one section number is not.
 
 Because no line repeats, or sits inside another line, we can tell exactly which
 lines a reader handed over, even if it changed the spacing or added markup.
@@ -41,10 +41,12 @@ class Document:
     answers: dict[str, tuple[str, ...]]
     # request -> each of the sections that share its number
     repeated: dict[str, tuple[tuple[str, ...], ...]]
+    source: str = ""  # the text as it was read, when it is your own file
+
 
     @property
     def text(self) -> str:
-        return "\n".join(self.lines) + "\n"
+        return self.source or "\n".join(self.lines) + "\n"
 
 
 def build(markdown: bool = False, filler: int = 0) -> Document:

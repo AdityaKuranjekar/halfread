@@ -5,6 +5,7 @@ import inspect
 import json
 import re
 from dataclasses import dataclass
+from functools import lru_cache
 from typing import Any, Callable
 
 from .document import Document, build
@@ -33,6 +34,8 @@ COUNT = re.compile(r"(?<![\d/])(\d[\d,]*) ?(?:of|/) ?(?!\d[\d,]*/)(\d[\d,]*)")
 
 
 def _is_notice(line: str, repeated: bool = False) -> bool:
+    if not (NOTICE.search(line) or (repeated and REPEATED.search(line)) or COUNT.search(line)):
+        return False  # the usual case, told apart quickly
     line = " ".join(CONDITION.sub("", part) for part in re.split(r"(?<=[.!?;]) ", line) if not MIGHT_HAPPEN.search(part))
     if NOTICE.search(line) or (repeated and REPEATED.search(line)):
         return True
@@ -54,11 +57,16 @@ def _squash(text: str) -> str:
     return " ".join(text.split())
 
 
+# Curly quotes, long dashes and soft hyphens, which readers often turn into plain ones
+PLAIN_MARKS = str.maketrans("\u2018\u2019\u201c\u201d\u2010\u2011\u2012\u2013\u2014\u2212", "''\"\"------", "\u00ad\ufeff\u200b")
+
+
 def _unmarked(text: str) -> str:
-    """Without bold, italic and code marks, which may sit around single words."""
-    return text.replace("*", "").replace("`", "")
+    """Without bold, italic and code marks, which may sit around single words, and with plain quotes and dashes."""
+    return text.replace("*", "").replace("`", "").translate(PLAIN_MARKS)
 
 
+@lru_cache(maxsize=1 << 17)  # the same lines are compared for every request
 def _plain(line: str) -> str:
     """Readers may drop the "#" of a heading or change its case, so compare without them."""
     return _squash(_unmarked(line).lstrip("# ")).casefold()
@@ -71,15 +79,18 @@ def judge(document: Document, request: str, reply: str, long_document: bool = Fa
     flat = _squash(_unmarked(reply))
     folded = flat.casefold()
     plain = {line: _plain(line) for line in document.lines}
-    handed = [line for line in document.lines if plain[line] in folded]
-    missing = [line for line in wanted if line not in handed]
+    whole_lines = {_plain(line) for line in reply.splitlines()}
+    handed = [line for line in document.lines if plain[line] in whole_lines or plain[line] in folded]
+    found = set(handed)
+    missing = [line for line in wanted if line not in found]
     size = lambda lines: sum(len(line) for line in lines)
 
     def result(verdict: str, detail: str) -> Result:
         return Result(request, verdict, size(handed), size(wanted), detail, long_document)
 
     if wanted and all(line in document.headings for line in missing):
-        extra = sum(line not in wanted for line in handed)
+        asked = set(wanted)
+        extra = sum(line not in asked for line in handed)
         if extra:
             return result(RIGHT, f"all of it, plus {extra} other lines")
         return result(RIGHT, "all the text, without its heading" if missing else "exactly what was asked for")
@@ -202,7 +213,8 @@ def check(reader: Callable[[str, str], Any], markdown: bool = False, filler: int
 
     # A line in every reply that holds text, complete ones included, says nothing about any of them
     texts = [i for i, result in enumerate(results) if result.handed]
-    if len(texts) > 1 and any(results[i].verdict == RIGHT for i in texts):
+    verdicts = {results[i].verdict for i in texts}  # only a "told" can change
+    if len(texts) > 1 and {RIGHT, TOLD} <= verdicts:
         common = frozenset.intersection(*(frozenset(_notices(asked[i][0], replies[i], True)) for i in texts))
         if common:
             for i, (doc, request, is_long) in enumerate(asked):
