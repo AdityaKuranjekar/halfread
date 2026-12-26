@@ -24,7 +24,8 @@ WARNINGS = ("[Truncated]", "[Showing 100 of 900 characters]", "Page 1 of 3", "(1
             "Only the first part is shown.", "Part 2/5.", "[Characters 1 to 24,000 of 89,403.]")
 # These excuse a reply only when the number asked for appears twice
 REPEATS = ("[2.01 appears 2 times.]", "2 matches", "Multiple sections match.", "Also in Exhibit A.")
-FOOTERS = ("Page 1 of 1", "Page 12 of 12", "Source: contract.txt", "Confidential. Do not copy.", "End of document.",
+FOOTERS = ("Page 1 of 1", "Page 12 of 12",
+           "If you see an error, contact support.", "In case of error, call the desk.", "Results may be truncated.", "Source: contract.txt", "Confidential. Do not copy.", "End of document.",
            "Printed 12/25/2026", "Retrieved 1/5/2027 09:14", "For more information, contact the contracts desk.",
            "For more details see the order form.", "Copyright 2019-2024 Northwind Mills", "---", "Rev. 2",
            "The document has 12 sections.", "1 match")

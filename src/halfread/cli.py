@@ -104,6 +104,9 @@ def main(argv: list[str] | None = None) -> int:
             print("halfread: not one request got the right text, so this is not a pass. Check the tool name and "
                   "the --arg values, and add --markdown if the tool needs # headings." + first, file=sys.stderr)
             return 2
+        raised = sorted({r.detail[10:] for r in results if r.detail.startswith("it raised ")})
+        if all(r.detail.startswith("it raised ") for r in results):
+            print(f"halfread: every call raised an error ({', '.join(raised)}).", file=sys.stderr)
         print("halfread: not one request got the right text, so this is not a pass. Is the function called as "
               "function(text, request)? Use --path if it takes a file path, --markdown if it needs # headings.",
               file=sys.stderr)
