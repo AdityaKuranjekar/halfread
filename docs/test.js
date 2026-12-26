@@ -1,4 +1,4 @@
-import { build, prompt, identify, mark, summary } from "./contract.js";
+import { build, prompt, identify, mark, summary, gone } from "./contract.js";
 import { mascot } from "./mascot.js";
 import { toDocx } from "./docx.js";
 
@@ -101,6 +101,7 @@ $("mark").addEventListener("click", () => {
   const target = id ? build(id.number, id.size) : contract;
   const marks = mark(target, reply);
   const problem = !reply.trim() ? "Paste the AI’s answer first."
+    : marks.every((m) => m.verdict === "blank") && gone(reply) ? "It says the facts are not there, or that it has no contract. The contract holds 12 of them, so it may never have received the contract, or may have dropped it from a long chat. Ask it which contract it was given."
     : marks.every((m) => m.verdict === "blank") ? "No numbered answers found. Paste the whole reply, with lines such as “1. Oregon”."
     : !id && !marks.some((m) => m.answer && m.verdict === "right") ? `The contract number is missing from the answer, and nothing in it fits contract ${contract.id}. Add the number from the first page (such as HR-48213-L) on a line above the answers.`
     : "";

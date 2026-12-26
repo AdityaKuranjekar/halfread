@@ -141,6 +141,12 @@ export function identify(reply) {
   return m && { number: Number(m[1]), size: m[2].toUpperCase() };
 }
 
+/** A reply with no numbered answers that only says the facts, or the contract itself, are missing */
+export function gone(reply) {
+  return /^\W*(?:not (?:found|in the (?:contract|document|agreement))\W*)+$/i.test(reply)
+    || /(?:do not|don.t|cannot|can.t) (?:have (?:access to )?|see |find )(?:any |a |the |your )?(?:contract|document|file|attachment)/i.test(reply);
+}
+
 // The numbered lines of a reply: "3. Oregon", "**3)** Oregon", "| 3 | Oregon |"
 function lines(reply, count) {
   const out = new Map();

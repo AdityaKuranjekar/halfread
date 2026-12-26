@@ -1,0 +1,4 @@
+openai    {"refused":6,"silent cut":0,"told":0,"whole":0,"found":0,"denied":0,"unsure":0,"invented":0,"read":[]}
+generate  {"refused":6,"silent cut":0,"told":0,"whole":0,"found":0,"denied":0,"unsure":0,"invented":0,"read":[]}
+later8    {"refused":0,"silent cut":6,"told":0,"whole":0,"found":0,"denied":0,"unsure":0,"invented":0,"read":[2123,2123,2123,2123,2123,2123]}
+later16   {"refused":0,"silent cut":0,"told":0,"whole":6,"found":72,"denied":0,"unsure":0,"invented":1,"read":[8499,8341,8372,8471,8410,8395]}

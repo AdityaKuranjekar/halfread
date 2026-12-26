@@ -1,0 +1,25 @@
+{
+ "arm": "later16",
+ "number": 21006,
+ "path": "/api/chat",
+ "status": 200,
+ "read": 8395,
+ "reply": "HR-21006-S\n1. 3.2%\n2. Tomas Okonkwo\n3. Geneva\n4. $415,000\n5. 45 days\n6. 2.38% per month\n7. not in the contract\n8. 15 months\n9. 12 years\n10. $4,450,000\n11. Idaho\n12. not in the contract\n13. Uruguay\n14. 12 years\n15. 20 days",
+ "answer": {
+  "model": "qwen3.5:4b",
+  "created_at": "2026-12-26T18:38:32.3116015Z",
+  "message": {
+   "role": "assistant",
+   "content": "HR-21006-S\n1. 3.2%\n2. Tomas Okonkwo\n3. Geneva\n4. $415,000\n5. 45 days\n6. 2.38% per month\n7. not in the contract\n8. 15 months\n9. 12 years\n10. $4,450,000\n11. Idaho\n12. not in the contract\n13. Uruguay\n14. 12 years\n15. 20 days"
+  },
+  "done": true,
+  "done_reason": "stop",
+  "total_duration": 23094940300,
+  "load_duration": 18380882900,
+  "prompt_eval_count": 8395,
+  "prompt_eval_cached_count": 0,
+  "prompt_eval_duration": 2761407000,
+  "eval_count": 127,
+  "eval_duration": 1904279000
+ }
+}

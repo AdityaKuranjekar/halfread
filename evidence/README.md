@@ -231,3 +231,24 @@ Each default contract was sent more than the planned two times, because our firs
 All 12 runs gave the right contract number. In every run a first attempt to read the whole file was refused as too large (over 256 KB), and Claude Code said so. Sonnet then read all of it in all 6 runs. Haiku's route varied: some runs read everything, and for HR-20002-X it read 700 of 3,971 lines and searched for the rest. The commands are in the `.json` files.
 
 Limits: one run each, six contracts, so no rates and no ranking. The facts are planted in an invented contract, so real ones may be harder. For Ollama we tried one model, one version and one request type. We did not test `/api/generate`, the desktop app, the OpenAI-style address or a long chat with several turns, so this does not show that Ollama never cuts text. Claude Code is the tool the runs were driven from, so these two rows are not an outside check.
+
+## 13. A contract pasted earlier in a chat: Ollama dropped it without a word
+
+`w_ollama_other_ways.mjs`, every reply saved in `w_ollama_other_ways/`, 27 December 2026. The plan was committed before the first run. Ollama 0.40.25, qwen3.5:4b, six invented 10-page contracts, one run each.
+
+| How the contract was given | What happened | Facts found | Made up |
+|---|---|---|---|
+| One message, `/v1/chat/completions`, default settings | Refused with an error, 6 of 6 | none | none |
+| One message, `/api/generate`, default settings | Refused with an error, 6 of 6 | none | none |
+| **Chat: contract, then meeting notes, then the questions. Context 8192** | **Contract silently dropped, 6 of 6** | **0 of 72** | 0 of 18 |
+| The same chat, context 16384 | Everything read, 6 of 6 | 72 of 72 | 1 of 18 |
+
+In the third row the contract fits by itself, but not together with the notes. Every request succeeded (HTTP 200, `done_reason: "stop"`) and no field mentioned a cut. All six replies said only "not in the contract", once or 15 times. Our marker does not count those as answers, because they have no question numbers.
+
+A check afterwards (`w_which_message.mjs`) on one contract: leaving the contract out of the request gives the same 2,123 tokens, against 8,499 for the whole chat. So the contract was what went missing. With `"truncate": false` in the request, Ollama refuses with a clear error instead. Asked which contract it had been given, the model said it had no access to one.
+
+**This is not our discovery.** Ollama does it on purpose: a comment in its [source](https://github.com/ollama/ollama/blob/main/server/prompt.go) says it "truncates any messages that exceed the context window of the model", always keeping the latest message and system messages. Others have [written about it](https://baeseokjae.github.io/posts/ollama-silent-context-truncation-2026/). What we add is what a user sees: a confident "not in the contract" about a contract the model no longer has.
+
+What to do: set `"truncate": false`, raise `num_ctx`, or compare `prompt_eval_count` with what you sent.
+
+Limits: one small model, one version, one chat shape with a chosen context size. Apps built on Ollama may set these options themselves. We tested none of them, nor hosted chat products.

@@ -1,0 +1,25 @@
+{
+ "arm": "later16",
+ "number": 21004,
+ "path": "/api/chat",
+ "status": 200,
+ "read": 8471,
+ "reply": "HR-21004-S\n1. 55 days\n2. 2.69% per month\n3. Nebraska\n4. Geneva\n5. 6 years\n6. Beatriz Castellan\n7. not in the contract\n8. not in the contract\n9. not in the contract\n10. 19 months\n11. 28 days\n12. 4.4%\n13. $6,350,000\n14. Finland\n15. $581,000",
+ "answer": {
+  "model": "qwen3.5:4b",
+  "created_at": "2026-12-26T18:37:47.8364157Z",
+  "message": {
+   "role": "assistant",
+   "content": "HR-21004-S\n1. 55 days\n2. 2.69% per month\n3. Nebraska\n4. Geneva\n5. 6 years\n6. Beatriz Castellan\n7. not in the contract\n8. not in the contract\n9. not in the contract\n10. 19 months\n11. 28 days\n12. 4.4%\n13. $6,350,000\n14. Finland\n15. $581,000"
+  },
+  "done": true,
+  "done_reason": "stop",
+  "total_duration": 19849532600,
+  "load_duration": 15270584000,
+  "prompt_eval_count": 8471,
+  "prompt_eval_cached_count": 0,
+  "prompt_eval_duration": 2693685000,
+  "eval_count": 125,
+  "eval_duration": 1839959000
+ }
+}

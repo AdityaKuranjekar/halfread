@@ -95,7 +95,9 @@ We ran it 30 times with three coding tools on 250-page contracts:
 | Claude Code, Haiku | 72 of 72 | 0 |
 | Claude Code, Sonnet | 72 of 72 | 0 |
 
-In one of the two misses, Codex searched the file for "price increase". The contract says "raise its prices". It was allowed to answer "cannot tell", and did not. Six contracts are too few to rank tools. Every answer is saved: [Codex and Antigravity](evidence/README.md#11-two-ai-tools-on-250-page-contracts), [Claude Code and a local model](evidence/README.md#12-a-local-model-through-ollama-and-claude-code).
+**Long chats can lose the contract.** We pasted one into a chat with a local model (Ollama, context 8192), added some notes, then asked. In 6 of 6 chats it had been dropped with no warning, and the model said "not in the contract". This is a known design choice in Ollama; `"truncate": false` turns it into an error. [Details](evidence/README.md#13-a-contract-pasted-earlier-in-a-chat-ollama-dropped-it-without-a-word).
+
+In one of the two Codex misses, Codex searched the file for "price increase". The contract says "raise its prices". It was allowed to answer "cannot tell", and did not. Six contracts are too few to rank tools. Every answer is saved: [Codex and Antigravity](evidence/README.md#11-two-ai-tools-on-250-page-contracts), [Claude Code and a local model](evidence/README.md#12-a-local-model-through-ollama-and-claude-code).
 
 A miss can mean the AI was never shown that page, or that it was shown it and overlooked it. This test cannot tell which.
 

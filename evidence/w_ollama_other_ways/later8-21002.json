@@ -1,0 +1,25 @@
+{
+ "arm": "later8",
+ "number": 21002,
+ "path": "/api/chat",
+ "status": 200,
+ "read": 2123,
+ "reply": "not in the contract",
+ "answer": {
+  "model": "qwen3.5:4b",
+  "created_at": "2026-12-26T18:31:33.0676291Z",
+  "message": {
+   "role": "assistant",
+   "content": "not in the contract"
+  },
+  "done": true,
+  "done_reason": "stop",
+  "total_duration": 525894600,
+  "load_duration": 8910800,
+  "prompt_eval_count": 2123,
+  "prompt_eval_cached_count": 1099,
+  "prompt_eval_duration": 415765000,
+  "eval_count": 5,
+  "eval_duration": 62493000
+ }
+}

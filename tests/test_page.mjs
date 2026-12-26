@@ -1,7 +1,7 @@
 // The no-code test on the page: is every contract fair, and are messy answers marked rightly? Run: node --test tests/test_page.mjs
 import assert from "node:assert/strict";
 import test from "node:test";
-import { PAGE, SIZES, build, identify, mark, prompt, summary } from "../docs/contract.js";
+import { PAGE, SIZES, build, identify, mark, prompt, summary, gone } from "../docs/contract.js";
 
 const reply = (c, say) => c.questions.map((q) => say(q)).join("\n");
 const real = (c) => c.questions.filter((q) => q.answer);
@@ -104,4 +104,9 @@ test("text cut in the middle is reported as cut", () => {
   assert.equal(s.found, 6);
   assert.equal(s.denied, 6);
   assert.ok(s.cutAfter > 40 && s.cutAfter < 50);
+});
+
+test("a reply that only says the contract is missing is told apart from a pasting mistake", () => {
+  for (const reply of ["not in the contract", "not in the contract\nnot in the contract", "Not found.", "I do not have access to any contract or previous messages.", "I don’t see a document here."]) assert.ok(gone(reply), reply);
+  for (const reply of ["Here are the answers.", "The notice period is not in the contract, but Oregon is.", ""]) assert.ok(!gone(reply), reply);
 });
