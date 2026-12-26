@@ -4,9 +4,14 @@
 
 **Checks whether a document tool hands an AI everything it asked for, or only part of it with no warning. For the AI you use, it shows which pages its answers came from.**
 
-An AI agent asks a tool for part of a document: "all", or "Section 9.07". If the tool returns the wrong part and gives no warning, the AI answers from it anyway, and "not found" may only mean "I was never shown that page".
+[![Be the AI: you get one clause, answer, and see what you were never shown. Then a real AI run that said "not in the contract" about page 94.](docs/demo.gif)](https://adityakuranjekar.github.io/halfread/)
 
-We found this in IRYS's open-source [Stateful Swarms](https://github.com/dl1683/irys-stateful-swarms). Its lookup compared letters. Ask it for **"all"** of [this public contract](https://adityakuranjekar.github.io/halfread/) and "all" matches "sh**all**", so one clause comes back: 196 of 14,171 characters. In a full run we logged on another contract, its AI workers asked for "all" 21 times and got 193 of 25,647 characters each time.
+| What we tested | Result |
+|---|---|
+| Asking IRYS's Stateful Swarms for "all" of 510 public contracts | **228 came back wrong or partial, with no warning.** With [our fix](https://github.com/dl1683/irys-stateful-swarms/pull/60), waiting for review: 0 |
+| A contract pasted earlier in a chat with a small local AI that ran out of room | [Dropped without a word in 6 of 6 chats](evidence/README.md#13-a-contract-pasted-earlier-in-a-chat-ollama-dropped-it-without-a-word) |
+| Three AI coding tools on 250-page contracts | [28 of 30 runs found everything](#test-an-ai-without-code). Two said "not in the contract" about a clause that was there |
+| Do full Swarms reports get better with the fix? | Not shown. An early version [missed 2 of our 4 goals](evidence/README.md) |
 
 | You are | Start here |
 |---|---|
@@ -14,7 +19,11 @@ We found this in IRYS's open-source [Stateful Swarms](https://github.com/dl1683/
 | Using an AI to read documents | **[Test the AI you use](https://adityakuranjekar.github.io/halfread/test.html)**: give it our made-up contract, paste its answers, see which pages they came from. Or [use your own document](https://adityakuranjekar.github.io/halfread/own.html). No code, no sign-up |
 | Building a tool that reads documents | [Check your own reader](#check-your-own-reader) with one command, on our contract or [yours](#check-with-your-own-document) |
 
-[![You asked for all of a contract. This is what came back.](docs/card.png)](https://adityakuranjekar.github.io/halfread/)
+## How it goes wrong
+
+An AI agent asks a tool for part of a document: "all", or "Section 9.07". If the tool returns the wrong part and gives no warning, the AI answers from it anyway, and "not found" may only mean "I was never shown that page".
+
+We found this in IRYS's open-source [Stateful Swarms](https://github.com/dl1683/irys-stateful-swarms). Its lookup compared letters. Ask it for **"all"** of [this public contract](https://adityakuranjekar.github.io/halfread/) and "all" matches "sh**all**", so one clause comes back: 196 of 14,171 characters. In a full run we logged on another contract, its AI workers asked for "all" 21 times and got 193 of 25,647 characters each time.
 
 ## Try it
 
@@ -201,7 +210,7 @@ Swarms' own tests still pass: 573 before, 635 with both patches and their 62 new
 
 The first patch is open upstream as [pull request #60](https://github.com/dl1683/irys-stateful-swarms/pull/60). The second has not been submitted.
 
-The Swarms maintainer asked what happens when an agreement and its appendix both have a Section 2.1. Our first version returned only the longer one, without saying so. The patch now returns both and says where each one is.
+An agreement and its appendix can both have a Section 2.1. Our first version returned only the longer one, without saying so. The patch now returns both and says where each one is.
 
 ## Develop
 
