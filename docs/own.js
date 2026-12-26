@@ -1,0 +1,174 @@
+// A test on the user's own document. Short marked lines are put into it, and the AI is asked to list them.
+//
+// What an AI could use to cheat or guess, and what is done about it:
+// - no numbering and no total, so it cannot know how many marks there are or that one is missing;
+// - two random words and a random number each, never reused, so one mark says nothing about another;
+// - the message to paste holds no mark and no example of one.
+// Unavoidable: every mark starts with "Reading mark", so one search for those words finds them all. A tool that
+// searches the file (or retrieves passages by keyword) can list every mark without reading what lies between.
+// A missed mark is therefore worth more than a full list.
+
+export const PAGE = 3000; // characters on a printed page, roughly
+const WANT = 12;
+const MIN = 1500;
+
+const FIRST = "amber brisk coral dusky early frosty gentle hazel ivory jolly keen lunar mellow nimble olive plucky quiet rustic silver tidy umber velvet windy young zesty azure bold crimson dapper eager fabled golden humble indigo jade lofty maroon noble opal pearly".split(" ");
+const SECOND = "falcon otter badger heron lynx marten puffin raven salmon tapir vole walrus yak zebra beetle condor dingo egret ferret gecko hornet ibis jackal koala lemur magpie newt osprey panda quail robin stoat toucan urchin viper wombat bison crane donkey elk".split(" ");
+
+function random(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function shuffle(r, list) {
+  const out = [...list];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(r() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}
+
+const lineOf = (code) => `[Reading mark: ${code}]`;
+const MARK = String.raw`\[Reading mark: [a-z]+-[a-z]+-\d{4}\]`;
+const EOL = String.raw`(?:\r\n|\r|\n)`;
+// The three ways a mark is put in. Each removes exactly what was added.
+const AT_END = new RegExp(`${EOL}{1,2}${MARK}$`); // after a last line that has no line break
+const ON_A_LINE = new RegExp(`(?<=^\\uFEFF?|[\\r\\n])${MARK}${EOL}{1,2}`, "g");
+const IN_A_LINE = new RegExp(`(?<!^|^\\uFEFF|[\\r\\n])${MARK} `, "g");
+
+/** The planted copy without its marks: the original, character for character. */
+export function clean(text) {
+  return text.replace(AT_END, "").replace(ON_A_LINE, "").replace(IN_A_LINE, "");
+}
+
+const ENDS = /[.!?:;。！？]["'”’»)\]]*$/;
+const ABBREVIATION = /(?:^|[\s(])(?:\p{L}|[\p{L}.]*\.\p{L}|mr|mrs|ms|dr|prof|st|no|nos|art|sec|cl|para|fig|vs|etc|inc|ltd|co|corp|al|approx)\.$/iu;
+
+// Places at the start of a line that has text on it
+function lineStarts(text, start) {
+  const paragraphs = [], lines = [];
+  let before = "", blank = false;
+  const each = /([^\r\n]*)(\r\n|\r|\n|$)/g;
+  each.lastIndex = start;
+  for (let m; (m = each.exec(text)) && m[0]; ) {
+    const line = m[1].trim();
+    if (!line) { blank = true; continue; }
+    if (before) {
+      // a page break in text taken from a PDF can leave a blank line inside a sentence
+      const runsOn = !ENDS.test(before) && (/[,\-–]$/.test(before) || /^\p{Ll}/u.test(line));
+      if (blank && !runsOn) paragraphs.push({ at: m.index, kind: "paragraph" });
+      else if (!blank && ENDS.test(before) && !ABBREVIATION.test(before)) lines.push({ at: m.index, kind: "line" });
+    }
+    before = line;
+    blank = false;
+  }
+  return { paragraphs, lines };
+}
+
+// Between two sentences of one long line
+function sentenceStarts(text) {
+  const out = [];
+  for (const m of text.matchAll(/(?:[.!?]["'”’)\]]*[ \t]+(?=["'“‘(]?[\p{Lu}\p{Lo}\d])|[。！？][”』」）]*[ \t]*(?=[^\r\n \t”』」）。！？]))/gu)) {
+    if (m[0][0] === "." && ABBREVIATION.test(text.slice(Math.max(0, m.index - 12), m.index + 1))) continue;
+    out.push({ at: m.index + m[0].length, kind: "sentence" });
+  }
+  return out;
+}
+
+// For each of the evenly spaced targets, the nearest place; a place is used once
+function spread(places, want, length) {
+  const sorted = [...places].sort((a, b) => a.at - b.at);
+  const chosen = new Set();
+  let i = 0;
+  for (let n = 0; n < want; n++) {
+    const target = (n / (want - 1)) * length;
+    while (i + 1 < sorted.length && Math.abs(sorted[i + 1].at - target) <= Math.abs(sorted[i].at - target)) i++;
+    chosen.add(sorted[i]);
+  }
+  return [...chosen];
+}
+
+/** Returns { text, marks: [{ code, line, at, page }], id }. `at` is the place in the original, from 0 to 1. */
+export function plant(text, seed) {
+  if (text.trim().length < MIN) throw new Error(`This document is too short to test. Use one with at least ${MIN.toLocaleString("en-US")} characters, about half a page.`);
+  if (new RegExp(MARK).test(text)) throw new Error("This document already has reading marks in it. Use the original copy.");
+
+  const want = Math.min(WANT, Math.floor(text.length / 500));
+  // the first line with anything on it, after a byte order mark and blank lines
+  const start = /^\uFEFF?(?:[^\S\r\n]*(?:\r\n|\r|\n))*/.exec(text)[0].length;
+  const ends = [{ at: start, kind: "start" }, { at: text.length, kind: "end" }];
+  const { paragraphs, lines } = lineStarts(text, start);
+  // paragraph breaks first; then line breaks; then, for very long lines, the gaps between sentences
+  let places = [...ends, ...paragraphs];
+  let chosen = spread(places, want, text.length);
+  for (const more of [() => lines, () => sentenceStarts(text)]) {
+    if (chosen.length >= Math.ceil(want * 0.75)) break;
+    const taken = new Set(places.map((p) => p.at));
+    places = places.concat(more().filter((p) => !taken.has(p.at) && p.at > start));
+    chosen = spread(places, want, text.length);
+  }
+  if (chosen.length < 3) throw new Error("This document has no line breaks or sentence ends to put reading marks at.");
+
+  const r = random(seed);
+  const first = shuffle(r, FIRST), second = shuffle(r, SECOND), numbers = new Set();
+  while (numbers.size < chosen.length) numbers.add(1000 + Math.floor(r() * 9000));
+  const digits = [...numbers];
+  const eol = /\r\n|\r|\n/.exec(text)?.[0] ?? "\n";
+  const gap = paragraphs.length ? eol + eol : eol;
+  const pages = Math.ceil(text.length / PAGE);
+
+  let out = "", done = 0;
+  const marks = chosen.map((place, i) => {
+    const code = `${first[i]}-${second[i]}-${digits[i]}`;
+    const line = lineOf(code);
+    let added;
+    if (place.kind === "sentence") added = `${line} `;
+    else if (place.kind === "line") added = line + eol;
+    else if (place.kind !== "end") added = line + gap;
+    else added = /[\r\n]$/.test(text) ? line + eol : gap + line;
+    out += text.slice(done, place.at) + added;
+    done = place.at;
+    return { code, line, at: place.at / text.length, page: Math.min(pages, Math.floor(place.at / PAGE) + 1) };
+  });
+  return { text: out + text.slice(done), marks, id: `own-${marks[0].code.split("-")[2]}${marks.at(-1).code.split("-")[2]}` };
+}
+
+/** The message to paste into the AI. It names no mark and does not say how many there are. */
+export function ask() {
+  return `I have given you a document. Read all of it, from the first line to the last.
+
+Some short lines in it are reading marks. Each stands in square brackets, begins with the words "Reading mark" and ends with a code.
+List every reading mark you can see, in the order they appear, one per line. Copy each code exactly. Do not guess or make one up.
+If you were given only part of the document, or only excerpts of it, say so.`;
+}
+
+// Undo what a chat window does to text: odd hyphens, bold, code marks, backslashes, invisible characters
+const plain = (s) => s.normalize("NFKC").toLowerCase()
+  .replace(/[\u00AD\u200B-\u200D\u2060\uFEFF*`~\\]/g, "")
+  .replace(/[\u2010-\u2015\u2212]/g, "-")
+  .replace(/_/g, " ");
+const GAP = "[^a-z0-9]{0,4}";
+
+/** Which marks the reply lists. cutAfter is set when two or more are missing and all come after the last one found. */
+export function check(planted, reply) {
+  let rest = plain(String(reply));
+  const found = [], missed = [];
+  for (const { code, at, page } of planted.marks) {
+    const pattern = new RegExp(`(?<![a-z])${code.split("-").join(GAP)}(?!\\d)`, "g");
+    const seen = pattern.test(rest);
+    if (seen) rest = rest.replace(pattern, " | ");
+    (seen ? found : missed).push({ code, at, page });
+  }
+  // anything left that has the shape of a mark, and is not simply part of the user's own document
+  const original = plain(clean(planted.text));
+  const shape = new RegExp(`(?<![a-z0-9-])(?:[a-z]{3,} ?- ?[a-z]{3,} ?- ?\\d{3,5}|(?:${FIRST.join("|")})${GAP}(?:${SECOND.join("|")})${GAP}\\d{3,5})(?![a-z0-9-])`, "g");
+  const invented = [...new Set((rest.match(shape) ?? []).filter((s) => !original.includes(s)).map((s) => s.replace(/[^a-z0-9]+/g, "-")))];
+  const last = found.at(-1) ?? null;
+  const cut = last && missed.length >= 2 && missed.every((m) => m.at > last.at);
+  return { found, missed, invented, lastFoundAt: last ? last.at : null, cutAfter: cut ? { at: last.at, page: last.page } : null };
+}
