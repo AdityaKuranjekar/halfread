@@ -1,0 +1,76 @@
+diff --git a/src/swarm/section_index.py b/src/swarm/section_index.py
+index a962ca7..ae6c153 100644
+--- a/src/swarm/section_index.py
++++ b/src/swarm/section_index.py
+@@ -55,6 +55,17 @@ _REFERENCE = re.compile(
+     r"|(?<![\w.$])(?P<number>\d+(?:\.\d+)+)(?![\w%])", re.I)
+ _RANGE = re.compile(r"\d\s*(?:[-\u2013\u2014]|to|through)[\s\u00a7]*(?:sections?\s*)?\d", re.I)
+ 
++# A wrapped line can start with a cross-reference: "Section 3.2(b) are true", "Section 8.1 is satisfied"
++_CROSS_REFERENCE = re.compile(r"section\s+\d+(?:\.\d+)*(?:(?:\(\w{1,5}\))+[.,;)]*$|(?:\(\w{1,5}\))*[,;)]*\s+(?-i:[a-z]))", re.I)
++# "Section 7.3 Publicity 35" on a line of its own
++_CONTENTS_ENTRY = re.compile(r".{0,200}[^\d\s.$][ .\t]+\d{1,3}[\s_]*")
++
++
++def _without_cross_references(text: str, index: SectionIndex, wanted: str) -> SectionIndex:
++    heads = [s for s in index.sections if not _CROSS_REFERENCE.match(s.name) or _words(s.name) == _words(wanted)]
++    ends = [s.start_char for s in heads[1:]] + [len(text)]
++    return SectionIndex([SectionRange(s.name, s.start_char, end, s.level) for s, end in zip(heads, ends)])
++
+ 
+ def _words(value: str) -> list[str]:
+     return re.findall(r"[^\W_]+(?:\.[^\W_]+)*", value.lower())
+@@ -184,6 +195,7 @@ def resolve_section_text(text: str, index: SectionIndex, section_name: str,
+     if wanted in ("", "*") or (not is_heading and " ".join(_words(wanted)) in _WHOLE_DOCUMENT):
+         chosen = text
+     else:
++        index = _without_cross_references(text, index, wanted)
+         found, notes = _find_sections(text, index, wanted)
+         parts, covered = [], 0
+         for i in found:
+@@ -193,6 +205,8 @@ def resolve_section_text(text: str, index: SectionIndex, section_name: str,
+                 parts.append(text[index.sections[i].start_char:end])
+                 covered = stop
+         chosen = "\n".join(parts)
++        if any(_CONTENTS_ENTRY.fullmatch(part.strip()) for part in parts):
++            notes.append("[This includes a line that looks like a contents page entry, not the section itself.]")
+         if not found:
+             chosen, notes = text, [f"[Section {wanted!r} was not found. This is the start of the document.]"]
+     if len(chosen) > max_chars:
+diff --git a/tests/test_section_lookup.py b/tests/test_section_lookup.py
+index 927c9ef..380adfd 100644
+--- a/tests/test_section_lookup.py
++++ b/tests/test_section_lookup.py
+@@ -230,3 +230,32 @@ def test_verifier_is_told_when_the_source_text_is_cut():
+ 
+     _run_verify({"claim_ids": [board.claims[0].id]}, board, SimpleNamespace(complete=complete))
+     assert "SOURCE TEXT:\n[First 10000 of 11009 characters.]\n2.1 Fees\n" in prompts[0]
++
++
++def test_section_is_not_cut_at_a_wrapped_cross_reference():
++    text = ("Section 6.2 Conditions. Parent need not close unless the warranties in\n"
++            "Section 3.2(b) are true and correct.\nSection 6.3 Other. Text.\n")
++    got = _get("Section 6.2", text)
++    assert "true and correct" in got and "Section 6.3" not in got
++
++
++def test_sentence_starting_with_a_section_number_is_not_the_section():
++    text = ("BODY Section 8.1. Conditions. Each party must have approved.\n"
++            "Section 8.1 is satisfied or waived on that date.\n")
++    assert _get("Section 8.1", text).startswith("[Section 'Section 8.1' was not found.")
++
++
++def test_schedule_with_a_letter_is_still_a_heading():
++    text = "Schedule 1.1(b) - Domain Names\nexample.com\nSchedule 1.1(l) - Licensed Patents\nUS 1234567\n"
++    assert _get("Schedule 1.1(l) - Licensed Patents", text).startswith("Schedule 1.1(l) - Licensed Patents\nUS")
++
++
++def test_contents_page_line_is_not_passed_off_as_the_section():
++    text = ("Section 7.3 Publicity 35\nSection 7.4 Notices 36\n\n"
++            "AGREEMENT Section 7.3 Publicity. Neither party may announce it.\n")
++    assert _get("Section 7.3", text).startswith("[This includes a line that looks like a contents page entry")
++
++
++def test_section_ending_in_a_number_has_no_contents_page_note():
++    text = "Section 9.7 Term.\nThis ends when the last payment falls due, in the year\n2035 or in month 35\nSection 9.8 Law. X.\n"
++    assert not _get("Section 9.7", text).startswith("[")

@@ -252,3 +252,19 @@ A check afterwards (`w_which_message.mjs`) on one contract: leaving the contract
 What to do: set `"truncate": false`, raise `num_ctx`, or compare `prompt_eval_count` with what you sent.
 
 Limits: one small model, one version, one chat shape with a chosen context size. Apps built on Ollama may set these options themselves. We tested none of them, nor hosted chat products.
+
+## 14. Fourteen more lines for the contents-page and cut-section cases
+
+`x_follow_up.py`, results in `x_follow_up/`, 27 December 2026. No AI calls. The change is in `x_follow_up.diff`. **It is not in pull request #60**: it is a possible next step, compared with the code of #60. It does two things: a wrapped line such as "Section 3.2(b) are true" is no longer taken for a heading, and a reply that is only a contents page line says so.
+
+| Requests | Silently wrong or partial, #60 | With the extra lines | Right that became wrong |
+|---|---|---|---|
+| Merger agreements, half used to write it | 257 of 4,569 | 83 | 0 |
+| Merger agreements, other half | 216 of 4,077 | 97 | 0 |
+| 510 CUAD contracts | 1 of 29,882 | 1 | 0 |
+
+- It mostly turns silent faults into warned ones. It finds only 10 more sections. Where a section starts in the middle of a line, the reply is still not the section, but now it says so.
+- On CUAD 486 more replies carry a warning. We read 14 of them: all were contents page lines that our older test had counted as right.
+- One reply that was already partial lost its warning, which was about something else.
+- 16 right replies got shorter. In those we read, the lost text was an unrelated sentence starting with that section number, or one line break.
+- No goals were written before this one. The other half was not fully unseen: an earlier, larger version of ours had been run on it once. We dropped that version because 1,565 of its 4,077 replies there were right but carried a warning.

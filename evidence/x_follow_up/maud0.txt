@@ -1,0 +1,3 @@
+base asked 4569 right 3026 right+warned 549 silent 257 warned 1835
+new asked 4569 right 3035 right+warned 546 silent 83 warned 1997
+right->not right 0 | right but text lost 9 | newly silent 1

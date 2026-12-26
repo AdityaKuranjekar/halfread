@@ -1,0 +1,152 @@
+{
+ "right to wrong": {},
+ "text lost": {
+  "53|num|2.1": {
+   "before": [
+    true,
+    true,
+    4982,
+    [
+     "[2.1 appears 3 times, in this order: under 'ARTICLE II TRANSFER AND ACQUISITION OF DEPOSITOR TRANSFERRED'; under 'ARTICLE II TRANSFER AND ACQUISITION OF DEPOSITOR TRANSFERRED'; under 'ARTICLE II TRANSFER AND ACQUISITION OF DEPOSITOR TRANSFERRED'.]"
+    ],
+    "Section 2.1 Transfers of Depositor Transferred Property 1 Section 2.2 Acknowledgement of Further Assignments 3 Section 2.3 Savings Clause 3 Section 2.",
+    "set forth in this Section 2.1(d) have been satisfied or will be satisfied on the Acquisition Date.\n\n"
+   ],
+   "after": [
+    true,
+    true,
+    4981,
+    [
+     "[2.1 appears 2 times, in this order: under 'ARTICLE II TRANSFER AND ACQUISITION OF DEPOSITOR TRANSFERRED'; under 'ARTICLE II TRANSFER AND ACQUISITION OF DEPOSITOR TRANSFERRED'.]"
+    ],
+    "Section 2.1 Transfers of Depositor Transferred Property 1 Section 2.2 Acknowledgement of Further Assignments 3 Section 2.3 Savings Clause 3 Section 2.",
+    "set forth in this Section 2.1(d) have been satisfied or will be satisfied on the Acquisition Date.\n\n"
+   ]
+  },
+  "53|num|Section 2.1": {
+   "before": [
+    true,
+    true,
+    4982,
+    [
+     "[2.1 appears 3 times, in this order: under 'ARTICLE II TRANSFER AND ACQUISITION OF DEPOSITOR TRANSFERRED'; under 'ARTICLE II TRANSFER AND ACQUISITION OF DEPOSITOR TRANSFERRED'; under 'ARTICLE II TRANSFER AND ACQUISITION OF DEPOSITOR TRANSFERRED'.]"
+    ],
+    "Section 2.1 Transfers of Depositor Transferred Property 1 Section 2.2 Acknowledgement of Further Assignments 3 Section 2.3 Savings Clause 3 Section 2.",
+    "set forth in this Section 2.1(d) have been satisfied or will be satisfied on the Acquisition Date.\n\n"
+   ],
+   "after": [
+    true,
+    true,
+    4981,
+    [
+     "[2.1 appears 2 times, in this order: under 'ARTICLE II TRANSFER AND ACQUISITION OF DEPOSITOR TRANSFERRED'; under 'ARTICLE II TRANSFER AND ACQUISITION OF DEPOSITOR TRANSFERRED'.]"
+    ],
+    "Section 2.1 Transfers of Depositor Transferred Property 1 Section 2.2 Acknowledgement of Further Assignments 3 Section 2.3 Savings Clause 3 Section 2.",
+    "set forth in this Section 2.1(d) have been satisfied or will be satisfied on the Acquisition Date.\n\n"
+   ]
+  },
+  "57|num|2.2": {
+   "before": [
+    true,
+    true,
+    24000,
+    [
+     "[2.2 appears 2 times, in this order: under 'EXHIBIT 10.2'; under 'Section 2.2(a)(i) of this Agreement.'.]",
+     "[First 24000 of 76486 characters.]"
+    ],
+    "Section 2.2(a)(i) of this Agreement.\n\n         \"Patents\" means (a) all right, title and interest of TouchStar in and to all applicable Letters Patent ",
+    "r issued relating to the TouchStar Software                 and the Support Services;\n\n            ("
+   ],
+   "after": [
+    true,
+    false,
+    3650,
+    [],
+    "     2.2  OTHER RESELLERS.  Subject to applicable Legal Requirements and to the           provisions of this Section 2.2:\n\n            (a) Reseller ma",
+    "          Software are consistent with the terms and conditions of this                 Agreement.\n\n"
+   ]
+  },
+  "57|num|Section 2.2": {
+   "before": [
+    true,
+    true,
+    24000,
+    [
+     "[2.2 appears 2 times, in this order: under 'EXHIBIT 10.2'; under 'Section 2.2(a)(i) of this Agreement.'.]",
+     "[First 24000 of 76486 characters.]"
+    ],
+    "Section 2.2(a)(i) of this Agreement.\n\n         \"Patents\" means (a) all right, title and interest of TouchStar in and to all applicable Letters Patent ",
+    "r issued relating to the TouchStar Software                 and the Support Services;\n\n            ("
+   ],
+   "after": [
+    true,
+    false,
+    3650,
+    [],
+    "     2.2  OTHER RESELLERS.  Subject to applicable Legal Requirements and to the           provisions of this Section 2.2:\n\n            (a) Reseller ma",
+    "          Software are consistent with the terms and conditions of this                 Agreement.\n\n"
+   ]
+  },
+  "254|num|16.3": {
+   "before": [
+    true,
+    true,
+    4705,
+    [
+     "[16.3 appears 2 times, in this order: under 'ARTICLE XVI'; under 'ARTICLE XVI'.]"
+    ],
+    "16.3 Procedure. A Party that intends to claim indemnification under this Article 16 (the \"Indemnitee\") shall promptly notify the other Party (the \"Ind",
+    "Array Territory shall, as between the Parties, be determined, controlled and coordinated by Array.\n\n"
+   ],
+   "after": [
+    true,
+    false,
+    1799,
+    [],
+    "16.3 Procedure. A Party that intends to claim indemnification under this Article 16 (the \"Indemnitee\") shall promptly notify the other Party (the \"Ind",
+    "e investigation of any action with respect to a Third Party Claim covered by this indemnification.\n\n"
+   ]
+  },
+  "254|num|Section 16.3": {
+   "before": [
+    true,
+    true,
+    4705,
+    [
+     "[16.3 appears 2 times, in this order: under 'ARTICLE XVI'; under 'ARTICLE XVI'.]"
+    ],
+    "16.3 Procedure. A Party that intends to claim indemnification under this Article 16 (the \"Indemnitee\") shall promptly notify the other Party (the \"Ind",
+    "Array Territory shall, as between the Parties, be determined, controlled and coordinated by Array.\n\n"
+   ],
+   "after": [
+    true,
+    false,
+    1799,
+    [],
+    "16.3 Procedure. A Party that intends to claim indemnification under this Article 16 (the \"Indemnitee\") shall promptly notify the other Party (the \"Ind",
+    "e investigation of any action with respect to a Third Party Claim covered by this indemnification.\n\n"
+   ]
+  }
+ },
+ "newly silent": {},
+ "still silent": {
+  "115|head|exhibit c forecast format": {
+   "before": [
+    false,
+    false,
+    118,
+    [],
+    "EXHIBIT C: Forecast Format\n\n[...***...]\n\n47\n\n\n\n\n\nMILTENYI & BELLICUM Supply Agreement (Execution CopyMarch 27, 2019)\n\n",
+    "t Format\n\n[...***...]\n\n47\n\n\n\n\n\nMILTENYI & BELLICUM Supply Agreement (Execution CopyMarch 27, 2019)\n\n"
+   ],
+   "after": [
+    false,
+    false,
+    118,
+    [],
+    "EXHIBIT C: Forecast Format\n\n[...***...]\n\n47\n\n\n\n\n\nMILTENYI & BELLICUM Supply Agreement (Execution CopyMarch 27, 2019)\n\n",
+    "t Format\n\n[...***...]\n\n47\n\n\n\n\n\nMILTENYI & BELLICUM Supply Agreement (Execution CopyMarch 27, 2019)\n\n"
+   ]
+  }
+ }
+}

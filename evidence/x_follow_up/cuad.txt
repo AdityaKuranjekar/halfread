@@ -1,0 +1,3 @@
+base asked 29882 right 29864 right+warned 1767 silent 1 warned 1784
+new asked 29882 right 29864 right+warned 2253 silent 1 warned 2270
+right->not right 0 | right but text lost 6 | newly silent 0

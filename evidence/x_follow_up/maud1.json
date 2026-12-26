@@ -1,0 +1,1774 @@
+{
+ "right to wrong": {},
+ "text lost": {
+  "contract_126.txt|Section 2.2": {
+   "before": [
+    "full",
+    true,
+    12525,
+    [
+     "[2.2 appears 2 times, in this order: under 'ARTICLE II'; under 'ARTICLE II'.]"
+    ],
+    "Section 2.2. Payment for Securities; Surrender of Certificates. (a) Exchange Fund. Prior to the First Effective Time, Parent shall designate a bank or",
+    "nt date subsequent to such surrender payable with respect to such shares of Parent Common Stock. \n\n\n"
+   ],
+   "after": [
+    "full",
+    false,
+    12524,
+    [],
+    "Section 2.2. Payment for Securities; Surrender of Certificates. (a) Exchange Fund. Prior to the First Effective Time, Parent shall designate a bank or",
+    "nt date subsequent to such surrender payable with respect to such shares of Parent Common Stock. \n\n\n"
+   ]
+  }
+ },
+ "newly silent": {},
+ "still silent": {
+  "contract_1.txt|Section 6.5": {
+   "before": [
+    "wrong",
+    false,
+    1340,
+    [],
+    "  Section 6.5. Directors’ and Officers’ Indemnification and Insurance 49 Section 6.6. Further Action; Efforts 51 Section 6.7. Public Announcements 52 ",
+    "ices 61 Section 9.3. Certain Definitions 62 Section 9.4. Severability 77\n\n\n\n\n\n\n\n\n________________\n\n\n"
+   ],
+   "after": [
+    "wrong",
+    false,
+    1340,
+    [],
+    "  Section 6.5. Directors’ and Officers’ Indemnification and Insurance 49 Section 6.6. Further Action; Efforts 51 Section 6.7. Public Announcements 52 ",
+    "ices 61 Section 9.3. Certain Definitions 62 Section 9.4. Severability 77\n\n\n\n\n\n\n\n\n________________\n\n\n"
+   ]
+  },
+  "contract_1.txt|Section 9.10": {
+   "before": [
+    "wrong",
+    false,
+    3350,
+    [],
+    "  Section 9.10. Performance Guaranty 78 Section 9.11. Jurisdiction; Waiver of Jury Trial 78 Section 9.12. Service of Process 79 Section 9.13. Specific",
+    "ng to be legally bound hereby, Parent, Purchaser and the Company hereby agree as follows:   \n\n\n  \n\n\n"
+   ],
+   "after": [
+    "wrong",
+    false,
+    3350,
+    [],
+    "  Section 9.10. Performance Guaranty 78 Section 9.11. Jurisdiction; Waiver of Jury Trial 78 Section 9.12. Service of Process 79 Section 9.13. Specific",
+    "ng to be legally bound hereby, Parent, Purchaser and the Company hereby agree as follows:   \n\n\n  \n\n\n"
+   ]
+  },
+  "contract_1.txt|ARTICLE III": {
+   "before": [
+    "partial",
+    false,
+    20437,
+    [],
+    "ARTICLE III EFFECT OF THE MERGER ON THE CAPITAL STOCK OF THE CONSTITUENT CORPORATIONS   Section 3.1.          Conversion of Securities. At the Effecti",
+    "y other Transfer Taxes incurred in connection with the Contemplated Transactions.   \n\n\n-11- \n\n\n  \n\n\n"
+   ],
+   "after": [
+    "partial",
+    false,
+    20437,
+    [],
+    "ARTICLE III EFFECT OF THE MERGER ON THE CAPITAL STOCK OF THE CONSTITUENT CORPORATIONS   Section 3.1.          Conversion of Securities. At the Effecti",
+    "y other Transfer Taxes incurred in connection with the Contemplated Transactions.   \n\n\n-11- \n\n\n  \n\n\n"
+   ]
+  },
+  "contract_108.txt|Section 2.6": {
+   "before": [
+    "partial",
+    false,
+    1311,
+    [],
+    "Section 2.6 Dissenting Shares. Notwithstanding anything in this Agreement to the contrary, shares of Company Class B Common Stock issued and outstandi",
+    " Section 262 of the DGCL, solely of the fair value of the Company Class B Common Stock, as such. \n\n\n"
+   ],
+   "after": [
+    "partial",
+    false,
+    1311,
+    [],
+    "Section 2.6 Dissenting Shares. Notwithstanding anything in this Agreement to the contrary, shares of Company Class B Common Stock issued and outstandi",
+    " Section 262 of the DGCL, solely of the fair value of the Company Class B Common Stock, as such. \n\n\n"
+   ]
+  },
+  "contract_11.txt|Section 3.30": {
+   "before": [
+    "partial",
+    false,
+    2573,
+    [],
+    "3.30 No Additional Representations. \n\n\n(a) Except for the representations and warranties made by the Company in this Article III and representations a",
+    "pect information that may have been made available to the Company or any of its representatives. \n\n\n"
+   ],
+   "after": [
+    "partial",
+    false,
+    2573,
+    [],
+    "3.30 No Additional Representations. \n\n\n(a) Except for the representations and warranties made by the Company in this Article III and representations a",
+    "pect information that may have been made available to the Company or any of its representatives. \n\n\n"
+   ]
+  },
+  "contract_11.txt|Section 6.16": {
+   "before": [
+    "partial",
+    false,
+    3722,
+    [],
+    "6.16 Transaction Expenses. \n\n\n(a) Not later than fifteen (15) days after each calendar month-end during the period from the date of this Agreement unt",
+    "obtain any additional information reasonably requested by Parent.   -63-\n\n\n\n\n\n\n\n\n________________\n\n\n"
+   ],
+   "after": [
+    "partial",
+    false,
+    3722,
+    [],
+    "6.16 Transaction Expenses. \n\n\n(a) Not later than fifteen (15) days after each calendar month-end during the period from the date of this Agreement unt",
+    "obtain any additional information reasonably requested by Parent.   -63-\n\n\n\n\n\n\n\n\n________________\n\n\n"
+   ]
+  },
+  "contract_119.txt|Section 3.03": {
+   "before": [
+    "partial",
+    false,
+    396,
+    [],
+    "Section 3.03. Directors and Officers. From and after the Effective Time, until successors are duly elected or appointed and qualified in accordance wi",
+    "fficers of the Company at the Effective Time shall be the officers of the Surviving Corporation. \n\n\n"
+   ],
+   "after": [
+    "partial",
+    false,
+    396,
+    [],
+    "Section 3.03. Directors and Officers. From and after the Effective Time, until successors are duly elected or appointed and qualified in accordance wi",
+    "fficers of the Company at the Effective Time shall be the officers of the Surviving Corporation. \n\n\n"
+   ]
+  },
+  "contract_120.txt|Section 2.11": {
+   "before": [
+    "partial",
+    false,
+    2223,
+    [],
+    "2.11 Lost, Stolen or Destroyed Certificates. In the event that any Certificates have been lost, stolen or destroyed, the Payment Agent will issue in e",
+    "ub as of immediately prior to the Effective Time will take all such lawful and necessary action. \n\n\n"
+   ],
+   "after": [
+    "partial",
+    false,
+    2223,
+    [],
+    "2.11 Lost, Stolen or Destroyed Certificates. In the event that any Certificates have been lost, stolen or destroyed, the Payment Agent will issue in e",
+    "ub as of immediately prior to the Effective Time will take all such lawful and necessary action. \n\n\n"
+   ]
+  },
+  "contract_122.txt|Section 1.13": {
+   "before": [
+    "wrong",
+    false,
+    197,
+    [],
+    "1.13 No Appraisal Rights. In accordance with Section 262 of the DGCL, no appraisal rights shall be available with respect to the Merger or the other t",
+    "e available with respect to the Merger or the other transactions contemplated by this Agreement. \n\n\n"
+   ],
+   "after": [
+    "wrong",
+    false,
+    197,
+    [],
+    "1.13 No Appraisal Rights. In accordance with Section 262 of the DGCL, no appraisal rights shall be available with respect to the Merger or the other t",
+    "e available with respect to the Merger or the other transactions contemplated by this Agreement. \n\n\n"
+   ]
+  },
+  "contract_122.txt|Section 2.26": {
+   "before": [
+    "partial",
+    false,
+    687,
+    [],
+    "2.26 PPP Loan. The Company has complied with the terms of the PPP Loan and has used the proceeds therefrom in accordance with the terms of the PPP Loa",
+    "equirements and guidance issued in respect of the Paycheck Protection Program and the CARES Act. \n\n\n"
+   ],
+   "after": [
+    "partial",
+    false,
+    687,
+    [],
+    "2.26 PPP Loan. The Company has complied with the terms of the PPP Loan and has used the proceeds therefrom in accordance with the terms of the PPP Loa",
+    "equirements and guidance issued in respect of the Paycheck Protection Program and the CARES Act. \n\n\n"
+   ]
+  },
+  "contract_126.txt|Section 2.8": {
+   "before": [
+    "partial",
+    false,
+    1065,
+    [],
+    "Section 2.8. Limitation on Cash Consideration Payable. Notwithstanding anything in this Agreement to the contrary, if the Threshold Percentage (determ",
+    "antial part” solely for such purpose) and shall be interpreted in a manner consistent therewith. \n\n\n"
+   ],
+   "after": [
+    "partial",
+    false,
+    1065,
+    [],
+    "Section 2.8. Limitation on Cash Consideration Payable. Notwithstanding anything in this Agreement to the contrary, if the Threshold Percentage (determ",
+    "antial part” solely for such purpose) and shall be interpreted in a manner consistent therewith. \n\n\n"
+   ]
+  },
+  "contract_126.txt|Section 3.26": {
+   "before": [
+    "partial",
+    false,
+    1548,
+    [],
+    "Section 3.26. No Other Representations. Except for the representations and warranties contained in Article IV and the certificate delivered pursuant t",
+    "ailable, directly or indirectly, to the Company, any of its Representatives or any other Person. \n\n\n"
+   ],
+   "after": [
+    "partial",
+    false,
+    1548,
+    [],
+    "Section 3.26. No Other Representations. Except for the representations and warranties contained in Article IV and the certificate delivered pursuant t",
+    "ailable, directly or indirectly, to the Company, any of its Representatives or any other Person. \n\n\n"
+   ]
+  },
+  "contract_126.txt|Section 5.3": {
+   "before": [
+    "partial",
+    false,
+    18444,
+    [],
+    "Section 5.3. No Solicitation by the Company. (a) From and after the date hereof until the earlier of the First Effective Time or the date, if any, on ",
+    "of Recommendation except to the extent expressly permitted by Section 5.3(d) and Section 5.3(e). \n\n\n"
+   ],
+   "after": [
+    "partial",
+    false,
+    18444,
+    [],
+    "Section 5.3. No Solicitation by the Company. (a) From and after the date hereof until the earlier of the First Effective Time or the date, if any, on ",
+    "of Recommendation except to the extent expressly permitted by Section 5.3(d) and Section 5.3(e). \n\n\n"
+   ]
+  },
+  "contract_133.txt|Section 3.6": {
+   "before": [
+    "partial",
+    false,
+    2930,
+    [],
+    "Section 3.6. Treatment of ESPP. As soon as practicable after the date of this Agreement, the Company shall take all action that may be necessary to pr",
+    " Final Exercise Date and the termination of the ESPP in accordance with the terms of the ESPP. \n\n\n\n\n"
+   ],
+   "after": [
+    "partial",
+    false,
+    2930,
+    [],
+    "Section 3.6. Treatment of ESPP. As soon as practicable after the date of this Agreement, the Company shall take all action that may be necessary to pr",
+    " Final Exercise Date and the termination of the ESPP in accordance with the terms of the ESPP. \n\n\n\n\n"
+   ]
+  },
+  "contract_133.txt|Section 4.23": {
+   "before": [
+    "partial",
+    false,
+    701,
+    [],
+    "Section 4.23. Information Technology. The Company employs commercially reasonable disaster recovery and business continuity plans, procedures and faci",
+    "authorized access to personally identifiable information.   36\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n________________\n\n\n\n\n"
+   ],
+   "after": [
+    "partial",
+    false,
+    701,
+    [],
+    "Section 4.23. Information Technology. The Company employs commercially reasonable disaster recovery and business continuity plans, procedures and faci",
+    "authorized access to personally identifiable information.   36\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n________________\n\n\n\n\n"
+   ]
+  },
+  "contract_135.txt|Section 3.13": {
+   "before": [
+    "wrong",
+    false,
+    1506,
+    [],
+    "Section 3.13 Environmental Matters 26 Section 3.14 Taxes 27 Section 3.15 Contracts 29 Section 3.16 Insurance 31   \n\n\n-i-   \n\n\n  TABLE OF CONTENTS (con",
+    "d)   Page   Section 4.19 Sufficiency of Funds 53 Section 4.20 Brokers 53\n\n\n\n\n\n\n\n\n________________\n\n\n"
+   ],
+   "after": [
+    "wrong",
+    false,
+    1506,
+    [],
+    "Section 3.13 Environmental Matters 26 Section 3.14 Taxes 27 Section 3.15 Contracts 29 Section 3.16 Insurance 31   \n\n\n-i-   \n\n\n  TABLE OF CONTENTS (con",
+    "d)   Page   Section 4.19 Sufficiency of Funds 53 Section 4.20 Brokers 53\n\n\n\n\n\n\n\n\n________________\n\n\n"
+   ]
+  },
+  "contract_135.txt|Section 4.21": {
+   "before": [
+    "wrong",
+    false,
+    1883,
+    [],
+    "Section 4.21 No Other Representations and Warranties 53   ARTICLE V COVENANTS 54   Section 5.1 Conduct of Business of the Company 54 Section 5.2 Condu",
+    "n 8.8 Jurisdiction; Enforcement 91 Section 8.9 Assignment; Successors 92\n\n\n\n\n\n\n\n\n________________\n\n\n"
+   ],
+   "after": [
+    "wrong",
+    false,
+    1883,
+    [],
+    "Section 4.21 No Other Representations and Warranties 53   ARTICLE V COVENANTS 54   Section 5.1 Conduct of Business of the Company 54 Section 5.2 Condu",
+    "n 8.8 Jurisdiction; Enforcement 91 Section 8.9 Assignment; Successors 92\n\n\n\n\n\n\n\n\n________________\n\n\n"
+   ]
+  },
+  "contract_135.txt|Section 8.10": {
+   "before": [
+    "wrong",
+    false,
+    6892,
+    [],
+    "Section 8.10 Remedies 92 Section 8.11 Currency 92 Section 8.12 Severability 92 Section 8.13 Waiver of Jury Trial 93 Section 8.14 Counterparts; Executi",
+    "he Surviving Corporation’s certificate of incorporation and bylaws and applicable Law.   \n\n\n2    \n\n\n"
+   ],
+   "after": [
+    "wrong",
+    false,
+    6892,
+    [],
+    "Section 8.10 Remedies 92 Section 8.11 Currency 92 Section 8.12 Severability 92 Section 8.13 Waiver of Jury Trial 93 Section 8.14 Counterparts; Executi",
+    "he Surviving Corporation’s certificate of incorporation and bylaws and applicable Law.   \n\n\n2    \n\n\n"
+   ]
+  },
+  "contract_137.txt|Section 5.16": {
+   "before": [
+    "wrong",
+    false,
+    1223,
+    [],
+    "Section 5.16 Material Contracts 49 Section 5.17 Insurance 51 Section 5.18 Opinion of Financial Advisor 51 Section 5.19 Brokers 51 Section 5.20 Approva",
+    "ash Distributions 72 Section 7.12 Takeover Statutes 72 Section 7.13 Certain Tax Matters 72 \n\n\nii \n\n\n"
+   ],
+   "after": [
+    "wrong",
+    false,
+    1223,
+    [],
+    "Section 5.16 Material Contracts 49 Section 5.17 Insurance 51 Section 5.18 Opinion of Financial Advisor 51 Section 5.19 Brokers 51 Section 5.20 Approva",
+    "ash Distributions 72 Section 7.12 Takeover Statutes 72 Section 7.13 Certain Tax Matters 72 \n\n\nii \n\n\n"
+   ]
+  },
+  "contract_140.txt|Section 2.2": {
+   "before": [
+    "partial",
+    false,
+    732,
+    [],
+    "Section 2.2 Effect of Amendment. Each party to this Amendment represents that it has all necessary power and authority to enter into and perform the o",
+    "ent, unless the context otherwise requires, each reference in the Merger\n\n\n\n\n\n\n\n\n________________\n\n\n"
+   ],
+   "after": [
+    "partial",
+    false,
+    732,
+    [],
+    "Section 2.2 Effect of Amendment. Each party to this Amendment represents that it has all necessary power and authority to enter into and perform the o",
+    "ent, unless the context otherwise requires, each reference in the Merger\n\n\n\n\n\n\n\n\n________________\n\n\n"
+   ]
+  },
+  "contract_140.txt|Section 5.1": {
+   "before": [
+    "wrong",
+    false,
+    591,
+    [],
+    "Section 5.1     Preparation of Proxy Statement; Stockholders Meetings 56 Section 5.2     Access to Information 58 Section 5.3     Reasonable Best Effo",
+    " 5.12   Additional Agreements 70 Section 5.13   Tax Matters 70\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n________________\n\n\n\n\n"
+   ],
+   "after": [
+    "wrong",
+    false,
+    591,
+    [],
+    "Section 5.1     Preparation of Proxy Statement; Stockholders Meetings 56 Section 5.2     Access to Information 58 Section 5.3     Reasonable Best Effo",
+    " 5.12   Additional Agreements 70 Section 5.13   Tax Matters 70\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n________________\n\n\n\n\n"
+   ]
+  },
+  "contract_140.txt|ARTICLE III": {
+   "before": [
+    "wrong",
+    false,
+    183,
+    [],
+    "ARTICLE III REPRESENTATIONS AND WARRANTIES 14 \n\n\n\n\nSection 3.1     Representations and Warranties of VEREIT 14 Section 3.2     Representations and War",
+    "and Warranties of VEREIT 14 Section 3.2     Representations and Warranties of Realty Income 30 \n\n\n\n\n"
+   ],
+   "after": [
+    "wrong",
+    false,
+    183,
+    [],
+    "ARTICLE III REPRESENTATIONS AND WARRANTIES 14 \n\n\n\n\nSection 3.1     Representations and Warranties of VEREIT 14 Section 3.2     Representations and War",
+    "and Warranties of VEREIT 14 Section 3.2     Representations and Warranties of Realty Income 30 \n\n\n\n\n"
+   ]
+  },
+  "contract_140.txt|ARTICLE VI": {
+   "before": [
+    "wrong",
+    false,
+    219,
+    [],
+    "ARTICLE VI CONDITIONS PRECEDENT 79 \n\n\n\n\nSection 6.1     Conditions to Each Party’s Obligation 79 Section 6.2     Conditions to Obligations of VEREIT 8",
+    "ions to Obligations of VEREIT 80 Section 6.3     Conditions to Obligations of Realty Income 81 \n\n\n\n\n"
+   ],
+   "after": [
+    "wrong",
+    false,
+    219,
+    [],
+    "ARTICLE VI CONDITIONS PRECEDENT 79 \n\n\n\n\nSection 6.1     Conditions to Each Party’s Obligation 79 Section 6.2     Conditions to Obligations of VEREIT 8",
+    "ions to Obligations of VEREIT 80 Section 6.3     Conditions to Obligations of Realty Income 81 \n\n\n\n\n"
+   ]
+  },
+  "contract_140.txt|ARTICLE VII": {
+   "before": [
+    "wrong",
+    false,
+    123,
+    [],
+    "ARTICLE VII TERMINATION AND AMENDMENT 82 \n\n\n\n\nSection 7.1     Termination 82 Section 7.2     Effect of Termination 84 \n\n\n\n\n",
+    " AND AMENDMENT 82 \n\n\n\n\nSection 7.1     Termination 82 Section 7.2     Effect of Termination 84 \n\n\n\n\n"
+   ],
+   "after": [
+    "wrong",
+    false,
+    123,
+    [],
+    "ARTICLE VII TERMINATION AND AMENDMENT 82 \n\n\n\n\nSection 7.1     Termination 82 Section 7.2     Effect of Termination 84 \n\n\n\n\n",
+    " AND AMENDMENT 82 \n\n\n\n\nSection 7.1     Termination 82 Section 7.2     Effect of Termination 84 \n\n\n\n\n"
+   ]
+  },
+  "contract_142.txt|Section 2.3": {
+   "before": [
+    "partial",
+    false,
+    21075,
+    [],
+    "2.3 Closing; Effective Time. (a) Unless this Agreement shall have been terminated pursuant to Section 8, and unless otherwise mutually agreed in writi",
+    "orized (in the name of Purchaser, in the name of the Company and otherwise) to take such action. \n\n\n"
+   ],
+   "after": [
+    "partial",
+    false,
+    21075,
+    [],
+    "2.3 Closing; Effective Time. (a) Unless this Agreement shall have been terminated pursuant to Section 8, and unless otherwise mutually agreed in writi",
+    "orized (in the name of Purchaser, in the name of the Company and otherwise) to take such action. \n\n\n"
+   ]
+  },
+  "contract_144.txt|Section 2.02": {
+   "before": [
+    "partial",
+    false,
+    10601,
+    [],
+    "  SECTION 2.02. Exchange of Certificates.   (a)               Paying Agent. Prior to the Effective Time, Parent shall select a bank or trust company r",
+    "he Code or comparable provisions of state or non-U.S. law).   \n\n\n-6-\n\n\n\n\n\n\n\n\n________________\n\n\n\n\n\n\n"
+   ],
+   "after": [
+    "partial",
+    false,
+    10601,
+    [],
+    "  SECTION 2.02. Exchange of Certificates.   (a)               Paying Agent. Prior to the Effective Time, Parent shall select a bank or trust company r",
+    "he Code or comparable provisions of state or non-U.S. law).   \n\n\n-6-\n\n\n\n\n\n\n\n\n________________\n\n\n\n\n\n\n"
+   ]
+  },
+  "contract_146.txt|Section 3.25": {
+   "before": [
+    "wrong",
+    false,
+    1795,
+    [],
+    " SECTION 3.25 Brokers’ Fees and Expenses 26 SECTION 3.26 Opinion of Financial Advisors 26 SECTION 3.27 No Additional Representations 27     ARTICLE IV",
+    "s to Information 58 SECTION 6.16 Engagement Letter Amendment. 59   -ii- \n\n\n\n\n\n\n\n\n________________\n\n\n"
+   ],
+   "after": [
+    "wrong",
+    false,
+    1795,
+    [],
+    " SECTION 3.25 Brokers’ Fees and Expenses 26 SECTION 3.26 Opinion of Financial Advisors 26 SECTION 3.27 No Additional Representations 27     ARTICLE IV",
+    "s to Information 58 SECTION 6.16 Engagement Letter Amendment. 59   -ii- \n\n\n\n\n\n\n\n\n________________\n\n\n"
+   ]
+  },
+  "contract_148.txt|Section 5.17": {
+   "before": [
+    "partial",
+    false,
+    389,
+    [],
+    "Section 5.17          Delisting.  Each of the Parties agrees to cooperate with the other Party in taking, or causing to be taken, all actions necessar",
+    " termination shall not be effective until after the Effective Time. -77-\n\n\n\n\n\n\n\n\n________________\n\n\n"
+   ],
+   "after": [
+    "partial",
+    false,
+    389,
+    [],
+    "Section 5.17          Delisting.  Each of the Parties agrees to cooperate with the other Party in taking, or causing to be taken, all actions necessar",
+    " termination shall not be effective until after the Effective Time. -77-\n\n\n\n\n\n\n\n\n________________\n\n\n"
+   ]
+  },
+  "contract_4.txt|Section 6.02": {
+   "before": [
+    "wrong",
+    false,
+    1425,
+    [],
+    "   Section 6.02 No Solicitation 58 Section 6.03 Company Recommendation 60 Section 6.04 Preparation of Proxy Statement; Stockholders’ Meeting 63 Sectio",
+    "s 82 Section 9.02 Nonsurvival of Representations and Warranties 83   iii\n\n\n\n\n\n\n\n\n________________\n\n\n"
+   ],
+   "after": [
+    "wrong",
+    false,
+    1425,
+    [],
+    "   Section 6.02 No Solicitation 58 Section 6.03 Company Recommendation 60 Section 6.04 Preparation of Proxy Statement; Stockholders’ Meeting 63 Sectio",
+    "s 82 Section 9.02 Nonsurvival of Representations and Warranties 83   iii\n\n\n\n\n\n\n\n\n________________\n\n\n"
+   ]
+  },
+  "contract_41.txt|Section 1.2": {
+   "before": [
+    "wrong",
+    false,
+    5927,
+    [],
+    "  1.2          The following is added as a new Section 36 of the Rights Agreement:   “Section 36.      Exception for Merger Agreement and Voting Agree",
+    "ignature Page to Amendment No. 1 to Rights Agreement]   \n\n\n\n\n \n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n________________\n\n\n\n\n"
+   ],
+   "after": [
+    "wrong",
+    false,
+    5927,
+    [],
+    "  1.2          The following is added as a new Section 36 of the Rights Agreement:   “Section 36.      Exception for Merger Agreement and Voting Agree",
+    "ignature Page to Amendment No. 1 to Rights Agreement]   \n\n\n\n\n \n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n________________\n\n\n\n\n"
+   ]
+  },
+  "contract_41.txt|ARTICLE I": {
+   "before": [
+    "wrong",
+    false,
+    3266,
+    [],
+    "  Article I THE MERGER   Section 1.01 The Merger 2 Section 1.02 Closing 2 Section 1.03 Effective Time 3 Section 1.04 Organizational Documents, Directo",
+    "n 69 Section 5.16 Payoff Letters and Lien Releases 69 Section 5.17 Resignations 70   \n\n\n\n\nii   \n\n\n\n\n"
+   ],
+   "after": [
+    "wrong",
+    false,
+    3266,
+    [],
+    "  Article I THE MERGER   Section 1.01 The Merger 2 Section 1.02 Closing 2 Section 1.03 Effective Time 3 Section 1.04 Organizational Documents, Directo",
+    "n 69 Section 5.16 Payoff Letters and Lien Releases 69 Section 5.17 Resignations 70   \n\n\n\n\nii   \n\n\n\n\n"
+   ]
+  },
+  "contract_41.txt|ARTICLE VI": {
+   "before": [
+    "wrong",
+    false,
+    1080,
+    [],
+    "  Article VI CONDITIONS TO THE MERGER   Section 6.01 Conditions to Obligations of Each Party to Effect the Merger 70 Section 6.02 Additional Condition",
+    " Recourse to Debt Financing Sources 85   Annex I Defined Terms\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n________________\n\n\n\n\n"
+   ],
+   "after": [
+    "wrong",
+    false,
+    1080,
+    [],
+    "  Article VI CONDITIONS TO THE MERGER   Section 6.01 Conditions to Obligations of Each Party to Effect the Merger 70 Section 6.02 Additional Condition",
+    " Recourse to Debt Financing Sources 85   Annex I Defined Terms\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n________________\n\n\n\n\n"
+   ]
+  },
+  "contract_43.txt|Section 1.2": {
+   "before": [
+    "partial",
+    false,
+    4816,
+    [],
+    "1.2 Company Actions. (a) Schedule 14D-9. As promptly as practicable on the Offer Commencement Date, following the filing of the Offer Documents, the C",
+    " Shares accepted for payment by Purchaser effective immediately after the Offer Acceptance Time. \n\n\n"
+   ],
+   "after": [
+    "partial",
+    false,
+    4816,
+    [],
+    "1.2 Company Actions. (a) Schedule 14D-9. As promptly as practicable on the Offer Commencement Date, following the filing of the Offer Documents, the C",
+    " Shares accepted for payment by Purchaser effective immediately after the Offer Acceptance Time. \n\n\n"
+   ]
+  },
+  "contract_43.txt|Section 2.8": {
+   "before": [
+    "partial",
+    false,
+    3053,
+    [],
+    "2.8 Treatment of Company Options and Company RSUs. (a) Prior to the Effective Time, the Company may, in its discretion, accelerate the exercisability ",
+    "orized (in the name of Purchaser, in the name of the Company and otherwise) to take such action. \n\n\n"
+   ],
+   "after": [
+    "partial",
+    false,
+    3053,
+    [],
+    "2.8 Treatment of Company Options and Company RSUs. (a) Prior to the Effective Time, the Company may, in its discretion, accelerate the exercisability ",
+    "orized (in the name of Purchaser, in the name of the Company and otherwise) to take such action. \n\n\n"
+   ]
+  },
+  "contract_43.txt|Section 4.5": {
+   "before": [
+    "partial",
+    false,
+    5536,
+    [],
+    "4.5 Disclosure. None of the Offer Documents will contain any untrue statement of a material fact or omit to state any material fact required to be sta",
+    "h information is expressly included in a representation or warranty contained in this Agreement. \n\n\n"
+   ],
+   "after": [
+    "partial",
+    false,
+    5536,
+    [],
+    "4.5 Disclosure. None of the Offer Documents will contain any untrue statement of a material fact or omit to state any material fact required to be sta",
+    "h information is expressly included in a representation or warranty contained in this Agreement. \n\n\n"
+   ]
+  },
+  "contract_43.txt|Section 5.3": {
+   "before": [
+    "partial",
+    false,
+    5059,
+    [],
+    "5.3 No Solicitation. (a) For the purposes of this Agreement, “Acceptable Confidentiality Agreement” means any customary confidentiality agreement that",
+    "e a breach of this Section 5.3, the Company shall be deemed to be in breach of this Section 5.3. \n\n\n"
+   ],
+   "after": [
+    "partial",
+    false,
+    5059,
+    [],
+    "5.3 No Solicitation. (a) For the purposes of this Agreement, “Acceptable Confidentiality Agreement” means any customary confidentiality agreement that",
+    "e a breach of this Section 5.3, the Company shall be deemed to be in breach of this Section 5.3. \n\n\n"
+   ]
+  },
+  "contract_43.txt|Section 6.13": {
+   "before": [
+    "partial",
+    false,
+    844,
+    [],
+    "6.13 Notification of Certain Events. Subject to applicable Legal Requirements, each of the Company and Parent shall promptly notify the other of (i) a",
+    "herwise relating to the Offer, the Merger or any other Transaction.   49\n\n\n\n\n\n\n\n\n________________\n\n\n"
+   ],
+   "after": [
+    "partial",
+    false,
+    844,
+    [],
+    "6.13 Notification of Certain Events. Subject to applicable Legal Requirements, each of the Company and Parent shall promptly notify the other of (i) a",
+    "herwise relating to the Offer, the Merger or any other Transaction.   49\n\n\n\n\n\n\n\n\n________________\n\n\n"
+   ]
+  },
+  "contract_43.txt|Section 7.2": {
+   "before": [
+    "wrong",
+    false,
+    192,
+    [],
+    "7.2 Consummation of Offer. Purchaser (or Parent on Purchaser’s behalf) shall have accepted for payment all of the Shares validly tendered (and not val",
+    "or payment all of the Shares validly tendered (and not validly withdrawn) pursuant to the Offer. \n\n\n"
+   ],
+   "after": [
+    "wrong",
+    false,
+    192,
+    [],
+    "7.2 Consummation of Offer. Purchaser (or Parent on Purchaser’s behalf) shall have accepted for payment all of the Shares validly tendered (and not val",
+    "or payment all of the Shares validly tendered (and not validly withdrawn) pursuant to the Offer. \n\n\n"
+   ]
+  },
+  "contract_43.txt|Section 8.3": {
+   "before": [
+    "partial",
+    false,
+    4030,
+    [],
+    "8.3 Expenses; Termination Fees.  (a) Except as set forth in Section 9.7 and this Section 8.3, all fees and expenses incurred in connection with this A",
+    "e date such payment was required to be made through the date such payment was actually received. \n\n\n"
+   ],
+   "after": [
+    "partial",
+    false,
+    4030,
+    [],
+    "8.3 Expenses; Termination Fees.  (a) Except as set forth in Section 9.7 and this Section 8.3, all fees and expenses incurred in connection with this A",
+    "e date such payment was required to be made through the date such payment was actually received. \n\n\n"
+   ]
+  },
+  "contract_5.txt|Section 4.30": {
+   "before": [
+    "partial",
+    false,
+    3025,
+    [],
+    "Section 4.30          No Other Representations and Warranties .  Except for the representations and warranties made by the Company in this Article IV ",
+    " specifically disclaim any such other representations and warranties. 52\n\n\n\n\n\n\n\n\n________________\n\n\n"
+   ],
+   "after": [
+    "partial",
+    false,
+    3025,
+    [],
+    "Section 4.30          No Other Representations and Warranties .  Except for the representations and warranties made by the Company in this Article IV ",
+    " specifically disclaim any such other representations and warranties. 52\n\n\n\n\n\n\n\n\n________________\n\n\n"
+   ]
+  },
+  "contract_54.txt|Section 4.15": {
+   "before": [
+    "wrong",
+    false,
+    1906,
+    [],
+    "Section 4.15    Employee Benefit Plans 48 Section 4.16    Labor Matters 49 Section 4.17    Enterprise Regulatory Agreements 50 Section 4.18    Communi",
+    "ication 78 Section 5.24    First Choice Bank and EB&T Approval 78 \n\n\niii\n\n\n\n\n\n\n\n\n________________\n\n\n"
+   ],
+   "after": [
+    "wrong",
+    false,
+    1906,
+    [],
+    "Section 4.15    Employee Benefit Plans 48 Section 4.16    Labor Matters 49 Section 4.17    Enterprise Regulatory Agreements 50 Section 4.18    Communi",
+    "ication 78 Section 5.24    First Choice Bank and EB&T Approval 78 \n\n\niii\n\n\n\n\n\n\n\n\n________________\n\n\n"
+   ]
+  },
+  "contract_54.txt|Section 5.25": {
+   "before": [
+    "wrong",
+    false,
+    4443,
+    [],
+    "Section 5.25    Title Insurance 79 ARTICLE 6 CONDITIONS TO CONSUMMATION OF THE MERGER Section 6.01    Conditions to Obligations of the Parties to Effe",
+    "y of which are hereby acknowledged, the parties hereto agree as follows:\n\n\n\n\n\n\n\n\n________________\n\n\n"
+   ],
+   "after": [
+    "wrong",
+    false,
+    4443,
+    [],
+    "Section 5.25    Title Insurance 79 ARTICLE 6 CONDITIONS TO CONSUMMATION OF THE MERGER Section 6.01    Conditions to Obligations of the Parties to Effe",
+    "y of which are hereby acknowledged, the parties hereto agree as follows:\n\n\n\n\n\n\n\n\n________________\n\n\n"
+   ]
+  },
+  "contract_56.txt|Section 2.2": {
+   "before": [
+    "partial",
+    false,
+    9404,
+    [],
+    "2.2 Exchange of Shares. \n\n\n(a) As promptly as practicable after the Effective Time, but in no event later than five (5) business days thereafter, NYCB",
+    "ares, and dividends or distributions, deliverable in respect thereof pursuant to this Agreement. \n\n\n"
+   ],
+   "after": [
+    "partial",
+    false,
+    9404,
+    [],
+    "2.2 Exchange of Shares. \n\n\n(a) As promptly as practicable after the Effective Time, but in no event later than five (5) business days thereafter, NYCB",
+    "ares, and dividends or distributions, deliverable in respect thereof pursuant to this Agreement. \n\n\n"
+   ]
+  },
+  "contract_56.txt|Section 3.31": {
+   "before": [
+    "partial",
+    false,
+    1839,
+    [],
+    "3.31 Securitization Matters. \n\n\n(a) Each of Flagstar and the Flagstar Subsidiaries, to the extent that it was a sponsor, co-manager, initial purchaser",
+    "he statements therein, in light of the circumstances under which they were made, not misleading. \n\n\n"
+   ],
+   "after": [
+    "partial",
+    false,
+    1839,
+    [],
+    "3.31 Securitization Matters. \n\n\n(a) Each of Flagstar and the Flagstar Subsidiaries, to the extent that it was a sponsor, co-manager, initial purchaser",
+    "he statements therein, in light of the circumstances under which they were made, not misleading. \n\n\n"
+   ]
+  },
+  "contract_58.txt|Section 2.5": {
+   "before": [
+    "partial",
+    false,
+    2045,
+    [],
+    "Section 2.5 Dissenting Shares. Notwithstanding anything to the contrary in this Agreement, Shares issued and outstanding immediately prior to the Effe",
+    " \n\n\nhttps://www.sec.gov/Archives/edgar/data/0001678463/000119312521049979/d136987dex21.htm 16/86 \n\n\n"
+   ],
+   "after": [
+    "partial",
+    false,
+    2045,
+    [],
+    "Section 2.5 Dissenting Shares. Notwithstanding anything to the contrary in this Agreement, Shares issued and outstanding immediately prior to the Effe",
+    " \n\n\nhttps://www.sec.gov/Archives/edgar/data/0001678463/000119312521049979/d136987dex21.htm 16/86 \n\n\n"
+   ]
+  },
+  "contract_6.txt|Section 4.16": {
+   "before": [
+    "partial",
+    false,
+    1593,
+    [],
+    "4.16 Commercially Reasonable Efforts(a) . Subject to the terms and conditions of this Agreement, each party will use commercially reasonable efforts t",
+    "ully paid and non-assessable and subject to no preemptive rights.   -41-\n\n\n\n\n\n\n\n\n________________\n\n\n"
+   ],
+   "after": [
+    "partial",
+    false,
+    1593,
+    [],
+    "4.16 Commercially Reasonable Efforts(a) . Subject to the terms and conditions of this Agreement, each party will use commercially reasonable efforts t",
+    "ully paid and non-assessable and subject to no preemptive rights.   -41-\n\n\n\n\n\n\n\n\n________________\n\n\n"
+   ]
+  },
+  "contract_61.txt|Section 2.5": {
+   "before": [
+    "partial",
+    false,
+    675,
+    [],
+    "2.5 Withholding Rights. Each of the Company, the Surviving Corporation, Parent, US Holdco, Merger Sub and the Paying Agent (without duplication) shall",
+    "nt as having been paid to the Person in respect of which such deduction or withholding was made. \n\n\n"
+   ],
+   "after": [
+    "partial",
+    false,
+    675,
+    [],
+    "2.5 Withholding Rights. Each of the Company, the Surviving Corporation, Parent, US Holdco, Merger Sub and the Paying Agent (without duplication) shall",
+    "nt as having been paid to the Person in respect of which such deduction or withholding was made. \n\n\n"
+   ]
+  },
+  "contract_65.txt|Section 5.14": {
+   "before": [
+    "wrong",
+    false,
+    132,
+    [],
+    "Section 5.14 Litigation 33 Section 5.15 Intellectual Property 33 Section 5.16 Properties 34 Section 5.17 Taxes 35   \n\n\n i   \n\n\n  \n\n\n",
+    "on 5.15 Intellectual Property 33 Section 5.16 Properties 34 Section 5.17 Taxes 35   \n\n\n i   \n\n\n  \n\n\n"
+   ],
+   "after": [
+    "wrong",
+    false,
+    132,
+    [],
+    "Section 5.14 Litigation 33 Section 5.15 Intellectual Property 33 Section 5.16 Properties 34 Section 5.17 Taxes 35   \n\n\n i   \n\n\n  \n\n\n",
+    "on 5.15 Intellectual Property 33 Section 5.16 Properties 34 Section 5.17 Taxes 35   \n\n\n i   \n\n\n  \n\n\n"
+   ]
+  },
+  "contract_67.txt|Section 4.23": {
+   "before": [
+    "wrong",
+    false,
+    1892,
+    [],
+    "   Section 4.23 Government Contracts 42  Section 4.24 Accounts Payable; Accounts Receivable 42  Section 4.25 No Additional Representations or Warranti",
+    "ending the Merger 66  Section 7.12 Financing Cooperation 66  Section 7.13 Financing 69   \n\n\nii   \n\n\n"
+   ],
+   "after": [
+    "wrong",
+    false,
+    1892,
+    [],
+    "   Section 4.23 Government Contracts 42  Section 4.24 Accounts Payable; Accounts Receivable 42  Section 4.25 No Additional Representations or Warranti",
+    "ending the Merger 66  Section 7.12 Financing Cooperation 66  Section 7.13 Financing 69   \n\n\nii   \n\n\n"
+   ]
+  },
+  "contract_67.txt|Section 10.12": {
+   "before": [
+    "wrong",
+    false,
+    2634,
+    [],
+    "Section 10.12 Severability 82  Section 10.13 Non-Recourse 82   Exhibit A Form of Certificate of Merger Schedule A Antitrust Approvals   \n\n\niii   \n\n\n  ",
+    "to be legally bound hereby, Parent, Merger Sub and the Company hereby agree as follows:   \n\n\n1   \n\n\n"
+   ],
+   "after": [
+    "wrong",
+    false,
+    2634,
+    [],
+    "Section 10.12 Severability 82  Section 10.13 Non-Recourse 82   Exhibit A Form of Certificate of Merger Schedule A Antitrust Approvals   \n\n\niii   \n\n\n  ",
+    "to be legally bound hereby, Parent, Merger Sub and the Company hereby agree as follows:   \n\n\n1   \n\n\n"
+   ]
+  },
+  "contract_70.txt|Section 3.08": {
+   "before": [
+    "partial",
+    false,
+    256,
+    [],
+    "Section 3.08 Discharge of Payoff Debt. At the Effective Time, Parent shall pay or cause to be paid, on behalf of the Company and its Subsidiaries, the",
+    "f Amount in respect of each item of Payoff Debt in accordance with the applicable Payoff Letter. \n\n\n"
+   ],
+   "after": [
+    "partial",
+    false,
+    256,
+    [],
+    "Section 3.08 Discharge of Payoff Debt. At the Effective Time, Parent shall pay or cause to be paid, on behalf of the Company and its Subsidiaries, the",
+    "f Amount in respect of each item of Payoff Debt in accordance with the applicable Payoff Letter. \n\n\n"
+   ]
+  },
+  "contract_70.txt|ARTICLE I": {
+   "before": [
+    "wrong",
+    false,
+    11448,
+    [],
+    "ARTICLE I \n\n\nMEETINGS OF STOCKHOLDERS Section 1. Place of Meetings. All meetings of the stockholders may be held at such place within or without the S",
+    "facsimile or other reproduction shall be a complete reproduction of the entire original writing. \n\n\n"
+   ],
+   "after": [
+    "wrong",
+    false,
+    11448,
+    [],
+    "ARTICLE I \n\n\nMEETINGS OF STOCKHOLDERS Section 1. Place of Meetings. All meetings of the stockholders may be held at such place within or without the S",
+    "facsimile or other reproduction shall be a complete reproduction of the entire original writing. \n\n\n"
+   ]
+  },
+  "contract_70.txt|ARTICLE II": {
+   "before": [
+    "wrong",
+    false,
+    9750,
+    [],
+    "ARTICLE II \n\n\nDIRECTORS \n\n\nSection 1. Number, Election, Tenure and Qualification. The number of Directors which shall constitute the whole Board of Di",
+    "f special or standing committees for service on such committees.   - 6 -\n\n\n\n\n\n\n\n\n________________\n\n\n"
+   ],
+   "after": [
+    "wrong",
+    false,
+    9750,
+    [],
+    "ARTICLE II \n\n\nDIRECTORS \n\n\nSection 1. Number, Election, Tenure and Qualification. The number of Directors which shall constitute the whole Board of Di",
+    "f special or standing committees for service on such committees.   - 6 -\n\n\n\n\n\n\n\n\n________________\n\n\n"
+   ]
+  },
+  "contract_70.txt|ARTICLE III": {
+   "before": [
+    "wrong",
+    false,
+    8135,
+    [],
+    "ARTICLE III \n\n\nOFFICERS \n\n\nSection 1. Enumeration. The officers of the Corporation shall be chosen by the Board of Directors and shall be a President,",
+    "operty of whatever kind in his possession or under his control and belonging to the Corporation. \n\n\n"
+   ],
+   "after": [
+    "wrong",
+    false,
+    8135,
+    [],
+    "ARTICLE III \n\n\nOFFICERS \n\n\nSection 1. Enumeration. The officers of the Corporation shall be chosen by the Board of Directors and shall be a President,",
+    "operty of whatever kind in his possession or under his control and belonging to the Corporation. \n\n\n"
+   ]
+  },
+  "contract_70.txt|ARTICLE V": {
+   "before": [
+    "wrong",
+    false,
+    8252,
+    [],
+    "ARTICLE V \n\n\nINDEMNIFICATION \n\n\nSection 1. Actions other than by or in the Right of the Corporation. The Corporation shall indemnify any person who wa",
+    "nification and advancement of expenses to the fullest extent from time to time permitted by law. \n\n\n"
+   ],
+   "after": [
+    "wrong",
+    false,
+    8252,
+    [],
+    "ARTICLE V \n\n\nINDEMNIFICATION \n\n\nSection 1. Actions other than by or in the Right of the Corporation. The Corporation shall indemnify any person who wa",
+    "nification and advancement of expenses to the fullest extent from time to time permitted by law. \n\n\n"
+   ]
+  },
+  "contract_70.txt|ARTICLE VI": {
+   "before": [
+    "wrong",
+    false,
+    6325,
+    [],
+    "ARTICLE VI \n\n\nCAPITAL STOCK \n\n\nSection 1. Certificates of Stock. The shares of the corporation shall be represented by certificates, provided that the",
+    "hall have express or other notice thereof, except as otherwise provided by the laws of Delaware. \n\n\n"
+   ],
+   "after": [
+    "wrong",
+    false,
+    6325,
+    [],
+    "ARTICLE VI \n\n\nCAPITAL STOCK \n\n\nSection 1. Certificates of Stock. The shares of the corporation shall be represented by certificates, provided that the",
+    "hall have express or other notice thereof, except as otherwise provided by the laws of Delaware. \n\n\n"
+   ]
+  },
+  "contract_70.txt|ARTICLE VII": {
+   "before": [
+    "wrong",
+    false,
+    1859,
+    [],
+    "ARTICLE VII \n\n\nCERTAIN TRANSACTIONS \n\n\nSection 1. Transactions with Interested Parties. No contract or transaction between the Corporation and one or ",
+    "tract or transaction pursuant to Section 1 of this Article VII.   - 14 -\n\n\n\n\n\n\n\n\n________________\n\n\n"
+   ],
+   "after": [
+    "wrong",
+    false,
+    1859,
+    [],
+    "ARTICLE VII \n\n\nCERTAIN TRANSACTIONS \n\n\nSection 1. Transactions with Interested Parties. No contract or transaction between the Corporation and one or ",
+    "tract or transaction pursuant to Section 1 of this Article VII.   - 14 -\n\n\n\n\n\n\n\n\n________________\n\n\n"
+   ]
+  },
+  "contract_70.txt|ARTICLE VIII": {
+   "before": [
+    "wrong",
+    false,
+    2373,
+    [],
+    "ARTICLE VIII \n\n\nGENERAL PROVISIONS \n\n\nSection 1. Dividends. Dividends upon the capital stock of the Corporation, if any, may be declared by the Board ",
+    "mission” as used herein shall have the meanings ascribed thereto in the General Corporation Law. \n\n\n"
+   ],
+   "after": [
+    "wrong",
+    false,
+    2373,
+    [],
+    "ARTICLE VIII \n\n\nGENERAL PROVISIONS \n\n\nSection 1. Dividends. Dividends upon the capital stock of the Corporation, if any, may be declared by the Board ",
+    "mission” as used herein shall have the meanings ascribed thereto in the General Corporation Law. \n\n\n"
+   ]
+  },
+  "contract_70.txt|ARTICLE IX": {
+   "before": [
+    "wrong",
+    false,
+    765,
+    [],
+    "ARTICLE IX \n\n\nAMENDMENTS \n\n\nThese By-Laws may be altered, amended or repealed or new By-Laws may be adopted by the stockholders or by the Board of Dir",
+    "____\n\n\nRegister of Amendments to the Amended and Restated By-Laws   Date   Section Affected   Change"
+   ],
+   "after": [
+    "wrong",
+    false,
+    765,
+    [],
+    "ARTICLE IX \n\n\nAMENDMENTS \n\n\nThese By-Laws may be altered, amended or repealed or new By-Laws may be adopted by the stockholders or by the Board of Dir",
+    "____\n\n\nRegister of Amendments to the Amended and Restated By-Laws   Date   Section Affected   Change"
+   ]
+  },
+  "contract_72.txt|Section 3.07": {
+   "before": [
+    "partial",
+    false,
+    2823,
+    [],
+    "Section 3.07 Dissenting Shares. Notwithstanding anything in this Agreement to the contrary, with respect to each share of Company Common Stock held by",
+    "ect all negotiations and proceedings with respect to such demands. \n\n\n26\n\n\n\n\n\n\n\n\n________________\n\n\n"
+   ],
+   "after": [
+    "partial",
+    false,
+    2823,
+    [],
+    "Section 3.07 Dissenting Shares. Notwithstanding anything in this Agreement to the contrary, with respect to each share of Company Common Stock held by",
+    "ect all negotiations and proceedings with respect to such demands. \n\n\n26\n\n\n\n\n\n\n\n\n________________\n\n\n"
+   ]
+  },
+  "contract_72.txt|ARTICLE II": {
+   "before": [
+    "partial",
+    false,
+    6166,
+    [],
+    "Article II. THE TRANSACTION \n\n\nSection 2.01 The Closing. Subject to the terms and conditions of this Agreement, the consummation of the Transactions (",
+    "any shall instruct the Escrow Agent to release such portion of the Escrow Amount to the Company. \n\n\n"
+   ],
+   "after": [
+    "partial",
+    false,
+    6166,
+    [],
+    "Article II. THE TRANSACTION \n\n\nSection 2.01 The Closing. Subject to the terms and conditions of this Agreement, the consummation of the Transactions (",
+    "any shall instruct the Escrow Agent to release such portion of the Escrow Amount to the Company. \n\n\n"
+   ]
+  },
+  "contract_74.txt|Section 1.12": {
+   "before": [
+    "partial",
+    false,
+    11740,
+    [],
+    "Section 1.12    Company Share Awards; Class B Units. \n\n\n(a)    Company Options. Each option to purchase shares of Company Common Stock granted under t",
+    "nt under Section 409A of the Code, including Section 1.409A-3(j)(4) of the Treasury Regulations. \n\n\n"
+   ],
+   "after": [
+    "partial",
+    false,
+    11740,
+    [],
+    "Section 1.12    Company Share Awards; Class B Units. \n\n\n(a)    Company Options. Each option to purchase shares of Company Common Stock granted under t",
+    "nt under Section 409A of the Code, including Section 1.409A-3(j)(4) of the Treasury Regulations. \n\n\n"
+   ]
+  },
+  "contract_74.txt|Section 2.27": {
+   "before": [
+    "partial",
+    false,
+    688,
+    [],
+    "Section 2.27    No Other Representations and Warranties. Except for the representations and warranties made by the Company in this ARTICLE II, neither",
+    " for the representations and warranties made by the Company in this   26\n\n\n\n\n\n\n\n\n________________\n\n\n"
+   ],
+   "after": [
+    "partial",
+    false,
+    688,
+    [],
+    "Section 2.27    No Other Representations and Warranties. Except for the representations and warranties made by the Company in this ARTICLE II, neither",
+    " for the representations and warranties made by the Company in this   26\n\n\n\n\n\n\n\n\n________________\n\n\n"
+   ]
+  },
+  "contract_76.txt|Section 2.3": {
+   "before": [
+    "partial",
+    false,
+    5850,
+    [],
+    "Section 2.3    Treatment of Company Equity Awards. \n\n\n(a)    Each option to purchase shares of Company Common Stock (each, a “Company Option”), whethe",
+    "s applicable, shall control (and the applicable provisions of this Section 2.3 shall not apply). \n\n\n"
+   ],
+   "after": [
+    "partial",
+    false,
+    5850,
+    [],
+    "Section 2.3    Treatment of Company Equity Awards. \n\n\n(a)    Each option to purchase shares of Company Common Stock (each, a “Company Option”), whethe",
+    "s applicable, shall control (and the applicable provisions of this Section 2.3 shall not apply). \n\n\n"
+   ]
+  },
+  "contract_76.txt|Section 3.29": {
+   "before": [
+    "partial",
+    false,
+    1624,
+    [],
+    "Section 3.29    No Other Representations or Warranties; No Reliance. The Company acknowledges and agrees that, except for the representations and warr",
+    "or any component thereof) of Parent, either Merger Sub, or any of their respective Subsidiaries. \n\n\n"
+   ],
+   "after": [
+    "partial",
+    false,
+    1624,
+    [],
+    "Section 3.29    No Other Representations or Warranties; No Reliance. The Company acknowledges and agrees that, except for the representations and warr",
+    "or any component thereof) of Parent, either Merger Sub, or any of their respective Subsidiaries. \n\n\n"
+   ]
+  },
+  "contract_79.txt|Section 3.5": {
+   "before": [
+    "partial",
+    false,
+    583,
+    [],
+    "3.5          Further Assurances.  If, at any time after the Effective Time, any further action is determined by Parent or the Surviving Corporation to",
+    "iving Corporation and otherwise) are authorized to take such action. -8-\n\n\n\n\n\n\n\n\n________________\n\n\n"
+   ],
+   "after": [
+    "partial",
+    false,
+    583,
+    [],
+    "3.5          Further Assurances.  If, at any time after the Effective Time, any further action is determined by Parent or the Surviving Corporation to",
+    "iving Corporation and otherwise) are authorized to take such action. -8-\n\n\n\n\n\n\n\n\n________________\n\n\n"
+   ]
+  },
+  "contract_79.txt|Section 4.25": {
+   "before": [
+    "partial",
+    false,
+    2726,
+    [],
+    "4.25 No Additional Representations. \n\n\n(a)          Except for the representations and warranties made in this Article IV, neither the Company nor any",
+    "n of, or in connection with, the Merger or the other Transactions). -23-\n\n\n\n\n\n\n\n\n________________\n\n\n"
+   ],
+   "after": [
+    "partial",
+    false,
+    2726,
+    [],
+    "4.25 No Additional Representations. \n\n\n(a)          Except for the representations and warranties made in this Article IV, neither the Company nor any",
+    "n of, or in connection with, the Merger or the other Transactions). -23-\n\n\n\n\n\n\n\n\n________________\n\n\n"
+   ]
+  },
+  "contract_79.txt|ARTICLE I": {
+   "before": [
+    "wrong",
+    false,
+    116,
+    [],
+    "ARTICLE I \n\n\nThe name of the corporation (which is hereinafter referred to as the “Corporation”) is: Knoll, Inc. \n\n\n",
+    " name of the corporation (which is hereinafter referred to as the “Corporation”) is: Knoll, Inc. \n\n\n"
+   ],
+   "after": [
+    "wrong",
+    false,
+    116,
+    [],
+    "ARTICLE I \n\n\nThe name of the corporation (which is hereinafter referred to as the “Corporation”) is: Knoll, Inc. \n\n\n",
+    " name of the corporation (which is hereinafter referred to as the “Corporation”) is: Knoll, Inc. \n\n\n"
+   ]
+  },
+  "contract_79.txt|ARTICLE II": {
+   "before": [
+    "wrong",
+    false,
+    255,
+    [],
+    "ARTICLE II \n\n\nThe address, including street, number, city and county, of the registered office of the Corporation in the State of Delaware is [●]; and",
+    "name of the registered agent of the Corporation in the State of Delaware at such address is [●]. \n\n\n"
+   ],
+   "after": [
+    "wrong",
+    false,
+    255,
+    [],
+    "ARTICLE II \n\n\nThe address, including street, number, city and county, of the registered office of the Corporation in the State of Delaware is [●]; and",
+    "name of the registered agent of the Corporation in the State of Delaware at such address is [●]. \n\n\n"
+   ]
+  },
+  "contract_79.txt|ARTICLE III": {
+   "before": [
+    "wrong",
+    false,
+    253,
+    [],
+    "ARTICLE III \n\n\nThe purpose of the Corporation shall be to engage in any lawful act or activity for which corporations may be organized and incorporate",
+    "nder the General Corporation Law of the State of Delaware (the “DGCL”) or any successor statute. \n\n\n"
+   ],
+   "after": [
+    "wrong",
+    false,
+    253,
+    [],
+    "ARTICLE III \n\n\nThe purpose of the Corporation shall be to engage in any lawful act or activity for which corporations may be organized and incorporate",
+    "nder the General Corporation Law of the State of Delaware (the “DGCL”) or any successor statute. \n\n\n"
+   ]
+  },
+  "contract_79.txt|ARTICLE VI": {
+   "before": [
+    "wrong",
+    false,
+    223,
+    [],
+    "ARTICLE VI \n\n\nIn furtherance and not in limitation of those powers conferred by law, the Board of Directors is expressly authorized and empowered to m",
+    "thorized and empowered to make, alter and repeal the by-laws of the Corporation (the “By-Laws”). \n\n\n"
+   ],
+   "after": [
+    "wrong",
+    false,
+    223,
+    [],
+    "ARTICLE VI \n\n\nIn furtherance and not in limitation of those powers conferred by law, the Board of Directors is expressly authorized and empowered to m",
+    "thorized and empowered to make, alter and repeal the by-laws of the Corporation (the “By-Laws”). \n\n\n"
+   ]
+  },
+  "contract_79.txt|ARTICLE VII": {
+   "before": [
+    "wrong",
+    false,
+    387,
+    [],
+    "ARTICLE VII \n\n\nMeetings of the stockholders shall be held at such place, within or without the State of Delaware as may be designated by, or in the ma",
+    "of directors need not be by written ballot unless and to the extent that the By-Laws so provide. \n\n\n"
+   ],
+   "after": [
+    "wrong",
+    false,
+    387,
+    [],
+    "ARTICLE VII \n\n\nMeetings of the stockholders shall be held at such place, within or without the State of Delaware as may be designated by, or in the ma",
+    "of directors need not be by written ballot unless and to the extent that the By-Laws so provide. \n\n\n"
+   ]
+  },
+  "contract_79.txt|ARTICLE VIII": {
+   "before": [
+    "wrong",
+    false,
+    652,
+    [],
+    "ARTICLE VIII \n\n\nThe Corporation reserves the right at any time and from time to time to amend, alter, change or repeal any provision contained in this",
+    "ent form or as hereafter amended are granted subject to the right reserved in this Article VIII. \n\n\n"
+   ],
+   "after": [
+    "wrong",
+    false,
+    652,
+    [],
+    "ARTICLE VIII \n\n\nThe Corporation reserves the right at any time and from time to time to amend, alter, change or repeal any provision contained in this",
+    "ent form or as hereafter amended are granted subject to the right reserved in this Article VIII. \n\n\n"
+   ]
+  },
+  "contract_79.txt|ARTICLE IX": {
+   "before": [
+    "wrong",
+    false,
+    5848,
+    [],
+    "ARTICLE IX \n\n\nSection 1.          The Corporation shall indemnify to the fullest extent permitted under and in accordance with the laws of the State o",
+    "on]\n\n\n\n\n\n\n\n\n________________\n\n\n[Certificate of Designations of Series A Convertible Preferred Stock]"
+   ],
+   "after": [
+    "wrong",
+    false,
+    5848,
+    [],
+    "ARTICLE IX \n\n\nSection 1.          The Corporation shall indemnify to the fullest extent permitted under and in accordance with the laws of the State o",
+    "on]\n\n\n\n\n\n\n\n\n________________\n\n\n[Certificate of Designations of Series A Convertible Preferred Stock]"
+   ]
+  },
+  "contract_81.txt|Section 1.12": {
+   "before": [
+    "partial",
+    false,
+    548,
+    [],
+    "Section 1.12 Contribution of Surviving Company. Promptly following the Second Merger Effective Time, Pi will contribute all of the limited liability c",
+    "nd Restated Agreement of Limited Partnership of Pi Holdings (as amended, the “Pi Holdings LPA”). \n\n\n"
+   ],
+   "after": [
+    "partial",
+    false,
+    548,
+    [],
+    "Section 1.12 Contribution of Surviving Company. Promptly following the Second Merger Effective Time, Pi will contribute all of the limited liability c",
+    "nd Restated Agreement of Limited Partnership of Pi Holdings (as amended, the “Pi Holdings LPA”). \n\n\n"
+   ]
+  },
+  "contract_81.txt|Section 2.27": {
+   "before": [
+    "partial",
+    false,
+    964,
+    [],
+    "Section 2.27 No Additional Representations. Except for those representations and warranties expressly set forth in this Article II and except as other",
+    "Lambda Subsidiaries or the future business and operations of Lambda and the Lambda Subsidiaries. \n\n\n"
+   ],
+   "after": [
+    "partial",
+    false,
+    964,
+    [],
+    "Section 2.27 No Additional Representations. Except for those representations and warranties expressly set forth in this Article II and except as other",
+    "Lambda Subsidiaries or the future business and operations of Lambda and the Lambda Subsidiaries. \n\n\n"
+   ]
+  },
+  "contract_83.txt|Section 4.15": {
+   "before": [
+    "wrong",
+    false,
+    1604,
+    [],
+    "  Section 4.15. Intellectual Property 29 Section 4.16. Taxes 31 Section 4.17. Employee Benefit Plans 33 Section 4.18. Employee and Labor Matters 35 Se",
+    "5. Parent’s Obligations in Respect of the Financing 62 Section 7.06. Transfer Taxes 64   \n\n\nii   \n\n\n"
+   ],
+   "after": [
+    "wrong",
+    false,
+    1604,
+    [],
+    "  Section 4.15. Intellectual Property 29 Section 4.16. Taxes 31 Section 4.17. Employee Benefit Plans 33 Section 4.18. Employee and Labor Matters 35 Se",
+    "5. Parent’s Obligations in Respect of the Financing 62 Section 7.06. Transfer Taxes 64   \n\n\nii   \n\n\n"
+   ]
+  },
+  "contract_83.txt|ARTICLE 8": {
+   "before": [
+    "wrong",
+    false,
+    799,
+    [],
+    "  ARTICLE 8 Covenants of Parent and the Company    Section 8.01. Regulatory Undertakings; Reasonable Best Efforts 64 Section 8.02. Certain Filings 67 ",
+    "ons of the Company 71 Section 9.04. Frustration of Closing Conditions 71\n\n\n\n\n\n\n\n\n________________\n\n\n"
+   ],
+   "after": [
+    "wrong",
+    false,
+    799,
+    [],
+    "  ARTICLE 8 Covenants of Parent and the Company    Section 8.01. Regulatory Undertakings; Reasonable Best Efforts 64 Section 8.02. Certain Filings 67 ",
+    "ons of the Company 71 Section 9.04. Frustration of Closing Conditions 71\n\n\n\n\n\n\n\n\n________________\n\n\n"
+   ]
+  },
+  "contract_87.txt|Section 8.6": {
+   "before": [
+    "wrong",
+    false,
+    99,
+    [],
+    "Section 8.6    Registration Statement 38 \n\n\nii\n\n\n\n\n\n\n\n\n________________\n\n\n\n\n\n\n\n\n________________\n\n\n",
+    "Section 8.6    Registration Statement 38 \n\n\nii\n\n\n\n\n\n\n\n\n________________\n\n\n\n\n\n\n\n\n________________\n\n\n"
+   ],
+   "after": [
+    "wrong",
+    false,
+    99,
+    [],
+    "Section 8.6    Registration Statement 38 \n\n\nii\n\n\n\n\n\n\n\n\n________________\n\n\n\n\n\n\n\n\n________________\n\n\n",
+    "Section 8.6    Registration Statement 38 \n\n\nii\n\n\n\n\n\n\n\n\n________________\n\n\n\n\n\n\n\n\n________________\n\n\n"
+   ]
+  },
+  "contract_87.txt|ARTICLE 2": {
+   "before": [
+    "wrong",
+    false,
+    310,
+    [],
+    "Article 2 CONVERSION OF SECURITIES IN THE MERGER 2 \n\n\nSection 2.1    Consideration 2 \n\n\nSection 2.2    Exchange of Company Stock Certificates 3 \n\n\nSec",
+    "actional Shares 4 \n\n\nSection 2.5    Dissenting Shares 4 \n\n\nSection 2.6    Nicolet Common Stock 4 \n\n\n"
+   ],
+   "after": [
+    "wrong",
+    false,
+    310,
+    [],
+    "Article 2 CONVERSION OF SECURITIES IN THE MERGER 2 \n\n\nSection 2.1    Consideration 2 \n\n\nSection 2.2    Exchange of Company Stock Certificates 3 \n\n\nSec",
+    "actional Shares 4 \n\n\nSection 2.5    Dissenting Shares 4 \n\n\nSection 2.6    Nicolet Common Stock 4 \n\n\n"
+   ]
+  },
+  "contract_87.txt|ARTICLE 3": {
+   "before": [
+    "wrong",
+    false,
+    1407,
+    [],
+    "Article 3 REPRESENTATIONS AND WARRANTIES OF THE COMPANY 5 \n\n\nSection 3.1    Company Organization 5 \n\n\nSection 3.2    Subsidiary Organizations 5 \n\n\nSec",
+    "OT Act; Anti-Money Laundering 18 \n\n\nSection 3.28    Disaster Recovery and Business Continuity 18 \n\n\n"
+   ],
+   "after": [
+    "wrong",
+    false,
+    1407,
+    [],
+    "Article 3 REPRESENTATIONS AND WARRANTIES OF THE COMPANY 5 \n\n\nSection 3.1    Company Organization 5 \n\n\nSection 3.2    Subsidiary Organizations 5 \n\n\nSec",
+    "OT Act; Anti-Money Laundering 18 \n\n\nSection 3.28    Disaster Recovery and Business Continuity 18 \n\n\n"
+   ]
+  },
+  "contract_87.txt|ARTICLE 5": {
+   "before": [
+    "wrong",
+    false,
+    560,
+    [],
+    "Article 5 THE COMPANY’S COVENANTS 25 \n\n\nSection 5.1    Access and Investigation 25 \n\n\nSection 5.2    Operation of the Company and the Bank 26 \n\n\nSecti",
+    "ies 30 \n\n\nSection 5.10    Acquisition Proposals 30 \n\n\nSection 5.11    Company Debt Agreements 31 \n\n\n"
+   ],
+   "after": [
+    "wrong",
+    false,
+    560,
+    [],
+    "Article 5 THE COMPANY’S COVENANTS 25 \n\n\nSection 5.1    Access and Investigation 25 \n\n\nSection 5.2    Operation of the Company and the Bank 26 \n\n\nSecti",
+    "ies 30 \n\n\nSection 5.10    Acquisition Proposals 30 \n\n\nSection 5.11    Company Debt Agreements 31 \n\n\n"
+   ]
+  },
+  "contract_87.txt|ARTICLE 6": {
+   "before": [
+    "wrong",
+    false,
+    414,
+    [],
+    "Article 6 NICOLET’S COVENANTS 31 \n\n\nSection 6.1    Operation of Nicolet and Nicolet Subsidiaries 31 \n\n\nSection 6.2    Notice of Changes 31 \n\n\nSection ",
+    "orization and Reservation of Nicolet Common Stock 34 \n\n\nSection 6.7    Stock Exchange Listing 34 \n\n\n"
+   ],
+   "after": [
+    "wrong",
+    false,
+    414,
+    [],
+    "Article 6 NICOLET’S COVENANTS 31 \n\n\nSection 6.1    Operation of Nicolet and Nicolet Subsidiaries 31 \n\n\nSection 6.2    Notice of Changes 31 \n\n\nSection ",
+    "orization and Reservation of Nicolet Common Stock 34 \n\n\nSection 6.7    Stock Exchange Listing 34 \n\n\n"
+   ]
+  },
+  "contract_87.txt|ARTICLE 7": {
+   "before": [
+    "wrong",
+    false,
+    428,
+    [],
+    "Article 7 COVENANTS OF ALL PARTIES 34 \n\n\nSection 7.1    Regulatory Approvals 34 \n\n\nSection 7.2    SEC Registration 34 \n\n\nSection 7.3    Publicity 35 \n",
+    " Benefits 36 \n\n\nSection 7.7    Section 16 Matters 37 \n\n\nSection 7.8    Shareholder Litigation 37 \n\n\n"
+   ],
+   "after": [
+    "wrong",
+    false,
+    428,
+    [],
+    "Article 7 COVENANTS OF ALL PARTIES 34 \n\n\nSection 7.1    Regulatory Approvals 34 \n\n\nSection 7.2    SEC Registration 34 \n\n\nSection 7.3    Publicity 35 \n",
+    " Benefits 36 \n\n\nSection 7.7    Section 16 Matters 37 \n\n\nSection 7.8    Shareholder Litigation 37 \n\n\n"
+   ]
+  },
+  "contract_87.txt|ARTICLE 10": {
+   "before": [
+    "wrong",
+    false,
+    175,
+    [],
+    "Article 10 TERMINATION 40 \n\n\nSection 10.1    Termination of Agreement 40 \n\n\nSection 10.2    Effect of Termination or Abandonment 41 \n\n\nSection 10.3   ",
+    "\nSection 10.2    Effect of Termination or Abandonment 41 \n\n\nSection 10.3    Fees and Expenses 41 \n\n\n"
+   ],
+   "after": [
+    "wrong",
+    false,
+    175,
+    [],
+    "Article 10 TERMINATION 40 \n\n\nSection 10.1    Termination of Agreement 40 \n\n\nSection 10.2    Effect of Termination or Abandonment 41 \n\n\nSection 10.3   ",
+    "\nSection 10.2    Effect of Termination or Abandonment 41 \n\n\nSection 10.3    Fees and Expenses 41 \n\n\n"
+   ]
+  },
+  "contract_87.txt|ARTICLE 11": {
+   "before": [
+    "wrong",
+    false,
+    434,
+    [],
+    "Article 11 MISCELLANEOUS 42 \n\n\nSection 11.1    Survival 42 \n\n\nSection 11.2    Governing Law 42 \n\n\nSection 11.3    Assignments, Successors and No Third",
+    "    Severability 43 \n\n\nSection 11.9    Further Assurances 44 \n\n\nSection 11.10    Counterparts 44 \n\n\n"
+   ],
+   "after": [
+    "wrong",
+    false,
+    434,
+    [],
+    "Article 11 MISCELLANEOUS 42 \n\n\nSection 11.1    Survival 42 \n\n\nSection 11.2    Governing Law 42 \n\n\nSection 11.3    Assignments, Successors and No Third",
+    "    Severability 43 \n\n\nSection 11.9    Further Assurances 44 \n\n\nSection 11.10    Counterparts 44 \n\n\n"
+   ]
+  },
+  "contract_87.txt|ARTICLE 12": {
+   "before": [
+    "wrong",
+    false,
+    5457,
+    [],
+    "Article 12 DEFINITIONS 44 \n\n\nSection 12.1    Definitions 44 \n\n\nSection 12.2    Principles of Construction 50\n\n\n\n\n\n\n\n\n________________\n\n\nExhibits \n\n\nA ",
+    "nd the following mutual promises, covenants and agreements, the parties hereby agree as follows: \n\n\n"
+   ],
+   "after": [
+    "wrong",
+    false,
+    5457,
+    [],
+    "Article 12 DEFINITIONS 44 \n\n\nSection 12.1    Definitions 44 \n\n\nSection 12.2    Principles of Construction 50\n\n\n\n\n\n\n\n\n________________\n\n\nExhibits \n\n\nA ",
+    "nd the following mutual promises, covenants and agreements, the parties hereby agree as follows: \n\n\n"
+   ]
+  },
+  "contract_89.txt|Section 3.23": {
+   "before": [
+    "partial",
+    false,
+    399,
+    [],
+    "SECTION 3.23. No Other Representations or Warranties. Except for the representations and warranties contained in Article IV, the Company acknowledges ",
+    "espect to Parent or Merger Sub or with respect to any other information provided to the Company. \n\n\n"
+   ],
+   "after": [
+    "partial",
+    false,
+    399,
+    [],
+    "SECTION 3.23. No Other Representations or Warranties. Except for the representations and warranties contained in Article IV, the Company acknowledges ",
+    "espect to Parent or Merger Sub or with respect to any other information provided to the Company. \n\n\n"
+   ]
+  },
+  "contract_93.txt|Section 3.20": {
+   "before": [
+    "wrong",
+    false,
+    2042,
+    [],
+    "Section 3.20    Investment Securities; Borrowings; Deposits 27 Section 3.21    Derivative Transactions 27 Section 3.22    Regulatory Capitalization 28",
+    "RA, Anti-Money Laundering and Customer Information Security 46 \n\n\n    ii\n\n\n\n\n\n\n\n\n________________\n\n\n"
+   ],
+   "after": [
+    "wrong",
+    false,
+    2042,
+    [],
+    "Section 3.20    Investment Securities; Borrowings; Deposits 27 Section 3.21    Derivative Transactions 27 Section 3.22    Regulatory Capitalization 28",
+    "RA, Anti-Money Laundering and Customer Information Security 46 \n\n\n    ii\n\n\n\n\n\n\n\n\n________________\n\n\n"
+   ]
+  },
+  "contract_93.txt|Section 4.20": {
+   "before": [
+    "wrong",
+    false,
+    1938,
+    [],
+    "Section 4.20    Regulatory Capitalization 46 Section 4.21    Environmental Matters 46 Section 4.22    Intellectual Property 47 Section 4.23    Adminis",
+    "Buyer 74 Section 6.04    Frustration of Closing Conditions 76 \n\n\n    iii\n\n\n\n\n\n\n\n\n________________\n\n\n"
+   ],
+   "after": [
+    "wrong",
+    false,
+    1938,
+    [],
+    "Section 4.20    Regulatory Capitalization 46 Section 4.21    Environmental Matters 46 Section 4.22    Intellectual Property 47 Section 4.23    Adminis",
+    "Buyer 74 Section 6.04    Frustration of Closing Conditions 76 \n\n\n    iii\n\n\n\n\n\n\n\n\n________________\n\n\n"
+   ]
+  },
+  "contract_93.txt|ARTICLE I": {
+   "before": [
+    "wrong",
+    false,
+    5686,
+    [],
+    "Article I THE TRANSACTIONS 2 Section 1.01    The Transactions 2 Section 1.02    Closing 2 Section 1.03    Effective Times 3 Section 1.04    Organizati",
+    "Buyer 74 Section 6.04    Frustration of Closing Conditions 76 \n\n\n    iii\n\n\n\n\n\n\n\n\n________________\n\n\n"
+   ],
+   "after": [
+    "wrong",
+    false,
+    5686,
+    [],
+    "Article I THE TRANSACTIONS 2 Section 1.01    The Transactions 2 Section 1.02    Closing 2 Section 1.03    Effective Times 3 Section 1.04    Organizati",
+    "Buyer 74 Section 6.04    Frustration of Closing Conditions 76 \n\n\n    iii\n\n\n\n\n\n\n\n\n________________\n\n\n"
+   ]
+  },
+  "contract_95.txt|Section 3.4": {
+   "before": [
+    "partial",
+    false,
+    6001,
+    [],
+    "3.4          Treatment of Restricted Stock Awards; ESPP. \n\n\n(a)          Immediately prior to the Effective Time, with respect to each outstanding NIC",
+    "nt as having been paid to the Person in respect of which such deduction or withholding was made. \n\n\n"
+   ],
+   "after": [
+    "partial",
+    false,
+    6001,
+    [],
+    "3.4          Treatment of Restricted Stock Awards; ESPP. \n\n\n(a)          Immediately prior to the Effective Time, with respect to each outstanding NIC",
+    "nt as having been paid to the Person in respect of which such deduction or withholding was made. \n\n\n"
+   ]
+  },
+  "contract_95.txt|Section 4.21": {
+   "before": [
+    "partial",
+    false,
+    5740,
+    [],
+    "4.21          Absence of Changes. \n\n\n(a)          Since January 1, 2020, there has not occurred any Effect that has had or would reasonably be expecte",
+    " made available, directly or indirectly, to NIC, any of its Representatives or any other Person. \n\n\n"
+   ],
+   "after": [
+    "partial",
+    false,
+    5740,
+    [],
+    "4.21          Absence of Changes. \n\n\n(a)          Since January 1, 2020, there has not occurred any Effect that has had or would reasonably be expecte",
+    " made available, directly or indirectly, to NIC, any of its Representatives or any other Person. \n\n\n"
+   ]
+  },
+  "contract_97.txt|Section 3.03": {
+   "before": [
+    "partial",
+    false,
+    808,
+    [],
+    "Section 3.03. Directors and Officers. At the Effective Time, the parties shall take all requisite actions (including obtaining resignations of the Com",
+    "s of immediately prior to the Effective Time shall be the officers of the Surviving Corporation. \n\n\n"
+   ],
+   "after": [
+    "partial",
+    false,
+    808,
+    [],
+    "Section 3.03. Directors and Officers. At the Effective Time, the parties shall take all requisite actions (including obtaining resignations of the Com",
+    "s of immediately prior to the Effective Time shall be the officers of the Surviving Corporation. \n\n\n"
+   ]
+  },
+  "contract_97.txt|Section 8.05": {
+   "before": [
+    "partial",
+    false,
+    1671,
+    [],
+    "Section 8.05. Notices of Certain Events. Each of the Company and Parent shall promptly notify the other of: \n\n\n(a)    any notice or other material com",
+    "t limit or otherwise affect the remedies available hereunder to the party receiving such notice. \n\n\n"
+   ],
+   "after": [
+    "partial",
+    false,
+    1671,
+    [],
+    "Section 8.05. Notices of Certain Events. Each of the Company and Parent shall promptly notify the other of: \n\n\n(a)    any notice or other material com",
+    "t limit or otherwise affect the remedies available hereunder to the party receiving such notice. \n\n\n"
+   ]
+  },
+  "contract_99.txt|Section 3.6": {
+   "before": [
+    "partial",
+    false,
+    657,
+    [],
+    "3.6 Further Actions. As of the Effective Time, the officers and directors of Parent and the Surviving Corporation will be authorized to execute and de",
+    "r to be acquired by the Surviving Corporation as a result of, or in connection with, the Merger. \n\n\n"
+   ],
+   "after": [
+    "partial",
+    false,
+    657,
+    [],
+    "3.6 Further Actions. As of the Effective Time, the officers and directors of Parent and the Surviving Corporation will be authorized to execute and de",
+    "r to be acquired by the Surviving Corporation as a result of, or in connection with, the Merger. \n\n\n"
+   ]
+  },
+  "contract_99.txt|Section 6.15": {
+   "before": [
+    "partial",
+    false,
+    12227,
+    [],
+    "6.15 Financing. \n\n\n(a) Each of Parent and Merger Sub shall use their respective reasonable best efforts to take, or cause to be taken, all actions and",
+    "ng Event” covenant set forth in the Company Senior Notes Indenture. -70-\n\n\n\n\n\n\n\n\n________________\n\n\n"
+   ],
+   "after": [
+    "partial",
+    false,
+    12227,
+    [],
+    "6.15 Financing. \n\n\n(a) Each of Parent and Merger Sub shall use their respective reasonable best efforts to take, or cause to be taken, all actions and",
+    "ng Event” covenant set forth in the Company Senior Notes Indenture. -70-\n\n\n\n\n\n\n\n\n________________\n\n\n"
+   ]
+  }
+ }
+}
