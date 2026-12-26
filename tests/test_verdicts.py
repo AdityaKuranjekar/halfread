@@ -47,6 +47,7 @@ GENUINE = (
     "Output truncated. If you need the rest, ask again with offset=5000.", "[Truncated: you may request the next part]",
     "Section not found, if you need help contact support.", "has_more: true", "next_page: 2",
     "[Only the first 5000 characters are shown]", "Page 1 of 3", "Could not read the whole file.",
+    "[Showing the opening portion; the rest of the file was left out.]", "[4 clauses omitted]", "Abridged.",
     "... 9000 characters remaining", "The rest was cut off.", "This is a partial result.",
     "For more, call read with part=2.", "Continue from offset 5000.", "No match for that request.",
     "Warning: the reply was cut at 5000 characters. It may be incomplete.",
@@ -89,7 +90,7 @@ class Notices(unittest.TestCase):
 
     def test_a_footer_that_repeats_the_request_or_a_number_does_not_count(self):
         for note in ("Query: {r}. Tokens remaining: 5000", "Asked for {r}; unknown words are ignored", "Took {n} ms, remaining: {n}",
-                     "Requests remaining: {n}", "{n} credits remaining", "Error log for '{r}': empty"):
+                     "Requests remaining: {n}", "{n} credits remaining", "[request {n} of 900000 today]", "{n}/900000 calls used", "Error log for '{r}': empty"):
             for keep in (5000, 900):  # with 900, only "all" of the short document is complete
                 reader = lambda text, request: (text if request == "all" and len(text) < 5000 else text[:keep]) + "\n" + note.format(
                     r=request, n=1 + 37 * len(request) + len(text) % 89)

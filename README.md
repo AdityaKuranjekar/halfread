@@ -83,7 +83,7 @@ The file must be UTF-8 and under 1,000,000 characters. This works with `--path`,
 
 ## Test an AI without code
 
-The [test page](https://adityakuranjekar.github.io/halfread/test.html) makes a contract of 10, 100 or 250 pages, with 12 facts spread from the first page to the last. You give it to any AI, ask our 15 questions (three have no answer in the contract), and paste back what it said. Everything is marked in your browser.
+The [test page](https://adityakuranjekar.github.io/halfread/test.html) makes a contract of 10, 100 or 250 pages, with 12 facts spread from the first page to the last. You give it to an AI that takes files, ask our 15 questions (three have no answer in the contract), and paste back what it said. Everything is marked in your browser.
 
 We ran it 18 times with two coding tools on 250-page contracts:
 
@@ -107,7 +107,7 @@ On GitHub Actions, add these steps to a workflow:
   with:
     python-version: "3.14"
 # install your own project here, if your reader imports it
-- uses: AdityaKuranjekar/halfread@v0.3.0
+- uses: AdityaKuranjekar/halfread@v0.3.1
   with:
     reader: my_reader.py:read
     options: --markdown   # leave out if you need no options
@@ -181,6 +181,7 @@ It is not free: with a whole contract in front of it, the AI gave a correct "no"
 - **It does not make full Swarms reports better.** We ran full Swarms on two contracts, with four pass marks written down first. The fix met only two of them, and most long quotes in the reports were still invented. Details are in [evidence](evidence/README.md).
 - **The "all" in "shall" bug is not common.** We ran 15 other reading tools, chosen by hand. None had this exact fault, and 10 warned the AI or returned an error. Four had a different silent fault.
 - **Handed over is not the same as read.** halfread checks what the AI was given, not what it understood.
+- **It does not check order.** If every line comes back, but shuffled, halfread says ok.
 - **It can misjudge a warning.** To decide that a reply "says so", halfread looks for phrases such as "not found" or "page 1 of 3". It ignores set phrases that come with every reply, and prints the line it matched so you can check.
 
 ## The fix for Stateful Swarms

@@ -202,4 +202,6 @@ Both misses have a visible cause in `t_real_tools/searches.txt`, the commands Co
 
 The questions told it to write "cannot tell" if it had not been given the whole contract. It wrote "not in the contract".
 
+The saved hash of `docs/contract.js` is of the version used in the runs. Later we made its marking stricter (negation, wrong units, more ways to refuse). The contracts did not change, and marking the 18 replies again gives the same table.
+
 There was no pass mark. Six contracts, one run each, are too few for a rate or to rank tools. The facts are planted in an invented contract, so real ones may be easier or harder.

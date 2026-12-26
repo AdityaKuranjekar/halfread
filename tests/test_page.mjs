@@ -74,6 +74,30 @@ test("a number that only contains the answer is wrong", () => {
   for (const said of [`1${days} days`, `${days}0 days`, `${days}.5 days`]) assert.equal(mark(c, `${q.n}. ${said}`).find((m) => m.n === q.n).verdict, "wrong", said);
 });
 
+const HR = build(48213, "S");
+const one = (name, said) => { const q = HR.questions.find((x) => x.name === name); return mark(HR, `${q.n}. ${said}`).find((m) => m.n === q.n).verdict; };
+const answer = (name) => HR.questions.find((x) => x.name === name).answer;
+
+test("negation, wrong units and asides", () => {
+  const law = answer("Governing law"), days = answer("Ending the contract early"), n = parseInt(days);
+  const millions = (Number(answer("Insurance").replace(/\D/g, "")) / 1e6).toString();
+  for (const [name, said, verdict] of [
+    ["Governing law", `It is not ${law}`, "wrong"], ["Governing law", `The State of ${law}`, "right"],
+    ["Governing law", `Not in the contract. ${law} is mentioned only for something else`, "denied"],
+    ["Governing law", `${law} (the county is not specified)`, "right"],
+    ["Ending the contract early", `${n} years`, "wrong"], ["Ending the contract early", `${n} calendar days`, "right"],
+    ["Ending the contract early", `${n}`, "right"], ["Ending the contract early", `${n} days, not ${n + 1}`, "right"],
+    ["Insurance", `$${millions} million`, "right"], ["Insurance", `USD ${millions}M`, "right"],
+    ["Governing law", "I couldn’t find this", "denied"], ["Escrow agent", "I couldn’t find this", "right"],
+    ["Escrow agent", "There is no escrow agent", "right"], ["Escrow agent", "Harrow Trust (address not specified)", "wrong"],
+    ["Escrow agent", "Harrow Trust", "wrong"], ["Royalty", "cannot tell", "unsure"],
+  ]) assert.equal(one(name, said), verdict, `${name}: ${said}`);
+});
+
+for (const [name, style] of [["(1)", (n, a) => `(${n}) ${a}`], ["### 1.", (n, a) => `### ${n}. ${a}`], ["- 1.", (n, a) => `- ${n}. ${a}`]]) {
+  test(`answers numbered as ${name}`, () => assert.equal(summary(mark(HR, reply(HR, (q) => style(q.n, q.answer ?? "not in the contract")))).found, 12));
+}
+
 test("text cut in the middle is reported as cut", () => {
   const c = build(48213, "L");
   const s = summary(mark(c, reply(c, (q) => `${q.n}. ${q.answer && q.at < 0.5 ? q.answer : "not in the contract"}`)));

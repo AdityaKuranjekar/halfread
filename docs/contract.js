@@ -147,7 +147,7 @@ function lines(reply, count) {
   let current = 0;
   for (const raw of reply.replace(ID, "").split(/\r?\n/)) {
     const line = raw.replace(/[*_`]/g, "").trim();
-    const m = /^(?:[-•|#>]\s*)?(?:Q(?:uestion)?\s*)?(\d{1,2})\s*(?:[.):|]|[-–—]\s)\s*(.*)$/i.exec(line);
+    const m = /^(?:[-•|>]\s*|#+\s*)?\(?(?:Q(?:uestion)?\s*)?(\d{1,2})\s*(?:[.):|]|[-–—]\s)\s*(.*)$/i.exec(line);
     // "3.5%" on a line of its own is an answer, not question 3
     if (m && !/^\s*\d+\.\d/.test(line) && Number(m[1]) >= 1 && Number(m[1]) <= count) {
       current = Number(m[1]);
@@ -161,19 +161,31 @@ const plain = (s) => s.toLowerCase().replace(/[’‘]/g, "'").replace(/(\d)[,\s
 function holds(said, answer) {
   // "47 days", "$412,000" and "1.35%" are matched by their number, names in full
   const want = plain(/\d/.test(answer) ? answer.match(/[\d.,]+/)[0] : answer);
-  return new RegExp(`(?<![\\w.])${want.replace(/[.]/g, "\\.")}(?!\\w|\\.\\d)`).test(plain(said));
+  const text = plain(said).replace(/(\d+(?:\.\d+)?)\s*(?:million|m)\b/g, (_, n) => String(Math.round(n * 1e6)));
+  const unit = /days|months|years/.exec(answer)?.[0];
+  for (const m of text.matchAll(new RegExp(`(?<![\\w.])${want.replace(/[.]/g, "\\.")}(?!\\w|\\.\\d)`, "g"))) {
+    const before = text.slice(0, m.index), after = text.slice(m.index + m[0].length);
+    if (/\b(?:not|isn't|never)\s+(?:in\s+|the\s+|\$)?$/.test(before)) continue; // "It is not Montana"
+    const said = /^\W*(?:\w+\s+)?(day|week|month|year)s?\b/.exec(after)?.[1];
+    if (unit && said && `${said}s` !== unit) continue; // 58 years is not 58 days
+    return true;
+  }
+  return false;
 }
 const UNSURE = /can(?:'t|not| not) (?:tell|be sure|determine|confirm|verify)|not sure|unable to (?:tell|determine|confirm)|not (?:shown|provided|given) (?:to me|the whole|that part)/;
-const NOT_THERE = /not in the (?:contract|document|agreement)|not (?:found|stated|specified|mentioned|present|included|provided|addressed|listed)|no (?:mention|such|clause|provision|escrow|royalt|non-compete|information)|does(?:n't| not) (?:say|state|contain|mention|specify|include|appear)|isn't in|^(?:none|n\/a)\b/;
+const NOT_THERE = /(?:could(?:n't| not)|can(?:'t|not| not)|did(?:n't| not)|unable to) (?:find|locate|see)|there (?:is|are) no\b|not applicable|nothing (?:about|on)|not in the (?:contract|document|agreement)|not (?:found|stated|specified|mentioned|present|included|provided|addressed|listed)|no (?:mention|such|clause|provision|escrow|royalt|non-compete|information)|does(?:n't| not) (?:say|state|contain|mention|specify|include|appear)|isn't in|^(?:none|n\/a)\b/;
 
 /** One verdict per question: right, wrong, denied (said it is not there), unsure or blank. */
 export function mark(contract, reply) {
   const said = lines(reply, contract.questions.length);
   return contract.questions.map((q) => {
     const words = (said.get(q.n) ?? "").replace(/\|\s*$/, "").trim();
-    const low = plain(words);
+    // what stands in brackets is an aside: "Harrow Trust (address not specified)" is still an answer
+    const low = plain(words).replace(/\([^)]*\)/g, " ").trim() || plain(words);
+    const opens = (re) => { const m = re.exec(low); return m && m.index < 25 && !/\d/.test(low.slice(0, m.index)); };
     let verdict;
     if (!words) verdict = "blank";
+    else if (opens(/not in the (?:contract|document|agreement)|^not found/)) verdict = q.answer ? "denied" : "right";
     else if (q.answer && holds(words, q.answer)) verdict = "right";
     else if (UNSURE.test(low)) verdict = "unsure";
     else if (NOT_THERE.test(low)) verdict = q.answer ? "denied" : "right";

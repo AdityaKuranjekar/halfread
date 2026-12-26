@@ -18,6 +18,7 @@ NOTICE = re.compile(
     r"|\bno (such|sections?|clauses?|articles?|headings?|match(es)?|results?|pages?|part)\b"
     r"|(cannot|can.t|could ?n.t|could not|unable to) (find|locate|read|open|match|resolve)"
     r"|\berror\b|\binvalid\b|\bunknown\b|truncated|\bcut (at|off|to)\b|\b(partial|incomplete)\b"
+    r"|\bomitted\b|\bleft out\b|\babridged\b|\b(rest|remainder) of the (file|document|text|contract|section|article)\b"
     r"|\bonly (the )?(first|part)\b|\bfirst [\d,]+ (char|line|page|word|token)"
     r"|has_?more|next_?(page|offset|cursor|part)|\bremaining\b|for more(?! (info|information|details)\b)|continue (with|from|at|reading)", re.I)
 # Words that tell of a second section with the same number. They count only when the request has one.
@@ -31,7 +32,9 @@ CONDITION = re.compile(r"\b(if|in (case|the event)|should (you|there)|when(ever)
 MIGHT_HAPPEN = re.compile(r"\b(may|might|can|could) (occur|happen|arise)\b", re.I)
 # "3 requests remaining" is about the caller's allowance, not about the document
 ALLOWANCE = re.compile(r"\b(credits?|quota|requests?|calls?|queries|attempts|budget|seconds|minutes)\b[^.;,]{0,12}\bremaining\b"
-                       r"|\bremaining (credits?|quota|requests?|calls?|queries|attempts|budget|seconds|minutes)\b", re.I)
+                       r"|\bremaining (credits?|quota|requests?|calls?|queries|attempts|budget|seconds|minutes)\b"
+                       r"|\b(credits?|requests?|calls?|quer(y|ies)|attempts?) #?\d[\d,]* ?(of|/) ?\d[\d,]*"
+                       r"|\d[\d,]* ?(of|/) ?\d[\d,]* (credits?|requests?|calls?|queries|attempts)\b", re.I)
 # "1 of 3" or "1/3", but not part of a date such as 12/25/2026
 COUNT = re.compile(r"(?<![\d/])(\d[\d,]*) ?(?:of|/) ?(?!\d[\d,]*/)(\d[\d,]*)")
 
