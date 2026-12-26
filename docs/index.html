@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>halfread: be the AI for 20 seconds</title>
-<meta name="description" content="A free way to check if an AI tool got your whole document, or only part of it. Try being the AI, then test the one you use.">
+<meta name="description" content="An AI can be given only part of your document and not tell you. Try being the AI, then test the one you use.">
 <meta property="og:title" content="Be the AI for 20 seconds">
 <meta property="og:description" content="You asked for the whole contract. Can you answer one question about it?">
 <meta property="og:type" content="website">
@@ -25,11 +25,11 @@
 <section id="play" aria-labelledby="t0">
   <div class="game">
     <h1 id="t0">Be the AI for 20 seconds</h1>
-    <p class="lede">An AI can be given only part of your document and not tell you. halfread is a free way to check. First, feel it yourself.</p>
-    <p class="setup">You’re the AI. Someone asks you about a contract, so you ask for <b>all</b> of it. This is everything you’re given:</p>
+    <p class="lede">An AI can be given only part of your document and not tell you. See how that feels.</p>
+    <p class="setup">You’re the AI. You ask for <b>all</b> of a contract between two companies, LICENSOR and plan_b. You’re given this:</p>
     <blockquote id="handed">2.1 LICENSOR shall make a first delivery of Content to plan_b within 14 days after the signing of this Agreement unless separately agreed between the Parties.</blockquote>
     <p class="question" id="question">Does the contract let one company check the other’s books?</p>
-    <p class="row" id="choices"><button type="button" class="main" data-answer="yes">Yes, it does</button><button type="button" class="main" data-answer="no">Not found in the contract</button><button type="button" class="plain" data-answer="skip">Show me the answer</button></p>
+    <p class="row" id="choices"><button type="button" class="main" data-answer="yes">Yes, it does</button><button type="button" class="main" data-answer="no">Not found</button><button type="button" class="plain" data-answer="skip">Show me the answer</button></p>
     <div id="reveal" tabindex="-1" hidden>
       <h2 id="verdict"></h2>
       <p id="because"></p>
@@ -45,6 +45,15 @@
       <figcaption><span class="key lit">You saw this: 1%</span><span class="key miss">The answer was here</span><span class="key">The rest of the contract</span></figcaption>
     </figure>
   </aside>
+</section>
+
+<section id="measured" aria-labelledby="t-measured">
+  <h2 id="t-measured">What we measured</h2>
+  <ul class="facts">
+    <li><b class="bad">87 of 100</b><span>merger agreements where asking a real open-source tool for “all” gave back only part, with no warning. With our fix: 0.</span><a href="https://github.com/AdityaKuranjekar/halfread/tree/main/evidence#10-a-second-set-of-contracts-merger-agreements-2-of-4-marks-passed">See the test</a></li>
+    <li><b class="bad">6 of 6</b><span>chats where a small AI on our own computer ran out of room, dropped the contract without a word, then said “not in the contract”.</span><a href="https://github.com/AdityaKuranjekar/halfread/tree/main/evidence#13-a-contract-pasted-earlier-in-a-chat-ollama-dropped-it-without-a-word">See the test</a></li>
+    <li><b class="ok">28 of 30</b><span>runs where AI coding tools found every fact in a 250-page contract. The other two wrongly said “not in the contract”.</span><a href="#results">See all results</a></li>
+  </ul>
 </section>
 
 <section id="how" aria-labelledby="t-how">
@@ -65,7 +74,7 @@
 <section id="try" aria-labelledby="t-try">
   <div>
     <h2 id="t-try">Does your AI read to the end?</h2>
-    <p>Give it our made-up contract and 15 questions. Paste its answers back, and see which pages they came from. No code, no sign-up, about two minutes.</p>
+    <p>Give it our made-up contract and 15 questions. Paste its answers back, and see which pages they came from. No code, no sign-up.</p>
     <p class="row"><a class="button main" href="test.html">Test the AI you use</a><a class="button" href="own.html">Use my own document</a><a class="button" href="test.html#example">See an example result</a></p>
   </div>
   <div id="try-half"></div>

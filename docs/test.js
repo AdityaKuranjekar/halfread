@@ -62,6 +62,7 @@ function show(reply, target, from = "", why = "") {
   $("from").hidden = !from;
   $("why").textContent = why;
   $("why").hidden = !why;
+  $("next").hidden = !marks.some((m) => m.verdict === "denied" || m.verdict === "wrong");
   $("last").textContent = `Page ${target.pages}`;
   const real = marks.filter((m) => m.answer).sort((a, b) => a.at - b.at);
   $("track").setAttribute("aria-label", real.map((m) => `Page ${m.page}: ${VERDICT[m.verdict]}`).join(". "));

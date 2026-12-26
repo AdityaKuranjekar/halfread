@@ -2,7 +2,7 @@
 
 [![test](https://github.com/AdityaKuranjekar/halfread/actions/workflows/test.yml/badge.svg)](https://github.com/AdityaKuranjekar/halfread/actions/workflows/test.yml)
 
-**Finds out whether an AI was given your whole document, or only part of it with no warning.**
+**Checks whether a document tool hands an AI everything it asked for, or only part of it with no warning. For the AI you use, it shows which pages its answers came from.**
 
 An AI agent asks a tool for part of a document: "all", or "Section 9.07". If the tool returns the wrong part and gives no warning, the AI answers from it anyway, and "not found" may only mean "I was never shown that page".
 
@@ -164,7 +164,7 @@ On 100 merger agreements, a harder set, "all" went from 87 silent faults to 0, b
 
 In the two full Swarms runs we logged, 41 of 45 requests were for "all". We chose both contracts because the fault affects them. We have not seen the "Section 9.07" fault in a real run.
 
-**Does it change answers?** On 100 contracts picked at random, we gave a small local model what "all" returns and asked which of 10 clauses the contract has:
+**Does it change answers?** On 100 contracts picked at random, we gave a small local model the first 24,000 characters of what "all" returns and asked which of 10 clauses the contract has. We count only clauses that start inside those characters:
 
 | | Original | With the fix |
 |---|---|---|
@@ -194,7 +194,7 @@ It is not free: with a whole contract in front of it, the AI gave a correct "no"
 
 Two separate patches against commit `df49048`, in [patches](patches):
 
-1. `1-section-lookup.patch` returns the section that was asked for, or says it was not found. In documents with a contents page it can still return the contents line.
+1. `1-section-lookup.patch` returns the section that was asked for, or says it was not found, in most cases. On merger agreements it was still silently wrong for 5% of "Section N" requests: mostly a contents page line, sometimes a section cut short.
 2. `2-first-pass-reads-everything.patch` makes the first reading pass cover all the text instead of about half, for 29% more reading calls.
 
 Swarms' own tests still pass: 573 before, 635 with both patches and their 62 new tests ([output](evidence/output/swarms_tests.txt)).
