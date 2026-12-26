@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>halfread: be the AI for 20 seconds</title>
-<meta name="description" content="A free test that catches AI tools answering from only part of your document. Try being the AI, then test the one you use.">
+<meta name="description" content="A free way to check if an AI tool got your whole document, or only part of it. Try being the AI, then test the one you use.">
 <meta property="og:title" content="Be the AI for 20 seconds">
 <meta property="og:description" content="You asked for the whole contract. Can you answer one question about it?">
 <meta property="og:type" content="website">
@@ -25,8 +25,8 @@
 <section id="play" aria-labelledby="t0">
   <div class="game">
     <h1 id="t0">Be the AI for 20 seconds</h1>
-    <p class="lede">An AI can be given only part of your document and not tell you. halfread is a free test that catches it. First, feel it yourself.</p>
-    <p class="setup">You ask your tool for <b>all</b> of a contract. This is everything it gives you:</p>
+    <p class="lede">An AI can be given only part of your document and not tell you. halfread is a free way to check. First, feel it yourself.</p>
+    <p class="setup">You’re the AI. Someone asks you about a contract, so you ask for <b>all</b> of it. This is everything you’re given:</p>
     <blockquote id="handed">2.1 LICENSOR shall make a first delivery of Content to plan_b within 14 days after the signing of this Agreement unless separately agreed between the Parties.</blockquote>
     <p class="question" id="question">Does the contract let one company check the other’s books?</p>
     <p class="row" id="choices"><button type="button" class="main" data-answer="yes">Yes, it does</button><button type="button" class="main" data-answer="no">Not found in the contract</button><button type="button" class="plain" data-answer="skip">Show me the answer</button></p>
@@ -76,7 +76,7 @@
     <div>
       <h3>What it says today</h3>
       <p class="said">“Audit rights: not found.”</p>
-      <h3>What it should say</h3>
+      <h3>What you should expect it to say</h3>
       <p class="said good">“Audit rights: not found in the part I was given, which is 1% of the contract. The other 99% was not checked.”</p>
     </div>
     <div>
@@ -150,11 +150,11 @@ halfread my_reader.py:read
   <div class="scroll"><table class="measured">
     <thead><tr><th scope="col">What we tried</th><th scope="col">What happened</th><th scope="col">Verdict</th></tr></thead>
     <tbody>
-      <tr><th scope="row">Ask Swarms’ lookup for “all” of 510 public contracts. No AI involved.</th><td>Wrong or partial, with no warning: <b>228</b> before our fix, <b>0</b> after.</td><td class="ok">Fixed</td></tr>
-      <tr><th scope="row">Give a small AI model that text, for 100 random contracts</th><td>Real clauses it said were not there: <b>50%</b> before, <b>20%</b> after. Clauses it wrongly said were there rose from 5% to 8%.</td><td class="ok">Better, not solved</td></tr>
-      <tr><th scope="row">Ask for sections of 100 merger agreements, a harder kind of document</th><td>Silently wrong: <b>57%</b> before, <b>5%</b> after. Mostly a contents page line instead of the section.</td><td class="bad">Missed our mark of 1%</td></tr>
-      <tr><th scope="row">Run the whole of Swarms on two contracts, with an earlier version of the fix</th><td>It met 2 of 4 marks. Most long quotes in the reports were still invented.</td><td class="bad">Failed</td></tr>
-      <tr><th scope="row">Give two AI coding tools a 250-page contract, 18 runs</th><td>16 runs found all 12 facts. 2 runs of Codex, on its low effort setting, said “not in the contract” about a clause that was there.</td><td>Mostly good</td></tr>
+      <tr><th scope="row">Ask Swarms’ lookup for “all” of 510 public contracts. No AI involved.</th><td data-label="What happened">Wrong or partial, with no warning: <b>228</b> before our fix, <b>0</b> after.</td><td data-label="Verdict" class="ok">Fixed</td></tr>
+      <tr><th scope="row">Ask a small AI model about 100 random contracts, using the text that lookup hands over</th><td data-label="What happened">Real clauses it said were not there: <b>50%</b> before, <b>20%</b> after. Clauses it wrongly said were there rose from 5% to 8%.</td><td data-label="Verdict" class="ok">Better, not solved</td></tr>
+      <tr><th scope="row">Ask for sections of 100 merger agreements, a harder kind of document</th><td data-label="What happened">Silently wrong: <b>57%</b> before, <b>5%</b> after. Mostly a contents page line instead of the section.</td><td data-label="Verdict" class="bad">Missed our goal of 1%</td></tr>
+      <tr><th scope="row">Run the whole of Swarms on two contracts, with an earlier version of the fix</th><td data-label="What happened">It met 2 of the 4 goals we set in advance. Most long quotes in the reports were still invented.</td><td data-label="Verdict" class="bad">Failed</td></tr>
+      <tr><th scope="row">Give two AI coding tools a 250-page contract, 18 runs</th><td data-label="What happened">16 runs found all 12 facts. 2 runs of Codex, on its low effort setting, said “not in the contract” about a clause that was there.</td><td data-label="Verdict">Mostly good</td></tr>
     </tbody>
   </table></div>
   <p><a href="https://github.com/AdityaKuranjekar/halfread/tree/main/evidence">Every test, with its data and the ones that failed</a></p>

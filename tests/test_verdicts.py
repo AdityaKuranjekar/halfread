@@ -87,6 +87,21 @@ class Notices(unittest.TestCase):
             reader = lambda text, request: f"{text[:CUT]}\n{note}"
             self.assertEqual(self.all_of_the_long_one(reader).verdict, "silent", note)
 
+    def test_a_footer_that_repeats_the_request_or_a_number_does_not_count(self):
+        for note in ("Query: {r}. Tokens remaining: 5000", "Asked for {r}; unknown words are ignored", "Took {n} ms, remaining: {n}",
+                     "Requests remaining: {n}", "{n} credits remaining", "Error log for '{r}': empty"):
+            for keep in (5000, 900):  # with 900, only "all" of the short document is complete
+                reader = lambda text, request: (text if request == "all" and len(text) < 5000 else text[:keep]) + "\n" + note.format(
+                    r=request, n=1 + 37 * len(request) + len(text) % 89)
+                self.assertEqual(self.all_of_the_long_one(reader).verdict, "silent", note)
+
+    def test_a_counter_that_reaches_0_or_the_end_does_count(self):
+        for note in ("{left} characters remaining", "remaining: {left}", "characters 1 to {sent} of {all}"):
+            def reader(text, request):
+                sent = min(len(text), CUT)
+                return text[:sent] + "\n" + note.format(left=len(text) - sent, sent=sent, all=len(text))
+            self.assertEqual(self.all_of_the_long_one(reader).verdict, "told", note)
+
     def test_the_same_error_for_several_requests_still_counts(self):
         reader = lambda text, request: text if request == "all" else "Error: not found"
         found = {r.verdict for r in check(reader) if r.request != "all"}

@@ -124,7 +124,7 @@ figure { margin: 0; }
 #vendor { padding-left: 1.2em; } #vendor li + li { margin-top: 10px; }
 pre { margin: 0; padding: 20px 24px; background: #151a21; color: #eef1f5; border-radius: 8px; overflow-x: auto; font: 14.5px/1.65 Consolas, "Cascadia Mono", Menlo, monospace; }
 pre .bad { color: #ff9d94; } pre .ok { color: #8fdcae; }
-.measured { max-width: 100%; min-width: 640px; } .measured th + th, .measured td:last-child { width: 12rem; } .measured td:nth-child(2) { width: 46%; } .measured td, .measured th { vertical-align: top; }
+.measured { max-width: 100%; } .measured th + th, .measured td:last-child { width: 12rem; } .measured td:nth-child(2) { width: 46%; } .measured td, .measured th { vertical-align: top; }
 .measured td { font-variant-numeric: tabular-nums; } .measured b { font-size: 1.15rem; }
 #test { max-width: 820px; }
 #test > header { margin-bottom: 40px; }
@@ -169,6 +169,9 @@ input[type=radio] { width: 20px; min-height: 20px; margin: 0; }
   .own { margin-left: 0; }
   :root { font-size: 17px; } nav { gap: 4px 18px; margin-bottom: 24px; } .logo { width: 100%; }
   #try { grid-template-columns: 1fr; padding: 28px 22px; } #try-half { display: none; }
+  .measured thead { display: none; } .measured tr { display: grid; gap: 4px; padding: 16px 0; border-bottom: 1px solid var(--line); }
+  .measured tr th[scope=row], .measured tr td { width: auto !important; padding: 0; border: 0; } .measured tr th[scope=row] { font-weight: 700; }
+  pre { white-space: pre-wrap; overflow-wrap: anywhere; padding: 16px; font-size: 13px; }
   .steps > li { padding-left: 0; } .steps > li::before { position: static; } .headline { grid-template-columns: 1fr; gap: 14px; }
   th, td { padding-right: 8px; }
 }

@@ -29,6 +29,9 @@ REPEATED = re.compile(
 # "If you see an error, contact support" is said whatever happened. What follows a condition is not a warning.
 CONDITION = re.compile(r"\b(if|in (case|the event)|should (you|there)|when(ever)? (you|there|an?)|(?-i:may|might))\b.*", re.I)
 MIGHT_HAPPEN = re.compile(r"\b(may|might|can|could) (occur|happen|arise)\b", re.I)
+# "3 requests remaining" is about the caller's allowance, not about the document
+ALLOWANCE = re.compile(r"\b(credits?|quota|requests?|calls?|queries|attempts|budget|seconds|minutes)\b[^.;,]{0,12}\bremaining\b"
+                       r"|\bremaining (credits?|quota|requests?|calls?|queries|attempts|budget|seconds|minutes)\b", re.I)
 # "1 of 3" or "1/3", but not part of a date such as 12/25/2026
 COUNT = re.compile(r"(?<![\d/])(\d[\d,]*) ?(?:of|/) ?(?!\d[\d,]*/)(\d[\d,]*)")
 
@@ -36,6 +39,7 @@ COUNT = re.compile(r"(?<![\d/])(\d[\d,]*) ?(?:of|/) ?(?!\d[\d,]*/)(\d[\d,]*)")
 def _is_notice(line: str, repeated: bool = False) -> bool:
     if not (NOTICE.search(line) or (repeated and REPEATED.search(line)) or COUNT.search(line)):
         return False  # the usual case, told apart quickly
+    line = ALLOWANCE.sub("", line)
     line = " ".join(CONDITION.sub("", part) for part in re.split(r"(?<=[.!?;]) ", line) if not MIGHT_HAPPEN.search(part))
     if NOTICE.search(line) or (repeated and REPEATED.search(line)):
         return True
@@ -74,7 +78,7 @@ def _plain(line: str) -> str:
 
 def judge(document: Document, request: str, reply: str, long_document: bool = False,
           boilerplate: frozenset[str] = frozenset()) -> Result:
-    """``boilerplate`` holds the lines this reader adds to every reply, which therefore warn of nothing."""
+    """``boilerplate`` holds the lines (see _template) this reader adds to every reply, which therefore warn of nothing."""
     wanted = document.answers[request]
     flat = _squash(_unmarked(reply))
     folded = flat.casefold()
@@ -98,8 +102,8 @@ def judge(document: Document, request: str, reply: str, long_document: bool = Fa
         return result(TOLD, "no such section, and it returned nothing")
 
     copies = document.repeated.get(request, ())
-    notices = _notices(document, reply, repeated=bool(copies))
-    notice = next((line for line in notices if line not in boilerplate), None)
+    notices = _notices(document, request, reply, repeated=bool(copies))
+    notice = next((line for line in notices if _template(line, request) not in boilerplate), None)
     if notice:
         return result(TOLD, f"it says: {notice[:110]}")
     if not flat:
@@ -115,7 +119,7 @@ def judge(document: Document, request: str, reply: str, long_document: bool = Fa
     return result(SILENT, f"{got} of {len(wanted)} lines, starting at {_squash(handed[0].lstrip('# '))[:50]!r}")
 
 
-def _notices(document: Document, reply: str, repeated: bool) -> list[str]:
+def _notices(document: Document, request: str, reply: str, repeated: bool) -> list[str]:
     """The warnings in a reply that are not the document's own words: the reader speaking."""
     whole = _squash(_unmarked(document.text)).casefold()
     own = None
@@ -127,11 +131,19 @@ def _notices(document: Document, reply: str, repeated: bool) -> list[str]:
         folded = _plain(line)
         if folded in whole:  # the document's own words, and no more
             continue
-        own = own or {_plain(x) for x in document.lines}
+        own = own or {_plain(x) for x in document.lines} - {_plain(request)}  # a footer may repeat the request
         for text in sorted((x for x in own if x in folded), key=len, reverse=True):
             line = re.sub(re.escape(text), "\n", line, flags=re.I)
         spoken += [part for part in map(_squash, line.split("\n")) if part and _plain(part) not in whole]
     return [part for part in spoken if _is_notice(part, repeated)]
+
+
+def _template(line: str, request: str) -> str:
+    """The line without what changes from reply to reply: the request, and numbers other than 0 ("0 lines remaining")."""
+    line = re.sub(rf"(?<!\w){re.escape(_squash(request))}(?!\w)", "<request>", line, flags=re.I)
+    if COUNT.search(line):  # "1 to 24000 of 89403" is judged by its numbers
+        return line
+    return re.sub(r"\d[\d,.:]*", lambda m: m[0] if not m[0].strip("0,.:") else "<n>", line)
 
 
 def _flatten(value: Any, key: str = "") -> list[str]:
@@ -215,7 +227,8 @@ def check(reader: Callable[[str, str], Any], markdown: bool = False, filler: int
     texts = [i for i, result in enumerate(results) if result.handed]
     verdicts = {results[i].verdict for i in texts}  # only a "told" can change
     if len(texts) > 1 and {RIGHT, TOLD} <= verdicts:
-        common = frozenset.intersection(*(frozenset(_notices(asked[i][0], replies[i], True)) for i in texts))
+        common = frozenset.intersection(*(frozenset(_template(line, asked[i][1])
+                                                  for line in _notices(*asked[i][:2], replies[i], True)) for i in texts))
         if common:
             for i, (doc, request, is_long) in enumerate(asked):
                 if results[i].verdict == TOLD and replies[i]:
