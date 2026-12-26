@@ -102,9 +102,9 @@ class Mcp(unittest.TestCase):
                 self.assertNotIn("Northwind", out)
 
     def test_hanging_server_times_out(self):
-        code, out, err, _ = self.run_it("hangs", "--timeout", "1")
+        code, out, err, _ = self.run_it("hangs", "--timeout", "8")
         self.assertEqual((code, out), (2, ""))
-        self.assertIn("did not answer tools/call within 1 seconds", err)
+        self.assertIn("did not answer tools/call within 8 seconds", err)
 
     def test_last_stderr_lines_of_a_noisy_server_are_shown(self):
         code, _, err, _ = self.run_it("crashes")
