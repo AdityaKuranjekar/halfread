@@ -1,0 +1,38 @@
+{
+ "version": "2.1.358",
+ "model": "claude-haiku-5-5",
+ "tools": [
+  "Glob",
+  "Grep",
+  "Read"
+ ],
+ "mcp_servers": [],
+ "memory_paths": null,
+ "seconds": 18,
+ "turns": 4,
+ "permission_denials": 0,
+ "calls": [
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "claude-20005-haiku\\contract.txt"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "claude-20005-haiku\\contract.txt",
+    "allow_large": true
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "(?i)royalt|non-?\\s?compet|escrow|Malta|arbitrat",
+    "path": "claude-20005-haiku\\contract.txt",
+    "output_mode": "content",
+    "-n": true
+   }
+  }
+ ]
+}

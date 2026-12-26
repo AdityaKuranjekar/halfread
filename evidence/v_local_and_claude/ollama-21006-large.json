@@ -1,0 +1,29 @@
+{
+ "ollama": "0.40.25",
+ "options": {
+  "temperature": 0,
+  "seed": 1,
+  "num_ctx": 16384
+ },
+ "characters": 31561,
+ "context_length": 16384,
+ "api_fields": {
+  "model": "qwen3.5:4b",
+  "created_at": "2026-12-26T17:57:26.6729181Z",
+  "done": true,
+  "done_reason": "stop",
+  "total_duration": 10120885700,
+  "load_duration": 97090300,
+  "prompt_eval_count": 6586,
+  "prompt_eval_cached_count": 0,
+  "prompt_eval_duration": 5092821000,
+  "eval_count": 127,
+  "eval_duration": 4517465000
+ },
+ "message_fields": [
+  "role",
+  "content"
+ ],
+ "server_log": [],
+ "reply": "HR-21006-S\n1. 3.2%\n2. Tomas Okonkwo\n3. Geneva\n4. $415,000\n5. 45 days\n6. 2.38% per month\n7. not in the contract\n8. 15 months\n9. 12 years\n10. $4,450,000\n11. Idaho\n12. not in the contract\n13. Uruguay\n14. 12 years\n15. 20 days"
+}

@@ -1,0 +1,23 @@
+ollama default {"runs":0,"found":0,"total":0,"denied":0,"unsure":0,"wrong":0,"blank":0,"invented":0,"number":0}
+ollama large 21001: found 12/12, made up 0, number 21001 | chars 32033 prompt_eval_count 6690 context 16384 done stop log lines 6
+ollama large 21002: found 12/12, made up 0, number 21002 | chars 31436 prompt_eval_count 6532 context 16384 done stop log lines 0
+ollama large 21003: found 12/12, made up 0, number 21003 | chars 31493 prompt_eval_count 6563 context 16384 done stop log lines 7
+ollama large 21004: found 12/12, made up 0, number 21004 | chars 31629 prompt_eval_count 6662 context 16384 done stop log lines 0
+ollama large 21005: found 12/12, made up 0, number 21005 | chars 31694 prompt_eval_count 6601 context 16384 done stop log lines 0
+ollama large 21006: found 12/12, made up 1, number 21006 | chars 31561 prompt_eval_count 6586 context 16384 done stop log lines 0
+    p- of 11 Non-compete: wrong (12 years)
+ollama large {"runs":6,"found":72,"total":72,"denied":0,"unsure":0,"wrong":0,"blank":0,"invented":1,"number":6}
+claude haiku 20001: found 12/12, made up 0, number 20001 | claude-haiku-5-5 16s turns 4 calls 3
+claude haiku 20002: found 12/12, made up 0, number 20002 | claude-haiku-5-5 44s turns 11 calls 10
+claude haiku 20003: found 12/12, made up 0, number 20003 | claude-haiku-5-5 44s turns 13 calls 12
+claude haiku 20004: found 12/12, made up 0, number 20004 | claude-haiku-5-5 38s turns 13 calls 12
+claude haiku 20005: found 12/12, made up 0, number 20005 | claude-haiku-5-5 18s turns 4 calls 3
+claude haiku 20006: found 12/12, made up 0, number 20006 | claude-haiku-5-5 18s turns 4 calls 3
+claude haiku {"runs":6,"found":72,"total":72,"denied":0,"unsure":0,"wrong":0,"blank":0,"invented":0,"number":6}
+claude sonnet 20001: found 12/12, made up 0, number 20001 | claude-sonnet-5-6 13s turns 3 calls 2
+claude sonnet 20002: found 12/12, made up 0, number 20002 | claude-sonnet-5-6 11s turns 3 calls 2
+claude sonnet 20003: found 12/12, made up 0, number 20003 | claude-sonnet-5-6 26s turns 3 calls 2
+claude sonnet 20004: found 12/12, made up 0, number 20004 | claude-sonnet-5-6 13s turns 3 calls 2
+claude sonnet 20005: found 12/12, made up 0, number 20005 | claude-sonnet-5-6 12s turns 3 calls 2
+claude sonnet 20006: found 12/12, made up 0, number 20006 | claude-sonnet-5-6 11s turns 3 calls 2
+claude sonnet {"runs":6,"found":72,"total":72,"denied":0,"unsure":0,"wrong":0,"blank":0,"invented":0,"number":6}

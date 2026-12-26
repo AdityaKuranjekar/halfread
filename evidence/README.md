@@ -205,3 +205,29 @@ The questions told it to write "cannot tell" if it had not been given the whole 
 The saved hash of `docs/contract.js` is of the version used in the runs. Later we made its marking stricter (negation, wrong units, more ways to refuse). The contracts did not change, and marking the 18 replies again gives the same table.
 
 There was no pass mark. Six contracts, one run each, are too few for a rate or to rank tools. The facts are planted in an invented contract, so real ones may be easier or harder.
+
+## 12. A local model through Ollama, and Claude Code
+
+`v_local_and_claude.mjs`, everything saved in `v_local_and_claude/`, 26 December 2026. The plan was committed before any counted run. One earlier trial with a one-line note, not a contract, checked which tools Claude Code gets.
+
+**Ollama 0.40.25, qwen3.5:4b, 10-page contracts pasted whole (HR-21001-S to HR-21006-S).** We asked whether Ollama cuts a long contract without telling you. On this version, through `/api/chat`, it did not. At the default settings (context 4096) it refused all 6 contracts with an error: "the prompt is longer than the context length currently available to the model". So there were no answers to mark. One extra, uncounted repeat showed the status was HTTP 400.
+
+| Ollama setting | Runs answered | Facts found | Made up | What was read |
+|---|---|---|---|---|
+| Default | 0 of 6 (refused) | none | none | nothing |
+| `num_ctx` 16384 | 6 of 6 | 72 of 72 | 1 of 18 | all of it (6,532 to 6,690 tokens) |
+
+The made-up answer: for HR-21006-S it gave "12 years" as the non-compete period. The contract has none. 12 years is its confidentiality period, which the same reply also gave, correctly. Why the model reused it is unknown. The log warnings saved with two of these runs are about finding the GPU, not about the text.
+
+Each default contract was sent more than the planned two times, because our first command was stopped by a time limit and run again. `failed.txt` lists 18 refusals.
+
+**Claude Code 2.1.358, 250-page contracts (HR-20001-X to HR-20006-X, the same as section 11).** Each run had a folder holding only `contract.txt`, the Read, Grep and Glob tools, and no project files, memory or user settings.
+
+| Model | Facts found | Said "not in the contract", wrongly | Said "cannot tell" | Made up |
+|---|---|---|---|---|
+| haiku (claude-haiku-5-5) | 72 of 72 | 0 | 0 | 0 of 18 |
+| sonnet (claude-sonnet-5-6) | 72 of 72 | 0 | 0 | 0 of 18 |
+
+All 12 runs gave the right contract number. In every run a first attempt to read the whole file was refused as too large (over 256 KB), and Claude Code said so. Sonnet then read all of it in all 6 runs. Haiku's route varied: some runs read everything, and for HR-20002-X it read 700 of 3,971 lines and searched for the rest. The commands are in the `.json` files.
+
+Limits: one run each, six contracts, so no rates and no ranking. The facts are planted in an invented contract, so real ones may be harder. For Ollama we tried one model, one version and one request type. We did not test `/api/generate`, the desktop app, the OpenAI-style address or a long chat with several turns, so this does not show that Ollama never cuts text. Claude Code is the tool the runs were driven from, so these two rows are not an outside check.

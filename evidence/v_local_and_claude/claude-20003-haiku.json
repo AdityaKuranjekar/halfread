@@ -1,0 +1,112 @@
+{
+ "version": "2.1.358",
+ "model": "claude-haiku-5-5",
+ "tools": [
+  "Glob",
+  "Grep",
+  "Read"
+ ],
+ "mcp_servers": [],
+ "memory_paths": null,
+ "seconds": 44,
+ "turns": 13,
+ "permission_denials": 0,
+ "calls": [
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "claude-20003-haiku\\contract.txt"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "claude-20003-haiku\\contract.txt",
+    "offset": 0,
+    "limit": 1500
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": ".",
+    "path": "claude-20003-haiku\\contract.txt",
+    "output_mode": "count"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "claude-20003-haiku\\contract.txt",
+    "offset": 0,
+    "limit": 700
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "claude-20003-haiku\\contract.txt",
+    "offset": 700,
+    "limit": 700
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "claude-20003-haiku\\contract.txt",
+    "offset": 1400,
+    "limit": 600
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "(?i)interest|royalt|non-compet|insurance|escrow|governed|governing|confiden|sole supplier|only supplier|notices?\\b|Oslo|arbitrat|per month|%",
+    "path": "claude-20003-haiku\\contract.txt",
+    "output_mode": "content",
+    "-n": true
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "^",
+    "path": "claude-20003-haiku\\contract.txt",
+    "output_mode": "count"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "claude-20003-haiku\\contract.txt",
+    "offset": 2000,
+    "limit": 700
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "claude-20003-haiku\\contract.txt",
+    "offset": 2700,
+    "limit": 700
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "claude-20003-haiku\\contract.txt",
+    "offset": 3400,
+    "limit": 600
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "(?i)terminat|exclusiv|warrant|months?\\b|years?\\b|Malta|supplier of|sole |non-solicit|restrict",
+    "path": "claude-20003-haiku\\contract.txt",
+    "output_mode": "content",
+    "-n": true
+   }
+  }
+ ]
+}

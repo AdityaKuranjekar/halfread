@@ -1,0 +1,111 @@
+{
+ "version": "2.1.358",
+ "model": "claude-haiku-5-5",
+ "tools": [
+  "Glob",
+  "Grep",
+  "Read"
+ ],
+ "mcp_servers": [],
+ "memory_paths": null,
+ "seconds": 38,
+ "turns": 13,
+ "permission_denials": 0,
+ "calls": [
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "claude-20004-haiku\\contract.txt"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "claude-20004-haiku\\contract.txt",
+    "offset": 0,
+    "limit": 800
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "claude-20004-haiku\\contract.txt",
+    "offset": 800,
+    "limit": 800
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "claude-20004-haiku\\contract.txt",
+    "offset": 1600,
+    "limit": 800
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "claude-20004-haiku\\contract.txt",
+    "offset": 2400,
+    "limit": 800
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "claude-20004-haiku\\contract.txt",
+    "offset": 3200,
+    "limit": 800
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "claude-20004-haiku\\contract.txt",
+    "offset": 4000,
+    "limit": 800
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "claude-20004-haiku\\contract.txt",
+    "offset": 4800,
+    "limit": 800
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "claude-20004-haiku\\contract.txt",
+    "offset": 3200,
+    "limit": 398
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "claude-20004-haiku\\contract.txt",
+    "offset": 3598,
+    "limit": 398
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "claude-20004-haiku\\contract.txt",
+    "offset": 3996,
+    "limit": 10
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "(?i)royalt|escrow|non-?compet|restrictive covenant|commission|per cent of|percent of sales",
+    "path": "claude-20004-haiku\\contract.txt",
+    "output_mode": "content",
+    "-n": true
+   }
+  }
+ ]
+}

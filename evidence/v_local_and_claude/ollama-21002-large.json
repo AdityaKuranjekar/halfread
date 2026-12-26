@@ -1,0 +1,29 @@
+{
+ "ollama": "0.40.25",
+ "options": {
+  "temperature": 0,
+  "seed": 1,
+  "num_ctx": 16384
+ },
+ "characters": 31436,
+ "context_length": 16384,
+ "api_fields": {
+  "model": "qwen3.5:4b",
+  "created_at": "2026-12-26T17:55:35.4917933Z",
+  "done": true,
+  "done_reason": "stop",
+  "total_duration": 7090763600,
+  "load_duration": 17869100,
+  "prompt_eval_count": 6532,
+  "prompt_eval_cached_count": 0,
+  "prompt_eval_duration": 3807789000,
+  "eval_count": 123,
+  "eval_duration": 2948578000
+ },
+ "message_fields": [
+  "role",
+  "content"
+ ],
+ "server_log": [],
+ "reply": "HR-21002-S\n1. $2,150,000\n2. 41 days\n3. $452,000\n4. Chile\n5. Ingrid Marchetti\n6. 3.5%\n7. Dublin\n8. Nebraska\n9. 24 days\n10. not in the contract\n11. not in the contract\n12. 1.60%\n13. 8 years\n14. 20 months\n15. not in the contract"
+}

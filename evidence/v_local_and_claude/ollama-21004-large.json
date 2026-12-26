@@ -1,0 +1,29 @@
+{
+ "ollama": "0.40.25",
+ "options": {
+  "temperature": 0,
+  "seed": 1,
+  "num_ctx": 16384
+ },
+ "characters": 31629,
+ "context_length": 16384,
+ "api_fields": {
+  "model": "qwen3.5:4b",
+  "created_at": "2026-12-26T17:57:05.3142581Z",
+  "done": true,
+  "done_reason": "stop",
+  "total_duration": 10255561600,
+  "load_duration": 60836600,
+  "prompt_eval_count": 6662,
+  "prompt_eval_cached_count": 0,
+  "prompt_eval_duration": 4972735000,
+  "eval_count": 125,
+  "eval_duration": 4780362000
+ },
+ "message_fields": [
+  "role",
+  "content"
+ ],
+ "server_log": [],
+ "reply": "HR-21004-S\n1. 55 days\n2. 2.69% per month\n3. Nebraska\n4. Geneva\n5. 6 years\n6. Beatriz Castellan\n7. not in the contract\n8. not in the contract\n9. not in the contract\n10. 19 months\n11. 28 days\n12. 4.4%\n13. $6,350,000\n14. Finland\n15. $581,000"
+}

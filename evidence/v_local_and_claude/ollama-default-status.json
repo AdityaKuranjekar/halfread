@@ -1,0 +1,1 @@
+{"note":"Extra, uncounted repeat of 21001 default, to record the HTTP status","status":400,"body":{"error":"the prompt is longer than the context length currently available to the model; shorten the prompt, adjust the context length in settings, or use a model with a longer context length"},"context_length_after":4096}

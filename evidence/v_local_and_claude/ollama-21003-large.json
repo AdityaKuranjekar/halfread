@@ -1,0 +1,37 @@
+{
+ "ollama": "0.40.25",
+ "options": {
+  "temperature": 0,
+  "seed": 1,
+  "num_ctx": 16384
+ },
+ "characters": 31493,
+ "context_length": 16384,
+ "api_fields": {
+  "model": "qwen3.5:4b",
+  "created_at": "2026-12-26T17:56:53.5468207Z",
+  "done": true,
+  "done_reason": "stop",
+  "total_duration": 27440247000,
+  "load_duration": 18340699700,
+  "prompt_eval_count": 6563,
+  "prompt_eval_cached_count": 0,
+  "prompt_eval_duration": 5991848000,
+  "eval_count": 126,
+  "eval_duration": 2948683000
+ },
+ "message_fields": [
+  "role",
+  "content"
+ ],
+ "server_log": [
+  "time=2026-12-26T23:26:29.783+05:30 level=WARN source=runner.go:584 msg=\"llama-server GPU discovery watchdog timed out\" OLLAMA_LIBRARY_PATH=\"[~\\\\AppData\\\\Local\\\\Programs\\\\Ollama\\\\lib\\\\ollama ~\\\\AppData\\\\Local\\\\Programs\\\\Ollama\\\\lib\\\\ollama\\\\cuda_v13]\" extra_envs=map[CUDA_VISIBLE_DEVICES:0] error=\"context deadline exceeded\"",
+  "time=2026-12-26T23:26:29.783+05:30 level=WARN source=runner.go:364 msg=\"unable to refresh free memory, using old values\"",
+  "time=2026-12-26T23:26:29.865+05:30 level=WARN source=llama_server.go:130 msg=\"llama-server discovery: timed out waiting for server startup\" error=\"context deadline exceeded\" libDirs=\"[~\\\\AppData\\\\Local\\\\Programs\\\\Ollama\\\\lib\\\\ollama ~\\\\AppData\\\\Local\\\\Programs\\\\Ollama\\\\lib\\\\ollama\\\\cuda_v13]\" lines_captured=2",
+  "time=2026-12-26T23:26:31.263+05:30 level=WARN source=runner.go:584 msg=\"llama-server GPU discovery watchdog timed out\" OLLAMA_LIBRARY_PATH=\"[~\\\\AppData\\\\Local\\\\Programs\\\\Ollama\\\\lib\\\\ollama ~\\\\AppData\\\\Local\\\\Programs\\\\Ollama\\\\lib\\\\ollama\\\\cuda_v13]\" extra_envs=map[CUDA_VISIBLE_DEVICES:0] error=\"context deadline exceeded\"",
+  "time=2026-12-26T23:26:31.264+05:30 level=WARN source=runner.go:364 msg=\"unable to refresh free memory, using old values\"",
+  "time=2026-12-26T23:26:34.272+05:30 level=WARN source=runner.go:584 msg=\"llama-server GPU discovery watchdog timed out\" OLLAMA_LIBRARY_PATH=\"[~\\\\AppData\\\\Local\\\\Programs\\\\Ollama\\\\lib\\\\ollama ~\\\\AppData\\\\Local\\\\Programs\\\\Ollama\\\\lib\\\\ollama\\\\cuda_v13]\" extra_envs=map[CUDA_VISIBLE_DEVICES:0] error=\"context deadline exceeded\"",
+  "time=2026-12-26T23:26:34.272+05:30 level=WARN source=runner.go:364 msg=\"unable to refresh free memory, using old values\""
+ ],
+ "reply": "HR-21003-S\n1. 27 days\n2. $6,850,000\n3. Delaware\n4. Kenji Okonkwo\n5. not in the contract\n6. $588,000\n7. 14 months\n8. 2.37%\n9. not in the contract\n10. 5.2%\n11. Vienna\n12. not in the contract\n13. Kenya\n14. 48 days\n15. 11 years"
+}

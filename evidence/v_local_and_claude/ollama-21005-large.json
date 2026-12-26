@@ -1,0 +1,29 @@
+{
+ "ollama": "0.40.25",
+ "options": {
+  "temperature": 0,
+  "seed": 1,
+  "num_ctx": 16384
+ },
+ "characters": 31694,
+ "context_length": 16384,
+ "api_fields": {
+  "model": "qwen3.5:4b",
+  "created_at": "2026-12-26T17:57:15.2928737Z",
+  "done": true,
+  "done_reason": "stop",
+  "total_duration": 8735182000,
+  "load_duration": 42709600,
+  "prompt_eval_count": 6601,
+  "prompt_eval_cached_count": 0,
+  "prompt_eval_duration": 5489487000,
+  "eval_count": 124,
+  "eval_duration": 2844277000
+ },
+ "message_fields": [
+  "role",
+  "content"
+ ],
+ "server_log": [],
+ "reply": "HR-21005-S\n1. 10 years\n2. Warsaw\n3. $435,000\n4. Farid Castellan\n5. 41 days\n6. not in the contract\n7. Uruguay\n8. $3,850,000\n9. not in the contract\n10. 5.3%\n11. 19 months\n12. 20 days\n13. not in the contract\n14. 2.52%\n15. Delaware"
+}

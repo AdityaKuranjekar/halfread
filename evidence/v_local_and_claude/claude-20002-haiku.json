@@ -1,0 +1,110 @@
+{
+ "version": "2.1.358",
+ "model": "claude-haiku-5-5",
+ "tools": [
+  "Glob",
+  "Grep",
+  "Read"
+ ],
+ "mcp_servers": [],
+ "memory_paths": null,
+ "seconds": 44,
+ "turns": 11,
+ "permission_denials": 0,
+ "calls": [
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "claude-20002-haiku\\contract.txt"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "claude-20002-haiku\\contract.txt",
+    "offset": 0,
+    "limit": 1500
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "claude-20002-haiku\\contract.txt",
+    "offset": 0,
+    "limit": 700
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "(?i)(contract number|Contract No|interest|per month|insurance|royalt|arbitrat|non-compete|non compete|inspect|sole supplier|only supplier|escrow|governed by|governing law|warrant|confidential|price increase|liability|legal notice|notices? (to|shall)|early termination|terminate)",
+    "path": "claude-20002-haiku\\contract.txt",
+    "output_mode": "content",
+    "-n": true,
+    "head_limit": 0
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "(?i)(royalt|non-compet|non compet|restrictive covenant|sole (and only )?supplier|only supplier|escrow|early|for convenience|written notice of|price (review|increase)|raise (its )?prices|per cent|%|amend|supersede|replace|notwithstanding|Hoshino|notice to the supplier|agent)",
+    "path": "claude-20002-haiku\\contract.txt",
+    "output_mode": "content",
+    "-n": true,
+    "head_limit": 0
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "(?i)(\\d+ (days|months|years|weeks)|\\bdollars?\\b|\\$[\\d,]+|sole|exclusive|royal|fee of|rate of|commission)",
+    "path": "claude-20002-haiku\\contract.txt",
+    "output_mode": "content",
+    "-n": true,
+    "head_limit": 0
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "(?i)\\b(royalt\\w*|non-compet\\w*|sole supplier|only supplier|escrow\\w*|terminat\\w*|notice period|days' notice|days of notice|\\w+ days|sales)\\b",
+    "path": "claude-20002-haiku\\contract.txt",
+    "output_mode": "content",
+    "-n": true,
+    "-o": true,
+    "head_limit": 0
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "(?i)(54 days|Termination|Dublin|country|located in|incorporated in|Republic|Kingdom|Canada|Ireland|Oregon|Kenji|Hoshino|\\bagent\\b|escrow)",
+    "path": "claude-20002-haiku\\contract.txt",
+    "output_mode": "content",
+    "-n": true,
+    "head_limit": 0
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "(?i)\\b(percent|months?|years?|per annum|levy|payment of .{0,20}on sales|exclusiv\\w*|competi\\w*)\\b",
+    "path": "claude-20002-haiku\\contract.txt",
+    "output_mode": "content",
+    "-n": true,
+    "-o": true,
+    "head_limit": 0
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "(?i)exclusivity",
+    "path": "claude-20002-haiku\\contract.txt",
+    "output_mode": "content",
+    "-n": true,
+    "-A": 2
+   }
+  }
+ ]
+}
