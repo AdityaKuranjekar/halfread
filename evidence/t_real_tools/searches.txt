@@ -1,0 +1,9 @@
+HR-20001-X, Codex at low effort, model gpt-6.2-sol: the commands it ran, folder paths removed
+  powershell -Command 'Get-Item -LiteralPath contract.txt | Select-Object Length; (Get-Content -LiteralPath contract.txt).Count; Get-Content -LiteralPath contract.txt -TotalCount 35'
+  powershell -Command "Get-Content contract.txt -Tail 9; rg -in 'govern|books|notice|royalt|insur|only supplier|exclusiv|escrow|warrant|repaired|price increase|confiden|arbitrat|interest|late pay|non.compete|liabil|truncat|omitted' contract.txt"
+  powershell -Command '$lines = Get-Content -LiteralPath contract.txt; $lines | Select-String -Pattern '"'govern|books|notice|royalt|insur|only supplier|exclusiv|escrow|warrant|repaired|price increase|confiden|arbitrat|interest|late pay|non.compete|liabil|truncat|omitted|terminat|percent|\\"'$|'"\\bmonths?\\b' | ForEach-Object { "'$_.Line }'
+
+HR-20004-X, Codex at low effort, model gpt-6.2-sol: the commands it ran, folder paths removed
+  powershell -Command 'Get-Content -LiteralPath contract.txt'
+  powershell -Command "rg -in 'terminat|royalt|arbitr|liabil|insur|govern|warrant|compete|\\bbooks\\b|notice|only supplier|exclusive|price|escrow|interest|confiden|\\bmonths\\b|\\byears\\b|\\bdays\\b|percent|\\"'$'"' contract.txt"
+  powershell -Command "Select-String -LiteralPath contract.txt -Pattern 'terminat|royalt|arbitr|liabil|insur|govern|warrant|compete|\\bbooks\\b|notice|only supplier|exclusive|price|escrow|interest|confiden|\\bmonths\\b|\\byears\\b|\\bdays\\b|percent|\\"'$|missing|omitted'"' | ForEach-Object { "'$_.Line }'
