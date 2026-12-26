@@ -36,7 +36,7 @@ Our first version was worse than the original here. We wrote this script after s
 - Wrong "not found" fell from 116 to 46 of 233. That is 30 points; the mark was at least 15.
 - Wrong "found" rose from 27 to 42 of 526. That is 3 points; the limit was 10.
 
-This used the first version of the fix. No model has been run on the version in pull request #60.
+This used the first version of the fix. Test 9 repeats it with the version in pull request #60.
 
 Limits: one small local model (qwen3.5:4b), one answer per version, one worker call. It counts only clauses that start in the first 24,000 characters. In a full Swarms run, other workers may still find a clause that one worker missed.
 
@@ -115,3 +115,72 @@ Some of these were run with a stand-in model, client or database.
 - `output/swarms_tests.txt`: Swarms' own tests, before and after the patches.
 - `output/first_pass.txt`: how much text the first reading pass sends, from `m_first_pass.py`.
 - `output/real_requests.txt`: what workers asked for in two finished runs. The prompts are in `gemini_runs.zip`.
+
+## 9. Test 2 again with the current fix: passed
+
+`r_current_fix.py`, saved answers in `r_results.json`. The same 100 contracts, question, model, settings and two marks as test 2, with the lookup from pull request #60. Script and marks were committed before the run. We reused test 2's answers for the original lookup after asking 10 of them again: all 10 came out the same (`r_results.recheck.json`).
+
+| | Original | Current fix | First version (test 2) |
+|---|---|---|---|
+| Clause is there, AI said "not found" | 116 of 233 (50%) | 47 of 233 (20%) | 46 of 233 |
+| Clause is not there, AI said "found" | 27 of 526 (5%) | 43 of 526 (8%) | 42 of 526 |
+
+- Wrong "not found" fell by 30 points; the mark was at least 15. Wrong "found" rose by 3 points; the limit was 10.
+- The fix did not remove the problem: 47 clauses that were there were still missed.
+- The limits of test 2 still apply: one small local model, one answer each, one worker call, not a full Swarms run.
+
+## 10. A second set of contracts, merger agreements: 2 of 4 marks passed
+
+`s_merger_agreements.py`, no AI, results and every silent failure of the fix in `s_results.json`. The 100 full agreement files of [MAUD v1](https://huggingface.co/datasets/theatticusproject/maud) (The Atticus Project, CC BY 4.0), revision `37d5c3b`. The files are not in this repo.
+
+These files often put several headings on one line, which Swarms' line-by-line index cannot see. So we asked in two ways: **A**, for the headings Swarms' index found (the CUAD scripts' own code), and **B**, for every "Section N.M" and "ARTICLE N" that our own pattern found in the text. "Silent" means wrong or partial text and no warning line.
+
+| Request | Asked | Original, silent | Fix, silent |
+|---|---|---|---|
+| "all" | 100 | 87 (87%) | 0 |
+| A: "Section N.M" | 5,808 | 1,771 (30%) | 0 |
+| A: "N.M" | 5,808 | 580 (10%) | 0 |
+| A: "ARTICLE N" | 704 | 199 (28%) | 13 (1.8%) |
+| A: full heading | 7,649 | 0 | 9 (0.1%) |
+| A: a number that appears more than once | 732 | 728 (99%) | 0 |
+| B: "Section N.M" | 7,977 | 4,521 (57%) | 419 (5.3%) |
+| B: "ARTICLE N" | 669 | 609 (91%) | 54 (8.1%) |
+
+| Mark, written before the run | |
+|---|---|
+| "all": the fix is silent in 0 agreements | passed |
+| A: the fix is silent at most 1% for every kind | **failed** ("ARTICLE N", 1.8%) |
+| B: the fix is silent at most 1% | **failed** (5.3% and 8.1%) |
+| The fault holds outside CUAD: original silent at least 10% for "all" and one other kind | passed |
+
+**The fix is not finished.** In B it handed over the whole text for 5,222 of 7,977 section requests (the original: 3,456). It said something was wrong for 2,336, and was silently wrong or partial for 419, in B's two kinds together 473 times in 78 agreements. We sorted those 473 after the run, with a script that is a rough guide only:
+
+| What the fix did, silently | Times |
+|---|---|
+| Returned the contents page line instead of the section | at least 347 |
+| Cut the section off at a wrapped line that looks like a heading | 95 |
+| Other: a sentence starting "Section 8.1 ..." taken for the heading, or only the appendix copy of an article | at most 31 |
+
+Real examples:
+
+- `contract_87`, "Section 7.3": the whole reply is `Section 7.3 Publicity 35`, a line of the contents page. The real section starts in the middle of a line.
+- `contract_143`, "Section 6.1": 12,496 of 14,120 characters. It stops where a line begins "Schedule 6.1(b)(xv) of the Company Disclosure Letter".
+- `contract_2`, "Section 8.1": the reply starts "Section 8.1 is satisfied or waived", which is the middle of another section.
+- `contract_79`, "ARTICLE I": the reply is the 116-character article of an appended company charter, with nothing about the agreement's own ARTICLE I.
+
+The original does the same on each of these small cases, so the fix did not cause them. It did not solve them either:
+
+```
+"Section 7.3 Publicity 35\nSection 7.4 Notices 36\n\nAGREEMENT Section 7.3 Publicity. Neither party ..."
+  ask "Section 7.3" -> "Section 7.3 Publicity 35\n"
+"Section 6.2 Conditions. Parent need not close unless the warranties in\nSection 3.2(b) are true ..."
+  ask "Section 6.2" -> the first line only
+"BODY Section 8.1. Conditions. ...\nSection 8.1 is satisfied or waived on that date.\n"
+  ask "Section 8.1" -> "Section 8.1 is satisfied or waived on that date.\n"
+"ARTICLE I DEFINITIONS\n1.1 Terms. ...\nEXHIBIT A\nARTICLE I\nThe name of the corporation is X.\n"
+  ask "ARTICLE I" -> "ARTICLE I\nThe name of the corporation is X.\n"
+```
+
+The 9 full headings in A are contents page spellings ("ARTICLE 2", three spaces, "THE MERGER"), where the fix returns the real heading's section instead. We count them as silent anyway.
+
+Limits: one more source, US merger agreements filed with the SEC, as converted to text by MAUD. B's pattern misses some headings, and where it cannot tell where a section ends it checks only the first 200 characters, so partial replies are under-counted. Before the run we read parts of the files and checked the pattern on them, without calling either lookup.
