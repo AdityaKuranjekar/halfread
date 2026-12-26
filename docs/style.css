@@ -143,6 +143,10 @@ input[type=radio] { width: 20px; min-height: 20px; margin: 0; }
 #outcome > * + * { margin-top: 24px; }
 .headline { display: grid; grid-template-columns: auto 1fr; gap: 28px; align-items: center; }
 .headline .half svg { width: 104px; } .headline p { margin-top: 8px; font-size: 1.15rem; }
+input[type=file] { width: 100%; max-width: 32rem; }
+button:disabled { opacity: .45; cursor: not-allowed; }
+#places { margin: 10px 0 0; padding-left: 1.2em; } #places li + li { margin-top: 8px; }
+#test > header + p { margin-bottom: 40px; }
 #why { background: var(--lit); border-radius: 6px; padding: 14px 18px; }
 #track { position: relative; height: 72px; background: var(--unsent); border-radius: 6px; overflow: hidden; }
 #track i { position: absolute; top: 0; bottom: 0; width: 14px; margin-left: -7px; border-radius: 2px; }

@@ -66,7 +66,7 @@
   <div>
     <h2 id="t-try">Does your AI read to the end?</h2>
     <p>Give it our made-up contract and 15 questions. Paste its answers back, and see which pages they came from. No code, no sign-up, about two minutes.</p>
-    <p class="row"><a class="button main" href="test.html">Test the AI you use</a><a class="button" href="test.html#example">See an example result</a></p>
+    <p class="row"><a class="button main" href="test.html">Test the AI you use</a><a class="button" href="own.html">Use my own document</a><a class="button" href="test.html#example">See an example result</a></p>
   </div>
   <div id="try-half"></div>
 </section>
@@ -155,7 +155,7 @@ halfread my_reader.py:read
       <tr><th scope="row">Ask a small AI model about 100 random contracts, using the text that lookup hands over</th><td data-label="What happened">Real clauses it said were not there: <b>50%</b> before, <b>20%</b> after. Clauses it wrongly said were there rose from 5% to 8%.</td><td data-label="Verdict" class="ok">Better, not solved</td></tr>
       <tr><th scope="row">Ask for sections of 100 merger agreements, a harder kind of document</th><td data-label="What happened">Silently wrong: <b>57%</b> before, <b>5%</b> after. Mostly a contents page line instead of the section.</td><td data-label="Verdict" class="bad">Missed our goal of 1%</td></tr>
       <tr><th scope="row">Run the whole of Swarms on two contracts, with an earlier version of the fix</th><td data-label="What happened">It met 2 of the 4 goals we set in advance. Most long quotes in the reports were still invented.</td><td data-label="Verdict" class="bad">Failed</td></tr>
-      <tr><th scope="row">Give two AI coding tools a 250-page contract, 18 runs</th><td data-label="What happened">16 runs found all 12 facts. 2 runs of Codex, on its low effort setting, said “not in the contract” about a clause that was there.</td><td data-label="Verdict">Mostly good</td></tr>
+      <tr><th scope="row">Give three AI coding tools a 250-page contract, 30 runs</th><td data-label="What happened">28 runs found all 12 facts. 2 runs of Codex, on its low effort setting, said “not in the contract” about a clause that was there.</td><td data-label="Verdict">Mostly good</td></tr>
     </tbody>
   </table></div>
   <p><a href="https://github.com/AdityaKuranjekar/halfread/tree/main/evidence">Every test, with its data and the ones that failed</a></p>

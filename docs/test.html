@@ -20,8 +20,9 @@
 <main id="test">
   <header>
     <h1>Does your AI read to the end?</h1>
-    <p class="lede">Made for any AI that takes a text file, such as ChatGPT, Claude, Gemini, Copilot or your firm’s own tool. So far we have run it on Codex and Antigravity. The contract is made up, so nothing private leaves your hands.</p>
+    <p class="lede">Made for any AI that takes a file, such as ChatGPT, Claude, Gemini, Copilot or your firm’s own tool. So far we have run it on Codex, Antigravity, Claude Code and one small local model. The contract is made up, so nothing private leaves your hands.</p>
   </header>
+  <p>Rather use a document of your own? <a href="own.html">See how much of it your AI sees</a>.</p>
   <noscript><p>This test needs JavaScript. It makes the contract and marks the answers inside your browser.</p></noscript>
   <ol class="steps">
     <li>
@@ -31,7 +32,7 @@
         <label><input type="radio" name="size" value="L" checked> 100 pages</label>
         <label><input type="radio" name="size" value="X"> 250 pages</label>
       </fieldset>
-      <p class="row"><button type="button" class="main" id="download">Download the contract</button><span class="note" id="which" role="status"></span></p>
+      <p class="row"><button type="button" class="main" id="download">Download as Word</button><button type="button" id="text">As plain text</button><span class="note" id="which" role="status"></span></p>
       <p class="note">Attach the file in a new chat. Twelve facts are spread evenly from the first page to the last.</p>
     </li>
     <li>

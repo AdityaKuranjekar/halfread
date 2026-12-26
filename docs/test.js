@@ -1,5 +1,6 @@
 import { build, prompt, identify, mark, summary } from "./contract.js";
 import { mascot } from "./mascot.js";
+import { toDocx } from "./docx.js";
 
 const $ = (id) => document.getElementById(id);
 const fresh = () => 10000 + Math.floor(Math.random() * 90000);
@@ -13,13 +14,15 @@ function use(next) {
 for (const radio of document.querySelectorAll("[name=size]")) {
   radio.addEventListener("change", () => use(build(fresh(), radio.value)));
 }
-$("download").addEventListener("click", () => {
+function save(data, type, ending) {
   const link = document.createElement("a");
-  link.href = URL.createObjectURL(new Blob([contract.text], { type: "text/plain" }));
-  link.download = `contract-${contract.id}.txt`;
+  link.href = URL.createObjectURL(new Blob([data], { type }));
+  link.download = `contract-${contract.id}.${ending}`;
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
-});
+}
+$("download").addEventListener("click", () => save(toDocx(contract.text), "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "docx"));
+$("text").addEventListener("click", () => save(contract.text, "text/plain", "txt"));
 
 async function copy(text, status, done) {
   try {

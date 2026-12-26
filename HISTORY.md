@@ -25,5 +25,7 @@ Before this repo was made public on 24 December 2026, the work lived in a privat
 | 26 Dec | Asked the small model again with the fix in pull request #60 | Same result as the first version |
 | 26 Dec | Tried 100 merger agreements | Failed 2 of 4 marks. Contents pages still fool our fix |
 | 26 Dec | Made a test anyone can give to their own AI, and ran it 18 times with two tools | 16 perfect runs, 2 wrong "not in the contract" |
+| 26 Dec | Ran the no-code test on Claude Code, and on a local model through Ollama | Claude Code found everything. We expected Ollama to cut long contracts silently. It did not: it refused them with an error |
+| 26 Dec | Added a test for your own document, and Word files | |
 
 Results are in [evidence](evidence/README.md). Later changes are in the commit log.

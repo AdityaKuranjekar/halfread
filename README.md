@@ -11,7 +11,7 @@ We found this in IRYS's open-source [Stateful Swarms](https://github.com/dl1683/
 | You are | Start here |
 |---|---|
 | Curious | **[Be the AI for 20 seconds](https://adityakuranjekar.github.io/halfread/)**: you get exactly what the AI got, and one question to answer |
-| Using an AI to read documents | **[Test the AI you use](https://adityakuranjekar.github.io/halfread/test.html)**: give it our made-up contract, paste its answers, see which pages they came from. No code, no sign-up |
+| Using an AI to read documents | **[Test the AI you use](https://adityakuranjekar.github.io/halfread/test.html)**: give it our made-up contract, paste its answers, see which pages they came from. Or [use your own document](https://adityakuranjekar.github.io/halfread/own.html). No code, no sign-up |
 | Building a tool that reads documents | [Check your own reader](#check-your-own-reader) with one command, on our contract or [yours](#check-with-your-own-document) |
 
 [![You asked for all of a contract. This is what came back.](docs/card.png)](https://adityakuranjekar.github.io/halfread/)
@@ -85,17 +85,21 @@ The file must be UTF-8 and under 1,000,000 characters. This works with `--path`,
 
 The [test page](https://adityakuranjekar.github.io/halfread/test.html) makes a contract of 10, 100 or 250 pages, with 12 facts spread from the first page to the last. You give it to an AI that takes files, ask our 15 questions (three have no answer in the contract), and paste back what it said. Everything is marked in your browser.
 
-We ran it 18 times with two coding tools on 250-page contracts:
+We ran it 30 times with three coding tools on 250-page contracts:
 
 | Tool | Facts found | Said "not in the contract" about a fact that was there |
 |---|---|---|
 | Codex, low effort | 70 of 72 | 2 |
 | Codex, medium effort | 72 of 72 | 0 |
 | Antigravity | 72 of 72 | 0 |
+| Claude Code, Haiku | 72 of 72 | 0 |
+| Claude Code, Sonnet | 72 of 72 | 0 |
 
-In one of the two misses, Codex searched the file for "price increase". The contract says "raise its prices". It was allowed to answer "cannot tell", and did not. Six contracts are too few to rank tools. [Every answer](evidence/README.md#11-two-ai-tools-on-250-page-contracts).
+In one of the two misses, Codex searched the file for "price increase". The contract says "raise its prices". It was allowed to answer "cannot tell", and did not. Six contracts are too few to rank tools. Every answer is saved: [Codex and Antigravity](evidence/README.md#11-two-ai-tools-on-250-page-contracts), [Claude Code and a local model](evidence/README.md#12-a-local-model-through-ollama-and-claude-code).
 
 A miss can mean the AI was never shown that page, or that it was shown it and overlooked it. This test cannot tell which.
+
+**With your own document:** the [second page](https://adityakuranjekar.github.io/halfread/own.html) puts up to 12 small marks in a copy of your Word or text file, and your AI lists the marks it sees. For each one it leaves out, you get the page and the words that follow, so you know where to look. Your file stays in your browser until you give the copy to your AI. A full list proves little, because a tool can search for the marks. A missing one is worth a look.
 
 ## Add it to your build
 
@@ -201,7 +205,7 @@ The Swarms maintainer asked what happens when an agreement and its appendix both
 
 ```
 python -m unittest discover -s tests
-node --test tests/test_page.mjs
+node --test tests/test_page.mjs tests/test_own_page.mjs
 ```
 
 The checker is tested too. `tests/test_fuzz.py` damages or restyles correct replies in 4,000 random ways where the right verdict is known. If one fails, it prints the seed so you can replay it. A full check must also finish within 2 seconds.
