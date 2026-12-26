@@ -124,7 +124,7 @@ figure { margin: 0; }
 #vendor { padding-left: 1.2em; } #vendor li + li { margin-top: 10px; }
 pre { margin: 0; padding: 20px 24px; background: #151a21; color: #eef1f5; border-radius: 8px; overflow-x: auto; font: 14.5px/1.65 Consolas, "Cascadia Mono", Menlo, monospace; }
 pre .bad { color: #ff9d94; } pre .ok { color: #8fdcae; }
-.measured { max-width: 100%; } .measured td, .measured th { vertical-align: top; }
+.measured { max-width: 100%; min-width: 640px; } .measured th + th, .measured td:last-child { width: 12rem; } .measured td:nth-child(2) { width: 46%; } .measured td, .measured th { vertical-align: top; }
 .measured td { font-variant-numeric: tabular-nums; } .measured b { font-size: 1.15rem; }
 #test { max-width: 820px; }
 #test > header { margin-bottom: 40px; }

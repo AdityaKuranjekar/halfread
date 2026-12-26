@@ -21,5 +21,9 @@ Before this repo was made public on 24 December 2026, the work lived in a privat
 | 25 Dec, later | Added a repeated section number to `halfread` | It fails the original Swarms lookup and our own first fix. It passes the rewritten one |
 | 25 Dec, later | Tested one line that tells the AI how much it was given | Failed. Not added to `halfread` |
 | 25 Dec, later | Tested letting the AI answer "cannot tell" | Wrong "no" fell from 94% to 6%, and right "no" on whole contracts fell too |
+| 26 Dec | Forgot `--path` while testing `halfread`, and a crashing reader passed | Fixed, with tests. Fixed footers that mention errors no longer count as warnings |
+| 26 Dec | Asked the small model again with the fix in pull request #60 | Same result as the first version |
+| 26 Dec | Tried 100 merger agreements | Failed 2 of 4 marks. Contents pages still fool our fix |
+| 26 Dec | Made a test anyone can give to their own AI, and ran it 18 times with two tools | 16 perfect runs, 2 wrong "not in the contract" |
 
 Results are in [evidence](evidence/README.md). Later changes are in the commit log.

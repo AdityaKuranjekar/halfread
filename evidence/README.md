@@ -184,3 +184,22 @@ The original does the same on each of these small cases, so the fix did not caus
 The 9 full headings in A are contents page spellings ("ARTICLE 2", three spaces, "THE MERGER"), where the fix returns the real heading's section instead. We count them as silent anyway.
 
 Limits: one more source, US merger agreements filed with the SEC, as converted to text by MAUD. B's pattern misses some headings, and where it cannot tell where a section ends it checks only the first 200 characters, so partial replies are under-counted. Before the run we read parts of the files and checked the pattern on them, without calling either lookup.
+
+## 11. Two AI tools on 250-page contracts
+
+`t_real_tools.mjs`, every reply in `t_real_tools/`. The test page's own contracts (HR-20001-X to HR-20006-X) and questions, given to two coding agents on 26 December 2026. The plan was committed before these runs. One earlier trial, on HR-48213-X, had shown a miss and led to this test. It is not counted.
+
+| Setup | Facts found | Said "not in the contract", wrongly | Said "cannot tell" | Made up |
+|---|---|---|---|---|
+| Codex (gpt-6.2-sol), low effort | 70 of 72 | 2 | 0 | 0 of 18 |
+| Codex (gpt-6.2-sol), medium effort | 72 of 72 | 0 | 0 | 0 of 18 |
+| Antigravity, its default model | 72 of 72 | 0 | 0 | 0 of 18 |
+
+Both misses have a visible cause in `t_real_tools/searches.txt`, the commands Codex ran:
+
+- HR-20001-X, page 94: "On each anniversary the Supplier may **raise its prices**, but by no more than ..." It searched for "price increase".
+- HR-20004-X, page 11: "In ..., and **nowhere else**, the Customer must not buy the same services from anyone but the Supplier", under the title "Exclusivity". It searched for "exclusive" and "only supplier".
+
+The questions told it to write "cannot tell" if it had not been given the whole contract. It wrote "not in the contract".
+
+There was no pass mark. Six contracts, one run each, are too few for a rate or to rank tools. The facts are planted in an invented contract, so real ones may be easier or harder.

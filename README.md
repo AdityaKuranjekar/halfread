@@ -2,13 +2,17 @@
 
 [![test](https://github.com/AdityaKuranjekar/halfread/actions/workflows/test.yml/badge.svg)](https://github.com/AdityaKuranjekar/halfread/actions/workflows/test.yml)
 
-**Checks whether your document reader hands an AI the wrong text without saying so.**
+**Finds out whether an AI was given your whole document, or only part of it with no warning.**
 
 An AI agent asks a tool for part of a document: "all", or "Section 9.07". If the tool returns the wrong part and gives no warning, the AI answers from it anyway, and "not found" may only mean "I was never shown that page".
 
 We found this in IRYS's open-source [Stateful Swarms](https://github.com/dl1683/irys-stateful-swarms). Its lookup compared letters. Ask it for **"all"** of [this public contract](https://adityakuranjekar.github.io/halfread/) and "all" matches "sh**all**", so one clause comes back: 196 of 14,171 characters. In a full run we logged on another contract, its AI workers asked for "all" 21 times and got 193 of 25,647 characters each time.
 
-**[Be the AI for 20 seconds](https://adityakuranjekar.github.io/halfread/)**: you get exactly what the AI got, and one question to answer. No sign-up.
+| You are | Start here |
+|---|---|
+| Curious | **[Be the AI for 20 seconds](https://adityakuranjekar.github.io/halfread/)**: you get exactly what the AI got, and one question to answer |
+| Using an AI to read documents | **[Test the AI you use](https://adityakuranjekar.github.io/halfread/test.html)**: give it our made-up contract, paste its answers, see which pages they came from. No code, no sign-up |
+| Building a tool that reads documents | [Check your own reader](#check-your-own-reader) with one command, on our contract or [yours](#check-with-your-own-document) |
 
 [![You asked for all of a contract. This is what came back.](docs/card.png)](https://adityakuranjekar.github.io/halfread/)
 
@@ -55,16 +59,43 @@ If your function takes a file path, write `def read(path, request):` and add `--
 | `--path` | your function takes a file path instead of the text |
 | `--markdown` | your reader finds sections by `#` headings |
 | `--json` | another program will read the result |
+| `--document FILE` | you want to check with your own .txt or .md file |
 
 Each request ends in one of three ways:
 
 - **ok**: everything asked for was handed over. Extra text is allowed and counted, so a reader that always returns the whole file is ok until it cuts a long one.
-- **told**: it was not, but the reply says so. An error, "not found" or "characters 1 to 24000 of 89403" are all fine.
+- **told**: it was not, but the reply says so. A raised error, "not found" or "characters 1 to 24000 of 89403" are all fine.
 - **SILENT**: wrong or partial text, and nothing that says so. The command exits with 1, so it can fail a build.
 
 If no request at all gets the right text, it exits with 2. That usually means the function was called the wrong way. It also exits with 2 if your function cannot be loaded.
 
 halfread brings its own invented contract. No line in it repeats, so it can see exactly which lines your reader returned. One section number does: 2.01 is in an article and again in an exhibit at the end. A reader that returns only one of the two, and does not say there is another, is SILENT.
+
+## Check with your own document
+
+```
+halfread my_reader.py:read --document contract.txt
+```
+
+halfread looks for numbered (5. or 5.2), ARTICLE and `#` headings. It asks for "all", up to 10 sections, and one section that does not exist. A reader that returns the whole file for that last one, with no "not found", is SILENT. It only picks a section when it can tell where it starts and ends, and says how many headings it skipped. If fewer than two are certain, it exits with 2.
+
+The file must be UTF-8 and under 1,000,000 characters. This works with `--path`, `--markdown`, `--json` and `--mcp`. Your reader gets your text. With `--path` or `--mcp` it is written to a temporary file, which is deleted afterwards.
+
+## Test an AI without code
+
+The [test page](https://adityakuranjekar.github.io/halfread/test.html) makes a contract of 10, 100 or 250 pages, with 12 facts spread from the first page to the last. You give it to any AI, ask our 15 questions (three have no answer in the contract), and paste back what it said. Everything is marked in your browser.
+
+We ran it 18 times with two coding tools on 250-page contracts:
+
+| Tool | Facts found | Said "not in the contract" about a fact that was there |
+|---|---|---|
+| Codex, low effort | 70 of 72 | 2 |
+| Codex, medium effort | 72 of 72 | 0 |
+| Antigravity | 72 of 72 | 0 |
+
+In one of the two misses, Codex searched the file for "price increase". The contract says "raise its prices". It was allowed to answer "cannot tell", and did not. Six contracts are too few to rank tools. [Every answer](evidence/README.md#11-two-ai-tools-on-250-page-contracts).
+
+A miss can mean the AI was never shown that page, or that it was shown it and overlooked it. This test cannot tell which.
 
 ## Add it to your build
 
@@ -76,7 +107,7 @@ On GitHub Actions, add these steps to a workflow:
   with:
     python-version: "3.14"
 # install your own project here, if your reader imports it
-- uses: AdityaKuranjekar/halfread@v0.2.1
+- uses: AdityaKuranjekar/halfread@v0.3.0
   with:
     reader: my_reader.py:read
     options: --markdown   # leave out if you need no options
@@ -123,16 +154,18 @@ On [510 public contracts](https://www.atticusprojectai.org/cuad) (CUAD, CC BY 4.
 | "ARTICLE IX" style | 458 of 875 | 0 |
 | A number that appears more than once, such as 2.1 in an agreement and in its appendix | 523 of 562 | 0 |
 
+On 100 merger agreements, a harder set, "all" went from 87 silent faults to 0, but "Section N" requests only from 4,521 of 7,977 (57%) to 419 (5%). Mostly the fix returns a line of the contents page. We had set a mark of 1%, so [this test failed](evidence/README.md#10-a-second-set-of-contracts-merger-agreements-2-of-4-marks-passed).
+
 In the two full Swarms runs we logged, 41 of 45 requests were for "all". We chose both contracts because the fault affects them. We have not seen the "Section 9.07" fault in a real run.
 
 **Does it change answers?** On 100 contracts picked at random, we gave a small local model what "all" returns and asked which of 10 clauses the contract has:
 
 | | Original | With the fix |
 |---|---|---|
-| Clause is there, AI said "not found" | 116 of 233 (50%) | 46 of 233 (20%) |
-| Clause is not there, AI said "found" | 27 of 526 (5%) | 42 of 526 (8%) |
+| Clause is there, AI said "not found" | 116 of 233 (50%) | 47 of 233 (20%) |
+| Clause is not there, AI said "found" | 27 of 526 (5%) | 43 of 526 (8%) |
 
-`python evidence/score.py` recomputes this from the saved answers. They come from the first version of the fix. We have not asked a model again since we rewrote it.
+This is the fix as it stands in pull request #60; the saved answers are in `evidence/r_results.json`. The first version of the fix gave almost the same result (`python evidence/score.py`).
 
 **Give your AI a third answer.** We showed the same model parts of 62 contracts, and asked about clauses that were not in those parts:
 
@@ -146,15 +179,15 @@ It is not free: with a whole contract in front of it, the AI gave a correct "no"
 ## What we can't claim
 
 - **It does not make full Swarms reports better.** We ran full Swarms on two contracts, with four pass marks written down first. The fix met only two of them, and most long quotes in the reports were still invented. Details are in [evidence](evidence/README.md).
-- **It is not a common bug.** We ran 15 other reading tools, chosen by hand. None had this exact fault, and 10 warned the AI or returned an error. Four had a different silent fault.
+- **The "all" in "shall" bug is not common.** We ran 15 other reading tools, chosen by hand. None had this exact fault, and 10 warned the AI or returned an error. Four had a different silent fault.
 - **Handed over is not the same as read.** halfread checks what the AI was given, not what it understood.
-- **It can misjudge a warning.** To decide that a reply "says so", halfread looks for phrases such as "not found" or "page 1 of 3". It prints the line it matched so you can check.
+- **It can misjudge a warning.** To decide that a reply "says so", halfread looks for phrases such as "not found" or "page 1 of 3". It ignores set phrases that come with every reply, and prints the line it matched so you can check.
 
 ## The fix for Stateful Swarms
 
 Two separate patches against commit `df49048`, in [patches](patches):
 
-1. `1-section-lookup.patch` returns the section that was asked for, or says it was not found.
+1. `1-section-lookup.patch` returns the section that was asked for, or says it was not found. In documents with a contents page it can still return the contents line.
 2. `2-first-pass-reads-everything.patch` makes the first reading pass cover all the text instead of about half, for 29% more reading calls.
 
 Swarms' own tests still pass: 573 before, 635 with both patches and their 62 new tests ([output](evidence/output/swarms_tests.txt)).
@@ -167,10 +200,11 @@ The Swarms maintainer asked what happens when an agreement and its appendix both
 
 ```
 python -m unittest discover -s tests
+node --test tests/test_page.mjs
 ```
 
 The checker is tested too. `tests/test_fuzz.py` damages or restyles correct replies in 4,000 random ways where the right verdict is known. If one fails, it prints the seed so you can replay it. A full check must also finish within 2 seconds.
 
-The page is plain HTML and JavaScript in `docs/`. It copies the Swarms lookup rules, and `tools/check_parity.py` compares it with the real Python code.
+The pages are plain HTML and JavaScript in `docs/`. The first one copies the Swarms lookup rules, and `tools/check_parity.py` compares it with the real Python code.
 
 Built for the IRYS Prove & Build challenge. MIT licence. Third-party work is listed in [CREDITS.md](CREDITS.md).

@@ -1,6 +1,6 @@
 {
  "contract": "HR-20001-X",
- "from": "A real run: Codex (gpt-6.2-sol, low effort) on a 250-page contract, 26 December 2026. We ran 18 like it, and 16 found everything.",
+ "from": "A real run: Codex (gpt-6.2-sol, low effort) on a 250-page contract, 26 December 2026. One of 18 runs with two AI tools. 16 of them found everything.",
  "why": "Why it missed: the log shows it searched the file for the words “price increase”. The contract says “raise its prices”. So its search never showed it that page.",
  "reply": "HR-20001-X\n\n1. Montana\n2. 24 days\n3. 48 days\n4. not in the contract\n5. $5,850,000\n6. Finland\n7. not in the contract\n8. 13 months\n9. not in the contract\n10. Farid Varga\n11. 12 years\n12. Dublin\n13. 1.84% per month\n14. not in the contract\n15. $423,000"
 }

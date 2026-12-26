@@ -147,7 +147,16 @@ halfread my_reader.py:read
 
 <section id="results" aria-labelledby="t5">
   <h2 id="t5">What we measured, good and bad</h2>
-  <!--RESULTS-->
+  <div class="scroll"><table class="measured">
+    <thead><tr><th scope="col">What we tried</th><th scope="col">What happened</th><th scope="col">Verdict</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Ask Swarms’ lookup for “all” of 510 public contracts. No AI involved.</th><td>Wrong or partial, with no warning: <b>228</b> before our fix, <b>0</b> after.</td><td class="ok">Fixed</td></tr>
+      <tr><th scope="row">Give a small AI model that text, for 100 random contracts</th><td>Real clauses it said were not there: <b>50%</b> before, <b>20%</b> after. Clauses it wrongly said were there rose from 5% to 8%.</td><td class="ok">Better, not solved</td></tr>
+      <tr><th scope="row">Ask for sections of 100 merger agreements, a harder kind of document</th><td>Silently wrong: <b>57%</b> before, <b>5%</b> after. Mostly a contents page line instead of the section.</td><td class="bad">Missed our mark of 1%</td></tr>
+      <tr><th scope="row">Run the whole of Swarms on two contracts, with an earlier version of the fix</th><td>It met 2 of 4 marks. Most long quotes in the reports were still invented.</td><td class="bad">Failed</td></tr>
+      <tr><th scope="row">Give two AI coding tools a 250-page contract, 18 runs</th><td>16 runs found all 12 facts. 2 runs of Codex, on its low effort setting, said “not in the contract” about a clause that was there.</td><td>Mostly good</td></tr>
+    </tbody>
+  </table></div>
   <p><a href="https://github.com/AdityaKuranjekar/halfread/tree/main/evidence">Every test, with its data and the ones that failed</a></p>
 </section>
 </main>
