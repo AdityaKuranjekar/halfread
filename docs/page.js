@@ -1,4 +1,5 @@
 import { buildIndex, original, fixed, LIMIT } from "./lookup.js";
+import { mascot } from "./mascot.js";
 
 const $ = (id) => document.getElementById(id);
 const example = await fetch("example.json").then((r) => {
@@ -7,8 +8,8 @@ const example = await fetch("example.json").then((r) => {
 }).catch((error) => {
   $("problem").textContent = "The example contract did not load. Reload the page to try again.";
   $("problem").hidden = false;
-  $("play").after($("problem"));
-  $("play").hidden = true;
+  document.querySelector("nav").after($("problem"));
+  $("play").hidden = $("replay").hidden = true;
   throw error;
 });
 let text = example.text;
@@ -80,9 +81,8 @@ function show(id, result, wanted) {
 function render() {
   const wanted = $("request").value;
   const index = buildIndex(text);
-  $("asked").textContent = wanted.trim() || "(nothing)";
   $("lede").textContent = isExample
-    ? "Stateful Swarms sends a team of AI workers through long documents. This is a real public contract."
+    ? "This is the contract from the game, a real public one."
     : "This is the text you pasted.";
   show("original", original(text, index, wanted), wanted);
   show("fixed", fixed(text, index, wanted), wanted);
@@ -122,18 +122,36 @@ $("handed").textContent = slice(original(text, sections, "all").spans[0]);
 const audit = sections.find((s) => s.name.startsWith("3.4 "));
 $("unseen").textContent = `${slice([audit.start, audit.end]).split(". In the event")[0]}.`;
 
+mascot($("hero-half"));
+mascot($("try-half"));
+const place = (el, [a, b]) => { el.style.top = `${(a / example.text.length) * 100}%`; el.style.height = `${((b - a) / example.text.length) * 100}%`; };
+place(document.querySelector(".saw"), original(text, sections, "all").spans[0]);
+place(document.querySelector(".miss"), [audit.start, audit.end]);
+
+$("copy-vendor").addEventListener("click", async () => {
+  const lines = [...document.querySelectorAll("#vendor li")].map((li, i) => `${i + 1}. ${li.textContent}`).join("\n");
+  try {
+    await navigator.clipboard.writeText(lines);
+    $("copy-vendor").textContent = "Copied";
+  } catch {
+    getSelection().selectAllChildren($("vendor"));
+    $("copy-vendor").textContent = "Selected. Press Ctrl+C to copy";
+  }
+});
+
 const REPLIES = {
-  no: ["Wrong, but it was not your fault", "A small AI model we tested gave the same answer from the same text."],
-  yes: ["Right, but nothing you were shown says so", "A small AI model we tested got the same text and answered “not found”."],
-  skip: ["Yes, it does", "A small AI model we tested got the text above and answered “not found”."],
+  no: ["Wrong, but it was not your fault", "An AI model we tested gave the same answer from the same text."],
+  yes: ["A lucky guess: nothing you were shown says so", "It is right, but an AI model we tested got the same text and answered “not found”."],
+  skip: ["Yes, it does", "An AI model we tested got only the text above and answered “not found”."],
 };
 for (const b of document.querySelectorAll("[data-answer]")) {
   b.addEventListener("click", () => {
     [$("verdict").textContent, $("because").textContent] = REPLIES[b.dataset.answer];
     $("reveal").hidden = false;
-    $("result").hidden = false;
-    b.parentElement.hidden = true;
-    render();
+    $("choices").hidden = true;
+    $("strip").hidden = false;
+    mascot($("hero-half"), "shocked");
+    $("half-says").textContent = "Nobody told me there was more.";
     $("reveal").focus({ preventScroll: true });
     $("reveal").scrollIntoView({ block: "nearest" });
   });

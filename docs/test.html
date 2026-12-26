@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Does your AI read to the end? A two-minute test | halfread</title>
+<meta name="description" content="Give your AI a made-up contract and 15 questions. Paste its answers and see which pages they came from.">
+<meta property="og:title" content="Does your AI read to the end?">
+<meta property="og:description" content="A two-minute test for any AI that takes documents. No code, no sign-up.">
+<meta property="og:image" content="https://adityakuranjekar.github.io/halfread/card.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav>
+  <a class="logo" href="./"><img src="icon.svg" alt="" width="26" height="32">halfread</a>
+  <a href="./">Be the AI</a><a href="./#developers">For developers</a><a href="./#results">Results</a>
+</nav>
+<main id="test">
+  <header>
+    <h1>Does your AI read to the end?</h1>
+    <p class="lede">Works with any AI that takes a file: ChatGPT, Claude, Gemini, Copilot, or your firm’s own tool. The contract is made up, so nothing private leaves your hands.</p>
+  </header>
+  <noscript><p>This test needs JavaScript. It makes the contract and marks the answers inside your browser.</p></noscript>
+  <ol class="steps">
+    <li>
+      <h2>Give it the contract</h2>
+      <fieldset><legend>How long?</legend>
+        <label><input type="radio" name="size" value="S"> 10 pages</label>
+        <label><input type="radio" name="size" value="L" checked> 100 pages</label>
+        <label><input type="radio" name="size" value="X"> 250 pages</label>
+      </fieldset>
+      <p class="row"><button type="button" class="main" id="download">Download the contract</button><span class="note" id="which" role="status"></span></p>
+      <p class="note">Attach the file in a new chat. Twelve facts are spread evenly from the first page to the last.</p>
+    </li>
+    <li>
+      <h2>Ask the questions</h2>
+      <p class="row"><button type="button" class="main" id="copy">Copy the 15 questions</button><span class="note" id="copied" role="status"></span></p>
+      <details><summary>Read them first</summary><pre id="prompt" tabindex="0" aria-label="The questions"></pre></details>
+    </li>
+    <li>
+      <h2>Paste what it said</h2>
+      <label for="reply">Its whole answer</label>
+      <textarea id="reply" rows="7" placeholder="HR-48213-L&#10;1. 4.2%&#10;2. not in the contract&#10;…"></textarea>
+      <p class="row"><button type="button" class="main" id="mark">Mark it</button><button type="button" id="example">Show an example instead</button></p>
+      <p id="trouble" role="alert" hidden></p>
+    </li>
+  </ol>
+  <section id="outcome" tabindex="-1" aria-labelledby="headline" hidden>
+    <p id="from" class="note" hidden></p>
+    <div class="headline"><div id="half"></div><div><h2 id="headline"></h2><p id="meaning"></p></div></div>
+    <p id="why" hidden></p>
+    <figure class="pages">
+      <div id="track" role="img"></div>
+      <figcaption><span>Page 1</span><span id="last"></span></figcaption>
+    </figure>
+    <p class="legend"><span class="key right">Right</span><span class="key denied">Said it isn’t there</span><span class="key wrong">Wrong answer</span><span class="key unsure">Said it can’t tell, or left blank</span></p>
+    <div class="scroll"><table><thead><tr><th scope="col">Page</th><th scope="col">Fact</th><th scope="col">In the contract</th><th scope="col">Your AI said</th></tr></thead><tbody id="rows"></tbody></table></div>
+    <p class="limit"><b>What this can’t tell you.</b> A miss can mean the AI was never shown that page, or that it was shown it and overlooked it. You have a reason to ask, not a proof. One good result on one document isn’t a guarantee either.</p>
+    <p class="row"><button type="button" class="main" id="share">Copy my result</button><button type="button" id="again">Test another AI</button><span class="note" id="shared" role="status"></span></p>
+  </section>
+</main>
+<footer><p>The contract is made and marked in your browser. Nothing you paste is sent anywhere.</p></footer>
+<script type="module" src="test.js"></script>
+</body>
+</html>

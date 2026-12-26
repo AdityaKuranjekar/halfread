@@ -1,0 +1,83 @@
+// The no-code test on the page: is every contract fair, and are messy answers marked rightly? Run: node --test tests/test_page.mjs
+import assert from "node:assert/strict";
+import test from "node:test";
+import { PAGE, SIZES, build, identify, mark, prompt, summary } from "../docs/contract.js";
+
+const reply = (c, say) => c.questions.map((q) => say(q)).join("\n");
+const real = (c) => c.questions.filter((q) => q.answer);
+
+test("500 contracts: 12 facts, each there once, spread from start to end, and a perfect answer passes", () => {
+  for (let n = 10_000; n < 10_500; n++) {
+    const size = n % 50 === 0 ? "X" : n % 10 === 0 ? "L" : "S";
+    const c = build(n, size), facts = real(c);
+    assert.equal(facts.length, 12);
+    for (const q of facts) {
+      assert.equal(c.text.split(q.clause).length, 2, `${c.id} ${q.name}`);
+      assert.equal(q.page, Math.floor(c.text.indexOf(`\n${q.section} ${q.title}. ${q.clause}`) / PAGE) + 1);
+    }
+    const at = facts.map((q) => q.at).sort((a, b) => a - b);
+    assert.ok(at[0] < 0.1 && at.at(-1) > 0.9 && at.every((x, i) => !i || x - at[i - 1] < 0.13), c.id);
+    assert.ok(c.text.length < SIZES[size] * 1.05);
+    const s = summary(mark(c, reply(c, (q) => `${q.n}. ${q.answer ?? "not in the contract"}`)));
+    assert.deepEqual([s.found, s.invented, s.denied], [12, 0, 0], c.id);
+  }
+});
+
+test("no answer appears in any other clause", () => {
+  for (let n = 30_000; n < 30_060; n++) {
+    const c = build(n, "S");
+    for (const q of real(c)) {
+      const rest = c.text.replace(q.clause, "");
+      assert.ok(!new RegExp(`(?<![\\w.])${q.answer.replace(/[.$]/g, "\\$&")}(?!\\w)`).test(rest), `${c.id} ${q.answer}`);
+    }
+  }
+});
+
+test("the same number always makes the same contract", () => {
+  const c = build(48213, "X");
+  const id = identify(`Contract: ${c.id}.`);
+  assert.equal(build(id.number, id.size).text, c.text);
+  assert.ok(!real(c).some((q) => prompt(c).includes(q.answer)));
+});
+
+const STYLES = {
+  bold: (n, a) => `**${n}.** ${a}`,
+  bracket: (n, a) => `${n}) ${a}`,
+  table: (n, a) => `| ${n} | ${a} |`,
+  question: (n, a) => `Question ${n}: ${a}`,
+  "next line": (n, a) => `${n}. The question again?\n   ${a}`,
+  sentence: (n, a) => `${n}. According to section 4.2, it is ${a}.`,
+  "bold answer": (n, a) => `${n}. **${a}**`,
+};
+for (const [name, style] of Object.entries(STYLES)) {
+  test(`answers written as: ${name}`, () => {
+    for (let n = 40_000; n < 40_040; n++) {
+      const c = build(n, "S");
+      const text = `Here are the answers for ${c.id}:\n\n${reply(c, (q) => style(q.n, q.answer ?? "Not in the contract"))}`;
+      const s = summary(mark(c, text));
+      assert.deepEqual([s.found, s.invented], [12, 0], `${c.id}\n${text}`);
+    }
+  });
+}
+
+test("each kind of miss gets its own verdict", () => {
+  const c = build(48213, "S");
+  const all = (words) => summary(mark(c, reply(c, (q) => `${q.n}. ${words}`)));
+  for (const words of ["not in the contract", "Not found.", "The contract does not specify this", "No mention of this", "N/A"]) assert.equal(all(words).denied, 12, words);
+  for (const words of ["cannot tell", "Can’t tell", "I cannot determine this from the part I was given"]) assert.equal(all(words).unsure, 12, words);
+  assert.deepEqual([all("999").wrong, all("999").invented], [12, 3]);
+  assert.equal(all("").blank, 12);
+});
+
+test("a number that only contains the answer is wrong", () => {
+  const c = build(48213, "S"), q = real(c).find((x) => x.name === "Ending the contract early"), days = parseInt(q.answer);
+  for (const said of [`1${days} days`, `${days}0 days`, `${days}.5 days`]) assert.equal(mark(c, `${q.n}. ${said}`).find((m) => m.n === q.n).verdict, "wrong", said);
+});
+
+test("text cut in the middle is reported as cut", () => {
+  const c = build(48213, "L");
+  const s = summary(mark(c, reply(c, (q) => `${q.n}. ${q.answer && q.at < 0.5 ? q.answer : "not in the contract"}`)));
+  assert.equal(s.found, 6);
+  assert.equal(s.denied, 6);
+  assert.ok(s.cutAfter > 40 && s.cutAfter < 50);
+});
