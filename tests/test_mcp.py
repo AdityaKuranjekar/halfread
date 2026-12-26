@@ -92,6 +92,15 @@ class Mcp(unittest.TestCase):
         self.assertNotIn("SILENT", out)
         self.assertIn("disk on fire", err)
 
+    def test_an_error_that_quotes_the_document_hands_over_nothing(self):
+        for mode in ("echo", "refuses"):
+            with self.subTest(mode):
+                self.note.unlink(missing_ok=True)
+                code, out, _, _ = self.run_it(mode)
+                self.assertEqual(code, 2, out)
+                self.assertNotIn("ok ", out)
+                self.assertNotIn("Northwind", out)
+
     def test_hanging_server_times_out(self):
         code, out, err, _ = self.run_it("hangs", "--timeout", "1")
         self.assertEqual((code, out), (2, ""))

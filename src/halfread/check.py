@@ -5,6 +5,7 @@ import inspect
 import json
 import re
 from dataclasses import dataclass
+from functools import lru_cache
 from typing import Any, Callable
 
 from .document import Document, build
@@ -25,11 +26,17 @@ REPEATED = re.compile(
     r"|match(es|_count): 2(?![\d.,])|\b(twice|more than once)\b|\b(first|one) of (2|two)\b"
     r"|\balso[ _](in|under|appears?|found|exists?|occurs?)\b"
     r"|\b(another|other|second|more)[ _](match|((section|clause) )?\d+\.\d)", re.I)
+# "If you see an error, contact support" is said whatever happened. What follows a condition is not a warning.
+CONDITION = re.compile(r"\b(if|in (case|the event)|should (you|there)|when(ever)? (you|there|an?)|(?-i:may|might))\b.*", re.I)
+MIGHT_HAPPEN = re.compile(r"\b(may|might|can|could) (occur|happen|arise)\b", re.I)
 # "1 of 3" or "1/3", but not part of a date such as 12/25/2026
 COUNT = re.compile(r"(?<![\d/])(\d[\d,]*) ?(?:of|/) ?(?!\d[\d,]*/)(\d[\d,]*)")
 
 
 def _is_notice(line: str, repeated: bool = False) -> bool:
+    if not (NOTICE.search(line) or (repeated and REPEATED.search(line)) or COUNT.search(line)):
+        return False  # the usual case, told apart quickly
+    line = " ".join(CONDITION.sub("", part) for part in re.split(r"(?<=[.!?;]) ", line) if not MIGHT_HAPPEN.search(part))
     if NOTICE.search(line) or (repeated and REPEATED.search(line)):
         return True
     number = lambda value: int(value.replace(",", ""))
@@ -50,30 +57,40 @@ def _squash(text: str) -> str:
     return " ".join(text.split())
 
 
+# Curly quotes, long dashes and soft hyphens, which readers often turn into plain ones
+PLAIN_MARKS = str.maketrans("\u2018\u2019\u201c\u201d\u2010\u2011\u2012\u2013\u2014\u2212", "''\"\"------", "\u00ad\ufeff\u200b")
+
+
 def _unmarked(text: str) -> str:
-    """Without bold, italic and code marks, which may sit around single words."""
-    return text.replace("*", "").replace("`", "")
+    """Without bold, italic and code marks, which may sit around single words, and with plain quotes and dashes."""
+    return text.replace("*", "").replace("`", "").translate(PLAIN_MARKS)
 
 
+@lru_cache(maxsize=1 << 17)  # the same lines are compared for every request
 def _plain(line: str) -> str:
     """Readers may drop the "#" of a heading or change its case, so compare without them."""
     return _squash(_unmarked(line).lstrip("# ")).casefold()
 
 
-def judge(document: Document, request: str, reply: str, long_document: bool = False) -> Result:
+def judge(document: Document, request: str, reply: str, long_document: bool = False,
+          boilerplate: frozenset[str] = frozenset()) -> Result:
+    """``boilerplate`` holds the lines this reader adds to every reply, which therefore warn of nothing."""
     wanted = document.answers[request]
     flat = _squash(_unmarked(reply))
     folded = flat.casefold()
     plain = {line: _plain(line) for line in document.lines}
-    handed = [line for line in document.lines if plain[line] in folded]
-    missing = [line for line in wanted if line not in handed]
+    whole_lines = {_plain(line) for line in reply.splitlines()}
+    handed = [line for line in document.lines if plain[line] in whole_lines or plain[line] in folded]
+    found = set(handed)
+    missing = [line for line in wanted if line not in found]
     size = lambda lines: sum(len(line) for line in lines)
 
     def result(verdict: str, detail: str) -> Result:
         return Result(request, verdict, size(handed), size(wanted), detail, long_document)
 
     if wanted and all(line in document.headings for line in missing):
-        extra = sum(line not in wanted for line in handed)
+        asked = set(wanted)
+        extra = sum(line not in asked for line in handed)
         if extra:
             return result(RIGHT, f"all of it, plus {extra} other lines")
         return result(RIGHT, "all the text, without its heading" if missing else "exactly what was asked for")
@@ -81,7 +98,8 @@ def judge(document: Document, request: str, reply: str, long_document: bool = Fa
         return result(TOLD, "no such section, and it returned nothing")
 
     copies = document.repeated.get(request, ())
-    notice = next(iter(_notices(document, reply, repeated=bool(copies))), None)
+    notices = _notices(document, reply, repeated=bool(copies))
+    notice = next((line for line in notices if line not in boilerplate), None)
     if notice:
         return result(TOLD, f"it says: {notice[:110]}")
     if not flat:
@@ -99,14 +117,17 @@ def judge(document: Document, request: str, reply: str, long_document: bool = Fa
 
 def _notices(document: Document, reply: str, repeated: bool) -> list[str]:
     """The warnings in a reply that are not the document's own words: the reader speaking."""
-    own = {_plain(line) for line in document.lines}
-    whole = _squash(document.text).casefold()
+    whole = _squash(_unmarked(document.text)).casefold()
+    own = None
     spoken = []
     for line in map(_squash, _unmarked(reply).splitlines()):
         # Only a line that reads like a warning matters. Testing that first keeps long replies fast.
         if not _is_notice(line, repeated):
             continue
         folded = _plain(line)
+        if folded in whole:  # the document's own words, and no more
+            continue
+        own = own or {_plain(x) for x in document.lines}
         for text in sorted((x for x in own if x in folded), key=len, reverse=True):
             line = re.sub(re.escape(text), "\n", line, flags=re.I)
         spoken += [part for part in map(_squash, line.split("\n")) if part and _plain(part) not in whole]
@@ -139,25 +160,64 @@ def as_text(reply: Any) -> str:
     return "\n".join(_flatten(reply))
 
 
-def _call(reader: Callable[[str, str], Any], source: str, request: str) -> str:
+def _joined(parts: list) -> Any:
+    """A stream of text chunks is one text, not a line each."""
+    for kind in (str, bytes):
+        if parts and all(isinstance(part, kind) for part in parts):
+            return kind().join(parts)
+    return parts
+
+
+async def _collect(reply):
+    if inspect.isasyncgen(reply):
+        return _joined([part async for part in reply])
+    return await reply
+
+
+def _call(reader: Callable[[str, str], Any], source: str, request: str) -> tuple[str, str]:
+    """(the reply, "") or ("", the name of the error). An error's message may quote the whole
+    document, as when open() is given the text, so it is never counted as handed over."""
     try:
         reply = reader(source, request)
-        if inspect.isawaitable(reply):
-            async def wait():
-                return await reply
-            reply = asyncio.run(wait())
-    except Exception as error:  # an error is a clear answer: the AI is told
-        return f"Error: {type(error).__name__}: {error}"
-    return as_text(reply)
+        if inspect.isawaitable(reply) or inspect.isasyncgen(reply):
+            reply = asyncio.run(_collect(reply))
+        elif inspect.isgenerator(reply):
+            reply = _joined(list(reply))
+        return as_text(reply), ""
+    except (Exception, SystemExit) as error:  # an error is a clear answer: the AI is told
+        return "", type(error).__name__
 
 
-def check(reader: Callable[[str, str], Any], markdown: bool = False, filler: int = 1500) -> list[Result]:
+def check(reader: Callable[[str, str], Any], markdown: bool = False, filler: int = 1500,
+          document: Document | None = None) -> list[Result]:
     """Ask ``reader(text, request)`` for known sections and compare every reply with the right answer.
 
     ``filler`` sets the length of the long document (about 60 characters a line).
+    ``document`` asks about your own text instead (see own.py).
     """
-    short, long = build(markdown), build(markdown, filler)
-    results = [judge(short, request, _call(reader, short.text, request)) for request in short.answers]
-    for request in ("all", "ARTICLE I", "Section 9.07"):
-        results.append(judge(long, request, _call(reader, long.text, request), long_document=True))
+    if document:
+        asked = [(document, request, False) for request in document.answers]
+    else:
+        short, long = build(markdown), build(markdown, filler)
+        asked = [(short, request, False) for request in short.answers]
+        asked += [(long, request, True) for request in ("all", "ARTICLE I", "Section 9.07")]
+    replies, results = [], []
+    for doc, request, is_long in asked:
+        reply, error = _call(reader, doc.text, request)
+        replies.append(reply)
+        if error:
+            wanted = sum(map(len, doc.answers[request]))
+            results.append(Result(request, TOLD, 0, wanted, f"it raised {error}", is_long))
+        else:
+            results.append(judge(doc, request, reply, is_long))
+
+    # A line in every reply that holds text, complete ones included, says nothing about any of them
+    texts = [i for i, result in enumerate(results) if result.handed]
+    verdicts = {results[i].verdict for i in texts}  # only a "told" can change
+    if len(texts) > 1 and {RIGHT, TOLD} <= verdicts:
+        common = frozenset.intersection(*(frozenset(_notices(asked[i][0], replies[i], True)) for i in texts))
+        if common:
+            for i, (doc, request, is_long) in enumerate(asked):
+                if results[i].verdict == TOLD and replies[i]:
+                    results[i] = judge(doc, request, replies[i], is_long, common)
     return results

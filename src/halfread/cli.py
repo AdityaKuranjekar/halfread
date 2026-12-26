@@ -11,6 +11,7 @@ from pathlib import Path
 
 from .check import RIGHT, SILENT, check
 from .mcp import McpFailure, McpReader, parse_args
+from .own import Unclear, read_document
 
 LABEL = {"right": "ok     ", "told": "told   ", "silent": "SILENT "}
 
@@ -60,13 +61,28 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--timeout", type=float, default=60, help="with --mcp: seconds to wait for each answer")
     p.add_argument("--path", action="store_true", help="call function(file_path, request) instead")
     p.add_argument("--markdown", action="store_true", help="use # headings in the test document")
+    p.add_argument("--document", metavar="FILE",
+                   help="ask about sections of your own UTF-8 .txt or .md file, not the built-in contract")
     p.add_argument("--json", action="store_true", help="print the results as JSON")
     args = p.parse_args(argv)
 
     if bool(args.reader) == bool(args.mcp):
         p.error("give either a reader function or --mcp")
+    for stream in (sys.stdout, sys.stderr):  # a console that cannot show a character must not end with 1
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(errors="replace")
     suffix = ".md" if args.markdown else ".txt"
-    mcp = None
+    document = mcp = None
+    if args.document:
+        try:
+            document, certain, skipped = read_document(args.document)
+        except Unclear as reason:
+            print(f"halfread: {reason}", file=sys.stderr)
+            return 2
+        if args.document.lower().endswith((".md", ".markdown")):
+            suffix = ".md"
+        print(f"halfread: {certain} sections of {args.document} have a certain start and end, asking for "
+              f"{len(document.answers) - 2} of them; {skipped} headings were skipped.", file=sys.stderr)
     if args.mcp:
         if not args.tool or args.path:
             p.error("--mcp needs --tool, and does not use --path")
@@ -74,7 +90,7 @@ def main(argv: list[str] | None = None) -> int:
             print("halfread: no --arg holds {request}, so the tool gets the same call for every section.", file=sys.stderr)
         try:
             with McpReader(args.mcp, args.tool, parse_args(args.arg), suffix, args.timeout) as mcp:
-                results = check(mcp, markdown=args.markdown)
+                results = check(mcp, markdown=args.markdown, document=document)
         except McpFailure as error:
             print(f"halfread: {error}", file=sys.stderr)
             return 2
@@ -89,7 +105,7 @@ def main(argv: list[str] | None = None) -> int:
             return 2
         if args.path:
             reader = from_path(reader, suffix)
-        results = check(reader, markdown=args.markdown)
+        results = check(reader, markdown=args.markdown, document=document)
     silent = sum(r.verdict == SILENT for r in results)
     if args.json:
         print(json.dumps([asdict(r) for r in results], indent=2))
@@ -104,6 +120,9 @@ def main(argv: list[str] | None = None) -> int:
             print("halfread: not one request got the right text, so this is not a pass. Check the tool name and "
                   "the --arg values, and add --markdown if the tool needs # headings." + first, file=sys.stderr)
             return 2
+        raised = sorted({r.detail[10:] for r in results if r.detail.startswith("it raised ")})
+        if all(r.detail.startswith("it raised ") for r in results):
+            print(f"halfread: every call raised an error ({', '.join(raised)}).", file=sys.stderr)
         print("halfread: not one request got the right text, so this is not a pass. Is the function called as "
               "function(text, request)? Use --path if it takes a file path, --markdown if it needs # headings.",
               file=sys.stderr)
