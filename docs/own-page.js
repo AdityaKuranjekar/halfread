@@ -1,9 +1,10 @@
-import { plant, ask, check } from "./own.js";
+import { plant, ask, check, find, mainWords } from "./own.js";
 import { toDocx, fromDocx } from "./docx.js";
 import { mascot } from "./mascot.js";
 
 const $ = (id) => document.getElementById(id);
 let planted = null, original = "", name = "document";
+let loaded = "", unlisted = null, places = []; // for the search box, which needs no test first
 
 function say(id, words) {
   $(id).textContent = words;
@@ -18,6 +19,11 @@ function save(data, type, ending) {
 }
 function use(text, title) {
   say("trouble", "");
+  loaded = text.trim() ? text : "";
+  unlisted = null;
+  $("find").hidden = !loaded;
+  $("find").reset();
+  clearSearch();
   $("outcome").hidden = true;
   try {
     planted = plant(text, crypto.getRandomValues(new Uint32Array(1))[0]);
@@ -57,6 +63,67 @@ $("copy").addEventListener("click", async () => {
   }
 });
 
+function clearSearch() {
+  places = [];
+  $("found").textContent = "";
+  $("others").replaceChildren();
+  $("hits").replaceChildren();
+  $("more").hidden = true;
+}
+// The nearest reading mark before a place. It is only mentioned once an answer has been checked.
+function markNote(at) {
+  if (!unlisted) return "";
+  const mark = planted.marks.findLast((m) => m.at <= at);
+  return mark ? ` The reading mark just before it was ${unlisted.has(mark.code) ? "not " : ""}in the answer you pasted.` : "";
+}
+function showPlaces(count) {
+  $("hits").append(...places.slice($("hits").children.length, count).map((p) => {
+    const li = document.createElement("li"), where = document.createElement("span"), words = document.createElement("mark");
+    const percent = Math.round(p.at * 100);
+    where.className = "note";
+    where.textContent = (percent < 1 ? "At the very start." : `About ${percent}% of the way through.`) + markNote(p.at);
+    words.textContent = p.match;
+    li.append(where, document.createElement("br"), `…${p.before}`, words, `${p.after}…`);
+    return li;
+  }));
+  $("more").hidden = $("hits").children.length >= places.length;
+}
+function suggest(intro, words) {
+  if (!words.length) return;
+  $("others").replaceChildren(intro, ...words.map((word) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = word;
+    button.addEventListener("click", () => {
+      $("missing").value = word;
+      search();
+      $("missing").focus();
+    });
+    return button;
+  }));
+}
+function search() {
+  clearSearch();
+  const query = $("missing").value.trim();
+  if (!query) return void ($("found").textContent = "Type a word or a short phrase first.");
+  const r = find(loaded, query);
+  if (r.total) {
+    places = r.places;
+    $("found").textContent = `“${query}” is in your document ${r.total === 1 ? "once" : `${r.total.toLocaleString("en-US")} times`}. Read around each place yourself.`;
+    return showPlaces(5);
+  }
+  $("found").textContent = `${/\s/.test(query) ? "The words" : "The word"} “${query}” ${/\s/.test(query) ? "are" : "is"} not in the text read from your document. The idea may be written in different words.`
+    + (r.inside.length ? " These letters occur only inside other words." : "")
+    + " Headers and footnotes of a Word file are not searched.";
+  if (r.inside.length) suggest("Search for:", r.inside);
+  else suggest("One word at a time:", mainWords(query));
+}
+$("find").addEventListener("submit", (event) => {
+  event.preventDefault();
+  search();
+});
+$("more").addEventListener("click", () => showPlaces($("hits").children.length + 50));
+
 $("mark").addEventListener("click", () => {
   const reply = $("reply").value;
   $("outcome").hidden = true;
@@ -92,6 +159,8 @@ $("mark").addEventListener("click", () => {
   }));
   $("look").hidden = !r.missed.length || r.missed.length === all;
   $("outcome").hidden = false;
+  unlisted = missed;
+  if (places.length) search();
   $("outcome").focus({ preventScroll: true });
   $("outcome").scrollIntoView({ block: "start" });
 });

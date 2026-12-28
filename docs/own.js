@@ -172,3 +172,61 @@ export function check(planted, reply) {
   const cut = last && missed.length >= 2 && missed.every((m) => m.at > last.at);
   return { found, missed, invented, lastFoundAt: last ? last.at : null, cutAfter: cut ? { at: last.at, page: last.page } : null };
 }
+
+// ---- Looking for words the AI said are missing. It says where the words are, never what the document means.
+
+// Scripts written without spaces between words, where a whole-word rule would find nothing
+const UNSPACED = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}]/u;
+const WORD = String.raw`[\p{L}\p{M}\p{N}]`;
+const SMALL = new Set("a an and any are as at be been by can do does for from has have how if in is it its may my no not of on or our shall should that the their there these this to was we what when where which who will with would you your".split(" "));
+const AROUND = 90;
+
+const trim = (query) => query.normalize("NFC").trim().replace(/[.,;:?!]+$/, "").replace(/^(["“„'‘])([\s\S]*)(["”'’])$/, "$2").trim();
+
+/** The words of a phrase that are worth searching one at a time. Empty for a single word. */
+export function mainWords(query) {
+  const words = trim(query).split(/\s+/).map((w) => w.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{M}\p{N}]+$/gu, "")).filter((w) => w && !SMALL.has(w.toLowerCase()));
+  return trim(query).split(/\s+/).length > 1 ? [...new Set(words)] : [];
+}
+
+/**
+ * Where the words are: { total, places: [{ before, match, after, at }], inside }. `at` is from 0 to 1.
+ * Whole words only. When there are none, `inside` names the longer words that hold the same letters.
+ */
+export function find(text, query) {
+  const words = trim(query);
+  if (!words) return { total: 0, places: [], inside: [] };
+  text = text.normalize("NFC");
+  const body = words.replace(/[\\^$.*+?()[\]{}|]/g, "\\$&")
+    .replace(/['‘’‚‛′]/g, "['‘’‚‛′]")
+    .replace(/["“”„‟″]/g, '["“”„‟″]')
+    .replace(/[-‐‑]/g, "[-‐‑]")
+    .replace(/\s+/g, "\\s+");
+  const edge = (c) => new RegExp(WORD, "u").test(c) && !UNSPACED.test(c);
+  const first = words[0], last = words.at(-1);
+  const whole = (edge(first) ? `(?<!${WORD})` : "") + (/\p{N}/u.test(first) ? String.raw`(?<!\p{N}[.,])` : "")
+    + body
+    + (/\p{N}/u.test(last) ? String.raw`(?![.,]\p{N})` : "") + (edge(last) ? `(?!${WORD})` : "");
+
+  const places = [...text.matchAll(new RegExp(whole, "giu"))].map((m) => {
+    const end = m.index + m[0].length;
+    let before = text.slice(Math.max(0, m.index - AROUND), m.index).replace(/\s+/g, " ");
+    let after = text.slice(end, end + AROUND).replace(/\s+/g, " ");
+    // no half words at the cut ends
+    if (m.index > AROUND) before = before.replace(/^\S* /, "");
+    if (end + AROUND < text.length) after = after.replace(/ \S*$/, "");
+    return { before: before.trimStart(), match: m[0].replace(/\s+/g, " "), after: after.trimEnd(), at: m.index / text.length };
+  });
+
+  const inside = new Set();
+  if (!places.length) {
+    const left = new RegExp(`${WORD}*$`, "u"), right = new RegExp(`^${WORD}*`, "u");
+    for (const m of text.matchAll(new RegExp(body, "giu"))) {
+      const end = m.index + m[0].length;
+      const word = left.exec(text.slice(Math.max(0, m.index - 30), m.index))[0] + m[0] + right.exec(text.slice(end, end + 30))[0];
+      if (word.length > m[0].length) inside.add(word.toLowerCase());
+      if (inside.size === 6) break;
+    }
+  }
+  return { total: places.length, places, inside: [...inside] };
+}

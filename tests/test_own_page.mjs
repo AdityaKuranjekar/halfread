@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { deflateRawSync, crc32 } from "node:zlib";
 import { build } from "../docs/contract.js";
-import { plant, ask, check, clean, PAGE } from "../docs/own.js";
+import { plant, ask, check, clean, find, mainWords, PAGE } from "../docs/own.js";
 import { toDocx, fromDocx, LIMITS } from "../docs/docx.js";
 
 const sentence = "The depot manager records each pallet before the morning shift begins. ";
@@ -150,6 +150,64 @@ test("2 MB is quick", () => {
   const p = plant(DOCUMENTS.twoMegabytes, 1);
   check(p, list(p));
   assert.ok(DOCUMENTS.twoMegabytes.length > 1_900_000);
+  assert.ok(performance.now() - start < 1500);
+});
+
+// ---- looking for the words the AI said are missing
+
+test("find: without caring about case, line breaks, spaces or the shape of quotes", () => {
+  const text = "The fee is fixed. PRICE\r\n   Increase\u00a0notices are \u201cbinding\u201d; the buyer\u2019s copy counts.";
+  assert.equal(find(text, "price increase").total, 1);
+  assert.equal(find(text, "  Price   INCREASE. ").total, 1);
+  assert.equal(find(text, '"binding"').total, 1);
+  assert.equal(find(text, "\u201cprice increase\u201d").total, 1);
+  assert.equal(find(text, "buyer's copy").total, 1);
+  assert.equal(find("Cafe\u0301 rules.", "caf\u00e9").total, 1);
+  assert.equal(find("A non\u2011compete term.", "non-compete").total, 1);
+  assert.equal(find("Why (a+b)* ?", "(a+b)*").total, 1);
+});
+
+test("find: whole words, so all does not match shall", () => {
+  const r = find("The Supplier shall deliver. Shall it? Overall, yes.", "all");
+  assert.equal(r.total, 0);
+  assert.deepEqual(r.places, []);
+  assert.deepEqual(r.inside, ["shall", "overall"]);
+  assert.equal(find("All of it, all-in, (all).", "all").total, 3);
+  assert.deepEqual(find("All of it shall go.", "all").inside, []);
+  assert.equal(find("It costs 1,500 or 2.5 units.", "500").total, 0);
+  assert.equal(find("It costs 1,500 or 2.5 units.", "5").total, 0);
+  assert.equal(find("It costs 500, not 5.", "5").total, 1);
+  assert.equal(find(DOCUMENTS.chinese, "托盘").total, 400);
+});
+
+test("find: the place and the text around it", () => {
+  const text = "a ".repeat(310) + "audit right" + " b".repeat(189);
+  const [place] = find(text, "Audit").places;
+  assert.equal(place.match, "audit");
+  assert.equal(place.at, 620 / text.length);
+  assert.ok(place.before.endsWith("a a ") && place.after.startsWith(" right b"));
+  assert.ok(place.before.length <= 90 && place.after.length <= 90);
+  const [only] = find("\n\naudit", "audit").places;
+  assert.deepEqual([only.before, only.match, only.after], ["", "audit", ""]);
+});
+
+test("find: price increase against raise its prices", () => {
+  const text = "The Supplier may raise its prices once a year.";
+  assert.equal(find(text, "price increase").total, 0);
+  assert.deepEqual(mainWords("price increase"), ["price", "increase"]);
+  assert.deepEqual(find(text, "price").inside, ["prices"]);
+  assert.equal(find(text, "prices").total, 1);
+  assert.deepEqual(mainWords("The right of the buyer to an audit?"), ["right", "buyer", "audit"]);
+  assert.deepEqual(mainWords("audit"), []);
+  assert.deepEqual(find(text, "   ").places, []);
+  assert.equal(find(text, "?").total, 0);
+});
+
+test("find: 2 MB is quick", () => {
+  const start = performance.now();
+  assert.equal(find(DOCUMENTS.twoMegabytes, "pallet").total, 27000);
+  assert.equal(find(DOCUMENTS.twoMegabytes, "all").total, 0);
+  find(DOCUMENTS.twoMegabytes, "price increase");
   assert.ok(performance.now() - start < 1500);
 });
 
