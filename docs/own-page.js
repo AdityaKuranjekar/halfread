@@ -22,6 +22,7 @@ function use(text, title) {
   loaded = text.trim() ? text : "";
   unlisted = null;
   $("find").hidden = !loaded;
+  $("wait").hidden = !!loaded;
   $("find").reset();
   clearSearch();
   $("outcome").hidden = true;

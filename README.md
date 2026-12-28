@@ -2,7 +2,7 @@
 
 [![test](https://github.com/AdityaKuranjekar/halfread/actions/workflows/test.yml/badge.svg)](https://github.com/AdityaKuranjekar/halfread/actions/workflows/test.yml)
 
-**Checks whether a document tool hands an AI everything it asked for, or only part of it with no warning. For the AI you use, it shows which pages its answers came from.**
+**Checks whether a document tool hands an AI everything it asked for, or only part of it with no warning. For the AI you use, it shows which facts it found, and what page each one is on.**
 
 [![Be the AI: you get one clause, answer, and see what you were never shown. Then a real AI run that said "not in the contract" about page 94.](docs/demo.gif)](https://adityakuranjekar.github.io/halfread/)
 
@@ -16,7 +16,7 @@
 | You are | Start here |
 |---|---|
 | Curious | **[Be the AI for 20 seconds](https://adityakuranjekar.github.io/halfread/)**: you get exactly what the AI got, and one question to answer |
-| Using an AI to read documents | **[Test the AI you use](https://adityakuranjekar.github.io/halfread/test.html)**: give it our made-up contract, paste its answers, see which pages they came from. Or [use your own document](https://adityakuranjekar.github.io/halfread/own.html). No code, no sign-up |
+| Using an AI to read documents | **[Test the AI you use](https://adityakuranjekar.github.io/halfread/test.html)**: give it our made-up contract, paste its answers, see which facts it found and which it missed. Or [use your own document](https://adityakuranjekar.github.io/halfread/own.html). No code, no sign-up |
 | Building a tool that reads documents | [Check your own reader](#check-your-own-reader) with one command, on our contract or [yours](#check-with-your-own-document) |
 
 ## How it goes wrong

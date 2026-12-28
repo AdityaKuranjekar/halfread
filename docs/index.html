@@ -12,6 +12,7 @@
 <meta property="og:image" content="https://adityakuranjekar.github.io/halfread/card.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="data.js" as="script">
 <link rel="preload" href="serif.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face{font-family:Serif4;src:url(serif.woff2) format("woff2");font-weight:400 700;font-display:swap}
@@ -52,6 +53,7 @@ p{text-wrap:pretty}
 .doc p{position:relative;margin:0 0 17px}
 .doc p.num{text-indent:-2.6em;padding-left:2.6em}
 .doc p.num i{font-style:normal;display:inline-block;width:2.6em;text-indent:0;font-variant-numeric:lining-nums}
+#first{margin-top:150px}
 .doc h3{font:700 17px/34px var(--serif);letter-spacing:.09em;margin:6px 0 14px}
 .doc .hid{color:transparent;user-select:none}
 .doc .pagefoot{display:block;font:13px/34px var(--mono);color:var(--grey);text-align:center;text-indent:0;white-space:nowrap;overflow:hidden}
@@ -252,7 +254,7 @@ footer p{color:var(--grey)}
   <h1>You&rsquo;re the AI.</h1>
   <p>Someone asked for the whole contract. Here&rsquo;s the part you were handed.</p>
  </div>
- <div class="win" id="win" role="region" aria-label="A real contract, mostly blacked out"><div class="doc" id="doc"></div></div>
+ <div class="win" id="win" role="region" aria-label="A real contract, mostly blacked out"><div class="doc" id="doc"><p class="num" id="first"><i>2.1</i>LICENSOR shall make a first delivery of Content to plan_b within 14 days after the signing of this Agreement unless separately agreed between the Parties.</p></div></div>
  <div class="side">
   <div class="ask">
    <h2>Does the contract let one company check the other&rsquo;s books?</h2>
@@ -285,7 +287,7 @@ footer p{color:var(--grey)}
 <section class="when" id="when">
  <h2>When would I use this?</h2>
  <div class="cols">
-  <p>Your AI says something isn&rsquo;t in a long contract or report, and you&rsquo;re about to repeat that to someone. Look first. Open your Word or text file here, type what it said was missing, and see if those words are in there. The file stays in your browser.</p>
+  <p>Your AI says something isn&rsquo;t in a long contract or report, and you&rsquo;re about to repeat that to someone. Look first. On the next page, open your Word or text file (no PDFs yet), type what it said was missing, and see if those words are in there. The file stays in your browser.</p>
   <p><a class="btn solid" href="own.html">Check my document</a></p>
  </div>
 </section>
@@ -325,7 +327,7 @@ footer p{color:var(--grey)}
   <button type="button" class="switch" id="fix" role="switch" aria-checked="false"><i aria-hidden="true"></i>Show it with our fix</button></div>
   <div><svg class="tally" id="t1" role="img" aria-label="100 tally strokes, 87 of them marked"></svg></div>
  </div>
- <p class="honest">Our fix was not shown to make the tool&rsquo;s final reports better.</p>
+ <p class="honest">We haven&rsquo;t shown that our fix makes the tool&rsquo;s final reports better.</p>
  <div class="row">
   <div><span class="n">6 <small>of 6</small></span><p>chats with a small AI on our own computer ran out of room, silently dropped the contract, then said &ldquo;not in the contract&rdquo;. With more room it found all 72 facts.</p></div>
   <div><svg class="tally" id="t2" role="img" aria-label="Six chats, all six struck through"></svg></div>
@@ -388,7 +390,8 @@ function hand(text,{sw=1.45,px=0,center=false}={}){
  return `<svg class="hand" viewBox="-1 -1 ${W+1} ${H+3}" ${px?`width="${W*px}"`:''} style="stroke-width:${sw}" role="img" aria-label="${text.replace(/\//g,' ').toLowerCase()}">${paths}</svg>`}
 document.querySelectorAll('[data-hand]').forEach(e=>e.innerHTML=hand(e.dataset.hand,{sw:+e.dataset.sw||1.4}));
 
-/* ---- the contract ---- */
+/* ---- the contract ---- the clause in the HTML shows until this runs */
+$('#first').remove();
 const doc=$('#doc'),win=$('#win'),hero=$('#hero');
 const tidy=s=>s.replace(/\s+/g,' ').trim();
 const T=C.text, at=s=>T.indexOf(s);

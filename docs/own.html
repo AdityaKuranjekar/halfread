@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>How much of your document does your AI see? | halfread</title>
-<meta name="description" content="Add reading marks to a copy of your own document, give it to your AI, and see which parts it reports.">
-<meta property="og:title" content="How much of your document does your AI see?">
-<meta property="og:description" content="Add marks to a copy of your own document and see which ones your AI reports. No code, no sign-up.">
+<title>Is it really not in your document? | halfread</title>
+<meta name="description" content="Your AI says something isn’t in your document. Look for the words yourself, then see which parts of the document your AI misses.">
+<meta property="og:title" content="Is it really not in your document?">
+<meta property="og:description" content="Look for the words your AI said were missing, then test which parts of the file it misses. No code, no sign-up.">
 <meta property="og:image" content="https://adityakuranjekar.github.io/halfread/card.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -20,22 +20,24 @@
 </nav>
 <main id="test">
   <header>
-    <h1>How much of your document does your AI see?</h1>
-    <p class="lede">We put up to 12 small marks in a copy of your document, from start to end. Your AI lists the marks it can see. The ones it doesn’t list show you where to look.</p>
+    <h1>Is it really not in your document?</h1>
+    <p class="lede">Open the file and look for the words your AI said were missing. After that, you can test which parts of the file your AI misses.</p>
   </header>
   <noscript><p>This test needs JavaScript. It marks your document inside your browser.</p></noscript>
   <ol class="steps">
     <li>
       <h2>Choose your document</h2>
-      <p class="note">It is marked inside your browser and never sent to us. You will give the marked copy to your AI, so use one you are allowed to share with it.</p>
+      <p class="note">It is opened inside your browser and never sent to us.</p>
       <label for="file">Word (.docx) or text file</label>
       <input type="file" id="file" accept=".docx,.txt,.md">
       <details><summary>Or paste the text</summary><label for="source">Document text</label><textarea id="source" rows="7"></textarea><p class="row"><button type="button" id="use">Use this text</button></p></details>
       <p id="trouble" role="alert" hidden></p>
-      <p class="row" id="ready" hidden><button type="button" class="main" id="word">Download the marked copy (Word)</button><button type="button" id="txt">As plain text</button></p>
-      <p class="note" id="which" role="status"></p>
+    </li>
+    <li>
+      <h2>What did your AI say is missing?</h2>
+      <p class="note" id="wait">Choose a document first.</p>
       <form id="find" hidden>
-        <label for="missing">What did your AI say is missing?</label>
+        <label for="missing">A word or a short phrase</label>
         <p class="row"><input type="search" id="missing" maxlength="100" placeholder="price increase" autocomplete="off" enterkeyhint="search"><button type="submit" class="main">Look for these words</button></p>
         <p id="found" role="status"></p>
         <p class="row" id="others"></p>
@@ -44,7 +46,10 @@
       </form>
     </li>
     <li>
-      <h2>Ask your AI for the marks</h2>
+      <h2>Which parts does your AI miss?</h2>
+      <p>We put up to 12 small marks in a copy of your document, from start to end. Give your AI that copy and ask which marks it sees. Use a document you are allowed to share with it.</p>
+      <p class="row" id="ready" hidden><button type="button" class="main" id="word">Download the marked copy (Word)</button><button type="button" id="txt">As plain text</button></p>
+      <p class="note" id="which" role="status"></p>
       <p class="row"><button type="button" class="main" id="copy" disabled>Copy the question</button><span class="note" id="copied" role="status"></span></p>
       <details><summary>Read it first</summary><pre id="prompt" tabindex="0" aria-label="The question"></pre></details>
     </li>
