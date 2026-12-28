@@ -51,6 +51,7 @@ GENUINE = (
     "... 9000 characters remaining", "The rest was cut off.", "This is a partial result.",
     "For more, call read with part=2.", "Continue from offset 5000.", "No match for that request.",
     "Warning: the reply was cut at 5000 characters. It may be incomplete.",
+    "no matching section", "status: section_not_found",
 )
 CONDITIONAL = (
     "If you see an error, contact support.", "In case of error, contact the desk.", "Results may be truncated.",

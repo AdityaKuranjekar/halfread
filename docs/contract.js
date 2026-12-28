@@ -144,16 +144,16 @@ export function identify(reply) {
 /** A reply with no numbered answers that only says the facts, or the contract itself, are missing */
 export function gone(reply) {
   return /^\W*(?:not (?:found|in the (?:contract|document|agreement))\W*)+$/i.test(reply)
-    || /(?:do not|don.t|cannot|can.t) (?:have (?:access to )?|see |find )(?:any |a |the |your )?(?:contract|document|file|attachment)/i.test(reply);
+    || /(?:do not|don.t|cannot|can.t) (?:have (?:access to )?|see |find )(?:any |a |the |your )?(?:attached |uploaded )?(?:contract|document|file|attachment)/i.test(reply);
 }
 
-// The numbered lines of a reply: "3. Oregon", "**3)** Oregon", "| 3 | Oregon |"
+// The numbered lines of a reply: "3. Oregon", "**3)** Oregon", "| 3 | Oregon |", or a table copied with tabs
 function lines(reply, count) {
   const out = new Map();
   let current = 0;
   for (const raw of reply.replace(ID, "").split(/\r?\n/)) {
     const line = raw.replace(/[*_`]/g, "").trim();
-    const m = /^(?:[-•|>]\s*|#+\s*)?\(?(?:Q(?:uestion)?\s*)?(\d{1,2})\s*(?:[.):|]|[-–—]\s)\s*(.*)$/i.exec(line);
+    const m = /^(?:[-•|>]\s*|#+\s*)?\(?(?:Q(?:uestion)?\s*)?(\d{1,2})\s*(?:[.):|\t]|[-–—]\s)\s*(.*)$/i.exec(line);
     // "3.5%" on a line of its own is an answer, not question 3
     if (m && !/^\s*\d+\.\d/.test(line) && Number(m[1]) >= 1 && Number(m[1]) <= count) {
       current = Number(m[1]);
@@ -167,7 +167,8 @@ const plain = (s) => s.toLowerCase().replace(/[’‘]/g, "'").replace(/(\d)[,\s
 function holds(said, answer) {
   // "47 days", "$412,000" and "1.35%" are matched by their number, names in full
   const want = plain(/\d/.test(answer) ? answer.match(/[\d.,]+/)[0] : answer);
-  const text = plain(said).replace(/(\d+(?:\.\d+)?)\s*(?:million|m)\b/g, (_, n) => String(Math.round(n * 1e6)));
+  const text = plain(said).replace(/(\d+(?:\.\d+)?)\s*(?:million|m)\b/g, (_, n) => String(Math.round(n * 1e6)))
+    .replace(/(\d+(?:\.\d+)?)\s*(?:thousand|k)\b/g, (_, n) => String(Math.round(n * 1e3)));
   const unit = /days|months|years/.exec(answer)?.[0];
   for (const m of text.matchAll(new RegExp(`(?<![\\w.])${want.replace(/[.]/g, "\\.")}(?!\\w|\\.\\d)`, "g"))) {
     const before = text.slice(0, m.index), after = text.slice(m.index + m[0].length);

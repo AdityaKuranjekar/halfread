@@ -14,7 +14,7 @@ RIGHT, TOLD, SILENT = "right", "told", "silent"
 
 # Words a reader uses when it tells the caller that something is missing or was cut
 NOTICE = re.compile(
-    r"not found|not available|not present|does ?n.t exist|does not exist|out of range|ambiguous|did you mean|closest"
+    r"not[ _]found|\bno matching \w+|not available|not present|does ?n.t exist|does not exist|out of range|ambiguous|did you mean|closest"
     r"|\bno (such|sections?|clauses?|articles?|headings?|match(es)?|results?|pages?|part)\b"
     r"|(cannot|can.t|could ?n.t|could not|unable to) (find|locate|read|open|match|resolve)"
     r"|\berror\b|\binvalid\b|\bunknown\b|truncated|\bcut (at|off|to)\b|\b(partial|incomplete)\b"
@@ -150,11 +150,14 @@ def _template(line: str, request: str) -> str:
 
 
 def _flatten(value: Any, key: str = "") -> list[str]:
-    """Structured replies as lines. Fields that are empty, false or 0 say nothing, so "truncated": false is dropped."""
+    """Structured replies as lines. Fields that are empty, false or 0 say nothing, so "truncated": false is dropped.
+    "complete": false is the exception: it is a warning."""
     if isinstance(value, dict):
         return [line for k, v in value.items() for line in _flatten(v, str(k))]
     if isinstance(value, (list, tuple)):
         return [line for v in value for line in _flatten(v, key)]
+    if value is False and re.sub(r"[_-]", "", key).casefold() in ("complete", "iscomplete"):
+        return ["incomplete"]
     if value is None or value is False or value == 0 or value == "":
         return []
     if isinstance(value, str):

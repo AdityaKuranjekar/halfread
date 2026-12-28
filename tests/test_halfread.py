@@ -69,13 +69,14 @@ class Check(unittest.TestCase):
 
     def test_field_that_says_nothing_is_not_a_warning(self):
         cut = build().text[:200]
-        for field in ({"truncated": False}, {"error": None}, {"error_count": 0}, {"missing": []}):
+        for field in ({"truncated": False}, {"error": None}, {"error_count": 0}, {"missing": []}, {"complete": True}):
             self.assertEqual(self.verdict({"text": cut, **field}), "silent", field)
             self.assertEqual(self.verdict(json.dumps({"text": cut, **field})), "silent", field)
 
     def test_field_that_warns(self):
         cut = build().text[:200]
-        for field in ({"truncated": True}, {"has_more": True}, {"next_page": 2}, {"error": "file ended early"}):
+        for field in ({"truncated": True}, {"has_more": True}, {"next_page": 2}, {"error": "file ended early"},
+                      {"complete": False}, {"isComplete": False}, {"status": "not_found"}):
             self.assertEqual(self.verdict({"text": cut, **field}), "told", field)
 
     def test_phrases_that_warn(self):

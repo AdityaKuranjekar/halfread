@@ -44,6 +44,7 @@ const STYLES = {
   bold: (n, a) => `**${n}.** ${a}`,
   bracket: (n, a) => `${n}) ${a}`,
   table: (n, a) => `| ${n} | ${a} |`,
+  "table copied with tabs": (n, a) => `${n}\t${a}`,
   question: (n, a) => `Question ${n}: ${a}`,
   "next line": (n, a) => `${n}. The question again?\n   ${a}`,
   sentence: (n, a) => `${n}. According to section 4.2, it is ${a}.`,
@@ -107,6 +108,12 @@ test("text cut in the middle is reported as cut", () => {
 });
 
 test("a reply that only says the contract is missing is told apart from a pasting mistake", () => {
-  for (const reply of ["not in the contract", "not in the contract\nnot in the contract", "Not found.", "I do not have access to any contract or previous messages.", "I don’t see a document here."]) assert.ok(gone(reply), reply);
+  for (const reply of ["not in the contract", "not in the contract\nnot in the contract", "Not found.", "I do not have access to any contract or previous messages.", "I don’t see a document here.", "I don’t see any attached contract."]) assert.ok(gone(reply), reply);
   for (const reply of ["Here are the answers.", "The notice period is not in the contract, but Oregon is.", ""]) assert.ok(!gone(reply), reply);
+});
+
+test("an amount may be written with k or thousand", () => {
+  const c = build(48213, "S"), q = real(c).find((x) => /^\$\d+,000$/.test(x.answer)), k = q.answer.slice(1, -4);
+  for (const said of [`$${k}k`, `USD ${k}K`, `${k} thousand dollars`]) assert.equal(mark(c, `${q.n}. ${said}`).find((m) => m.n === q.n).verdict, "right", said);
+  assert.equal(mark(c, `${q.n}. $${k}9k`).find((m) => m.n === q.n).verdict, "wrong");
 });

@@ -154,7 +154,7 @@ $("mark").addEventListener("click", () => {
     const line = planted.marks.find((x) => x.code === m.code).line;
     const after = planted.text.slice(planted.text.indexOf(line) + line.length).trim().replace(/\s+/g, " ").slice(0, 90);
     const li = document.createElement("li");
-    li.textContent = `About page ${m.page}: “${after}…”`;
+    li.textContent = after ? `About page ${m.page}: “${after}…”` : `The very end of the document, about page ${m.page}`;
     return li;
   }));
   $("look").hidden = !r.missed.length || r.missed.length === all;

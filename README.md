@@ -197,7 +197,7 @@ It is not free: with a whole contract in front of it, the AI gave a correct "no"
 - **The "all" in "shall" bug is not common.** We ran 15 other reading tools, chosen by hand. None had this exact fault, and 10 warned the AI or returned an error. Four had a different silent fault.
 - **Handed over is not the same as read.** halfread checks what the AI was given, not what it understood.
 - **It does not check order.** If every line comes back, but shuffled, halfread says ok.
-- **It can misjudge a warning.** To decide that a reply "says so", halfread looks for phrases such as "not found" or "page 1 of 3". It ignores set phrases that come with every reply, and prints the line it matched so you can check.
+- **It can misjudge a warning.** To decide that a reply "says so", halfread looks for phrases such as "not found" or "page 1 of 3". It ignores set phrases that come with every reply, and prints the line it matched so you can check. A label such as "chunk 1 of 9" counts as saying so, even when the chunk is the wrong one. A page marker dropped into the middle of a line can make a complete reply look partial.
 
 ## The fix for Stateful Swarms
 
