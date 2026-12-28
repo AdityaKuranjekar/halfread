@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The bug, replayed step by step | halfread</title>
+<meta name="description" content="An AI can be given only part of your document and not tell you. Try being the AI, then test the one you use.">
+<meta property="og:title" content="Be the AI for 20 seconds">
+<meta property="og:description" content="You asked for the whole contract. Can you answer one question about it?">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://adityakuranjekar.github.io/halfread/classic.html">
+<meta property="og:image" content="https://adityakuranjekar.github.io/halfread/card.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="atkinson.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="classic.css">
+</head>
+<body>
+<nav>
+  <a class="logo" href="./"><img src="icon.svg" alt="" width="26" height="32">halfread</a>
+  <a href="test.html">Test your AI</a><a href="#developers">For developers</a><a href="#results">Results</a>
+</nav>
+
+<main>
+<section id="play" aria-labelledby="t0">
+  <div class="game">
+    <h1 id="t0">Be the AI for 20 seconds</h1>
+    <p class="lede">An AI can be given only part of your document and not tell you. See how that feels.</p>
+    <p class="setup">You’re the AI. You ask for <b>all</b> of a contract between two companies, LICENSOR and plan_b. You’re given this:</p>
+    <blockquote id="handed">2.1 LICENSOR shall make a first delivery of Content to plan_b within 14 days after the signing of this Agreement unless separately agreed between the Parties.</blockquote>
+    <p class="question" id="question">Does the contract let one company check the other’s books?</p>
+    <p class="row" id="choices"><button type="button" class="main" data-answer="yes">Yes, it does</button><button type="button" class="main" data-answer="no">Not found</button><button type="button" class="plain" data-answer="skip">Show me the answer</button></p>
+    <div id="reveal" tabindex="-1" hidden>
+      <h2 id="verdict"></h2>
+      <p id="because"></p>
+      <blockquote class="unseen"><b>In the contract, but never shown to you</b><span id="unseen"></span></blockquote>
+      <p>You asked for “all”. The tool looked for those three letters, found them inside “sh<u>all</u>”, and gave you that one clause. No warning.</p>
+      <p class="row"><a class="button main" href="test.html">Now test the AI you use</a><a class="button" href="#replay">See the whole contract</a></p>
+    </div>
+  </div>
+  <aside class="beside">
+    <figure class="speaker"><div id="hero-half"></div><figcaption id="half-says">I’m Half. I’m the AI here. I only know what’s highlighted.</figcaption></figure>
+    <figure class="strip" id="strip" hidden>
+      <div class="sheet"><i class="saw"></i><i class="miss"></i></div>
+      <figcaption><span class="key lit">You saw this: 1%</span><span class="key miss">The answer was here</span><span class="key">The rest of the contract</span></figcaption>
+    </figure>
+  </aside>
+</section>
+
+<section id="measured" aria-labelledby="t-measured">
+  <h2 id="t-measured">What we measured</h2>
+  <ul class="facts">
+    <li><b class="bad">87 of 100</b><span>merger agreements where asking a real open-source tool for “all” gave back only part, with no warning. With our fix: 0.</span><a href="https://github.com/AdityaKuranjekar/halfread/tree/main/evidence#10-a-second-set-of-contracts-merger-agreements-2-of-4-marks-passed">See the test</a></li>
+    <li><b class="bad">6 of 6</b><span>chats where a small AI on our own computer ran out of room, dropped the contract without a word, then said “not in the contract”.</span><a href="https://github.com/AdityaKuranjekar/halfread/tree/main/evidence#13-a-contract-pasted-earlier-in-a-chat-ollama-dropped-it-without-a-word">See the test</a></li>
+    <li><b class="ok">28 of 30</b><span>runs where AI coding tools found every fact in a 250-page contract. The other two wrongly said “not in the contract”.</span><a href="#results">See all results</a></li>
+  </ul>
+</section>
+
+<section id="how" aria-labelledby="t-how">
+  <h2 id="t-how">How “not found” goes wrong</h2>
+  <ol>
+    <li><b>You ask about a long document.</b> The AI can’t open it by itself. It asks a tool to hand over the text.</li>
+    <li><b>The tool hands over part of it.</b> The file was too long, or the wrong section matched. If nothing says so, the AI can’t know.</li>
+    <li><b>The AI answers anyway.</b> “Not found” sounds like it checked. It may only mean “I was never shown that page”.</li>
+  </ol>
+  <h3>What the makers’ own help pages say</h3>
+  <p>Showing the AI only part of a very long file is sensible. It also means the page you needed can be missed.</p>
+  <div class="quotes">
+    <figure><blockquote>For a single document exceeding 110k tokens, only the first 110k tokens will be included</blockquote><figcaption><a href="https://help.openai.com/en/articles/10029836-optimizing-file-uploads-in-chatgpt-enterprise">OpenAI, on ChatGPT Enterprise</a>. The rest goes to a search index.</figcaption></figure>
+    <figure><blockquote>Claude intelligently searches and retrieves only the most relevant information needed to answer your questions.</blockquote><figcaption><a href="https://support.claude.com/en/articles/11473015-retrieval-augmented-generation-rag-for-projects">Anthropic, on Claude projects</a> too big to fit at once.</figcaption></figure>
+  </div>
+</section>
+
+<section id="try" aria-labelledby="t-try">
+  <div>
+    <h2 id="t-try">Does your AI read to the end?</h2>
+    <p>Give it our made-up contract and 15 questions. Paste its answers back, and see which pages they came from. No code, no sign-up.</p>
+    <p class="row"><a class="button main" href="test.html">Test the AI you use</a><a class="button" href="own.html">Use my own document</a><a class="button" href="test.html#example">See an example result</a></p>
+  </div>
+  <div id="try-half"></div>
+</section>
+
+<section id="lawyers" aria-labelledby="t-law">
+  <h2 id="t-law">If you sign off on what an AI read</h2>
+  <div class="two">
+    <div>
+      <h3>What it says today</h3>
+      <p class="said">“Audit rights: not found.”</p>
+      <h3>What you should expect it to say</h3>
+      <p class="said good">“Audit rights: not found in the part I was given, which is 1% of the contract. The other 99% was not checked.”</p>
+    </div>
+    <div>
+      <h3>Three questions for whoever sells you the tool</h3>
+      <ol id="vendor">
+        <li>When a document is long, how much of it does the AI actually get?</li>
+        <li>If it gets only part, does the answer say which part?</li>
+        <li>Can it answer “I can’t tell”, or only “yes” and “not found”?</li>
+      </ol>
+      <p><button type="button" id="copy-vendor">Copy the questions</button></p>
+    </div>
+  </div>
+  <p>The third one matters. We showed a small AI model parts of 62 contracts and asked about clauses that were in the missing parts. Allowed only yes or no, it wrongly said “no” <b>94%</b> of the time. Allowed to say “cannot tell” as well, <b>6%</b>. The price: when it had the whole contract, it gave a correct “no” less often, 60% instead of 94%. <a href="https://github.com/AdityaKuranjekar/halfread/tree/main/evidence#6-letting-the-ai-say-cannot-tell-2-of-3-marks-passed">The full test</a></p>
+</section>
+
+<section id="developers" aria-labelledby="t-dev">
+  <h2 id="t-dev">If you build the tool</h2>
+  <div class="two">
+    <div>
+      <p>Point halfread at the function that hands text to your AI. It asks for sections whose text it already knows, and fails your build if the wrong text comes back with no warning.</p>
+      <p>Works with Python functions and MCP servers. No API key, no AI calls, no other packages.</p>
+      <p class="row"><a class="button" href="https://github.com/AdityaKuranjekar/halfread#readme">Read the guide on GitHub</a></p>
+    </div>
+    <pre tabindex="0" aria-label="Example of the command and its result"><code>pip install git+https://github.com/AdityaKuranjekar/halfread
+halfread my_reader.py:read
+
+<span class="bad">SILENT</span>  all                 2 of 27 lines
+<span class="ok">ok</span>      9.07 Governing Law  exactly what was asked for
+<span class="bad">SILENT</span>  Section 9.07        0 of 2 lines
+...
+8 of 11 requests got wrong or partial text with no warning.</code></pre>
+  </div>
+</section>
+
+<section id="replay" aria-labelledby="t-replay">
+  <h2 id="t-replay">The bug behind the game, replayed</h2>
+  <p>We found it in <a href="https://github.com/dl1683/irys-stateful-swarms">Stateful Swarms</a>, the open-source engine from IRYS that sends a team of AI workers through long documents. Our fix is <a href="https://github.com/dl1683/irys-stateful-swarms/pull/60">open for review</a>. <span id="lede"></span></p>
+  <form id="ask">
+    <label for="request">A worker asks for</label>
+    <input id="request" value="all" autocomplete="off" spellcheck="false" maxlength="120">
+    <button class="main">Show</button>
+    <span class="tries">or try <button type="button" data-ask="Section 10.1">Section 10.1</button>
+    <button type="button" data-ask="Sections 8.2, 10.1">Sections 8.2, 10.1</button></span>
+    <button type="button" class="own" id="own">Use my own text</button>
+  </form>
+  <p class="legend"><span class="key lit">Highlighted</span> text is handed to the worker. Grey text is not.</p>
+  <p id="problem" role="alert" hidden></p>
+  <noscript><p>This page needs JavaScript to draw the comparison. On the example contract, a worker that asks for “all” gets 196 of 14,171 characters.</p></noscript>
+  <div id="panes">
+    <section class="pane" id="original" aria-labelledby="t1">
+      <h3 id="t1">Before the fix</h3>
+      <p class="got"></p><p class="why"></p>
+      <div class="view"><div class="doc" tabindex="0" role="region" aria-label="Contract, before the fix"></div><div class="map" aria-hidden="true"></div></div>
+    </section>
+    <section class="pane" id="fixed" aria-labelledby="t2">
+      <h3 id="t2">After the fix</h3>
+      <p class="got"></p><p class="why"></p>
+      <div class="view"><div class="doc" tabindex="0" role="region" aria-label="Contract, after the fix"></div><div class="map" aria-hidden="true"></div></div>
+    </section>
+  </div>
+  <p class="limit">This replays the lookup on a real public contract and shows what a worker is handed. It does not show that the AI read it well.</p>
+  <details id="answers">
+    <summary>What a small AI model answered from each version</summary>
+    <p>Lawyers had already marked which clauses are really in this contract. We chose it because it shows the fault clearly.</p>
+    <div class="scroll"><table><thead><tr><th scope="col">Clause</th><th scope="col">In the contract?</th><th scope="col">AI, before</th><th scope="col">AI, after</th></tr></thead><tbody></tbody></table></div>
+  </details>
+</section>
+
+<section id="results" aria-labelledby="t5">
+  <h2 id="t5">What we measured, good and bad</h2>
+  <div class="scroll"><table class="measured">
+    <thead><tr><th scope="col">What we tried</th><th scope="col">What happened</th><th scope="col">Verdict</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Ask Swarms’ lookup for “all” of 510 public contracts. No AI involved.</th><td data-label="What happened">Wrong or partial, with no warning: <b>228</b> before our fix, <b>0</b> after.</td><td data-label="Verdict" class="ok">Fixed</td></tr>
+      <tr><th scope="row">Ask a small AI model about 100 random contracts, using the text that lookup hands over</th><td data-label="What happened">Real clauses it said were not there: <b>50%</b> before, <b>20%</b> after. Clauses it wrongly said were there rose from 5% to 8%.</td><td data-label="Verdict" class="ok">Better, not solved</td></tr>
+      <tr><th scope="row">Ask for sections of 100 merger agreements, a harder kind of document</th><td data-label="What happened">Silently wrong: <b>57%</b> before, <b>5%</b> after. Mostly a contents page line instead of the section.</td><td data-label="Verdict" class="bad">Missed our goal of 1%</td></tr>
+      <tr><th scope="row">Run the whole of Swarms on two contracts, with an earlier version of the fix</th><td data-label="What happened">It met 2 of the 4 goals we set in advance. Most long quotes in the reports were still invented.</td><td data-label="Verdict" class="bad">Failed</td></tr>
+      <tr><th scope="row">Paste a contract into a chat with a small AI on your own computer (Ollama), add some notes, then ask about the contract</th><td data-label="What happened">In 6 of 6 chats the contract had been dropped with no warning. The AI said “not in the contract”. With more room, it found all 72 facts.</td><td data-label="Verdict" class="bad">Silent loss</td></tr>
+      <tr><th scope="row">Give three AI coding tools a 250-page contract, 30 runs</th><td data-label="What happened">28 runs found all 12 facts. 2 runs of Codex, on its low effort setting, said “not in the contract” about a clause that was there.</td><td data-label="Verdict">Mostly good</td></tr>
+    </tbody>
+  </table></div>
+  <p><a href="https://github.com/AdityaKuranjekar/halfread/tree/main/evidence">Every test, with its data and the ones that failed</a></p>
+</section>
+</main>
+
+<footer>
+  <p>The replay copies the section rules of Stateful Swarms. It does not run Swarms and calls no AI. In a full run, other workers may still find a clause that one worker missed.</p>
+  <p>Contract: <a href="https://www.atticusprojectai.org/cuad">CUAD, The Atticus Project</a>, CC BY 4.0. Model: qwen3.5:4b, one answer per contract and version. Built for the IRYS Prove &amp; Build challenge.</p>
+</footer>
+
+<dialog id="paste" aria-labelledby="t4">
+  <form method="dialog">
+    <h2 id="t4">Use my own text</h2>
+    <p>Paste a contract as plain text. It stays in this browser tab and is not sent anywhere.</p>
+    <label for="mine">Contract text</label>
+    <textarea id="mine" rows="12"></textarea>
+    <p class="row"><button value="use" class="main">Show what it got</button><button value="example">Back to the example</button><button value="cancel" formnovalidate>Cancel</button></p>
+  </form>
+</dialog>
+<script type="module" src="page.js"></script>
+</body>
+</html>

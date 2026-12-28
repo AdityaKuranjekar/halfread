@@ -110,6 +110,8 @@ In one of the two Codex misses, Codex searched the file for "price increase". Th
 
 A miss can mean the AI was never shown that page, or that it was shown it and overlooked it. This test cannot tell which.
 
+**Your AI says something isn't in your document?** Open the file on [this page](https://adityakuranjekar.github.io/halfread/own.html) and type the words. It shows whether they are there, how far through, and the text around them. Whole words only, so "all" does not match "shall". If they aren't there, the idea may still be, in other words. The file stays in your browser.
+
 **With your own document:** the [second page](https://adityakuranjekar.github.io/halfread/own.html) puts up to 12 small marks in a copy of your Word or text file, and your AI lists the marks it sees. For each one it leaves out, you get the page and the words that follow, so you know where to look. Your file stays in your browser until you give the copy to your AI. A full list proves little, because a tool can search for the marks. A missing one is worth a look.
 
 ## Add it to your build
