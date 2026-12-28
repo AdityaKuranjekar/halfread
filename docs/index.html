@@ -258,7 +258,7 @@ footer p{color:var(--grey)}
  <div class="side">
   <div class="ask">
    <h2>Does the contract let one company check the other&rsquo;s books?</h2>
-   <div class="btns"><button type="button" data-a="yes">Yes</button><button type="button" data-a="no">Not found</button></div>
+   <div class="btns"><button type="button" data-a="yes" onclick="early='yes'">Yes</button><button type="button" data-a="no" onclick="early='no'">Not found</button></div>
   </div>
   <div class="verdict" id="verdict" tabindex="-1">
    <h2>It was there the whole time.</h2>
@@ -557,6 +557,8 @@ const boot=()=>{draw();scale();spine();tallies();marks87($('#fix').getAttribute(
 /* redraw when the contract's column changes width (rotation, resize, a scrollbar appearing), re-centre when only its height does */
 let rt;new ResizeObserver(()=>{clearTimeout(rt);rt=setTimeout(()=>{win.clientWidth===drawn?place():boot()},120)}).observe(win);
 report();boot();document.fonts&&document.fonts.ready.then(draw);
+/* an answer given before this script had loaded */
+if(window.early)answer(window.early);
 })();
 </script>
 </body>
