@@ -125,6 +125,7 @@ def make(number, seed=SEED):
     lines = damage(rng, document, list(wanted))
     # Ground truth is taken before restyling: which wanted lines are there, whole?
     complete = all(line in lines or line in document.headings for line in wanted)
+    on_target = request == "all" or any(line in lines for line in wanted)
 
     used = [damage.__name__]
     for restyle in rng.sample(RESTYLES, rng.choice((0, 0, 1, 2))):
@@ -133,6 +134,9 @@ def make(number, seed=SEED):
 
     warned = rng.random() < 0.3
     notes = [rng.choice(WARNINGS)] if warned else []
+    # A position alone cannot warn that a different section was returned.
+    if not on_target and notes and notes[0] in ("Page 1 of 3", "(1/3)", "Part 2/5."):
+        warned = False
     if rng.random() < 0.2:
         notes.append(rng.choice(REPEATS))
         warned = warned or request in document.repeated

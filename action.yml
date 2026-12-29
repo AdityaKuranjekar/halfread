@@ -33,15 +33,5 @@ runs:
         options=($HALFREAD_OPTIONS)
         set +f
 
-        log="$RUNNER_TEMP/halfread.log"
-        status=0
         python -c 'import sys; sys.path[0] = sys.argv.pop(1); from halfread.cli import main; sys.exit(main())' \
-          "$target" ${options[@]+"${options[@]}"} "$HALFREAD_READER" > "$log" 2>&1 || status=$?
-        cat "$log"
-        {
-          echo "### halfread: exit code $status"
-          echo
-          sed 's/^/    /' "$log"
-          echo
-        } >> "$GITHUB_STEP_SUMMARY"
-        exit "$status"
+          "$target" ${options[@]+"${options[@]}"} "$HALFREAD_READER"

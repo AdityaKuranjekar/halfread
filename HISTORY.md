@@ -30,3 +30,11 @@ Before this repo was made public on 24 December 2026, the work lived in a privat
 | 27 Dec | Tried the other ways of using Ollama | Single messages are refused with an error. In a longer chat, the contract was dropped silently, 6 of 6 times. Others had reported this before us |
 
 Results are in [evidence](evidence/README.md). Later changes are in the commit log.
+
+## 0.4.0
+
+- Added `halfread --init`, help for reader errors and SILENT results, and a results table in the GitHub Actions summary. Fixed the wording for one skipped heading.
+- The checker recognises common page breaks inside lines, explains ignored warnings and checks whether a position label refers to the requested section. It also recognises "no matching section" and `"complete": false`. The hanging server test allows more time for startup.
+- Added a contract question to the home page and kept the earlier demo at `classic.html`. The question works while the page loads. Updated the phone layout, README, evidence and advice after a miss.
+- Added local document search, reading marks and Word support. The answer checker accepts tables pasted with tabs and amounts written with k.
+- Planned full Swarms runs and tested more contents entries and wrapped references against pull request #60. Recorded more tool runs, including Claude Code and Ollama. Ollama refused an oversized message but silently dropped the earlier contract in all six longer chats.

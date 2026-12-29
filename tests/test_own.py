@@ -183,6 +183,7 @@ class CommandLine(unittest.TestCase):
         return f"{path}:read"
 
     def test_exit_codes_with_each_option(self):
+        self.assertIn("1 heading was skipped", self.run_it(self.reader("return text"))[2])
         by_path = self.reader("return Path(path).read_text(encoding='utf-8')", "path, request")
         for args in (["--path"], ["--path", "--markdown"], ["--path", "--json"]):
             code, out, err = self.run_it(by_path, *args)
