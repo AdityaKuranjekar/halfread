@@ -2,6 +2,7 @@ import json
 import os
 import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -34,6 +35,33 @@ class Document(unittest.TestCase):
 
 
 class Check(unittest.TestCase):
+    def test_inserted_page_breaks_preserve_only_the_text_present(self):
+        doc = build()
+        for marker in ("--- Page 3 ---", "Page 3 of 30", "\f"):
+            for split in ("New Jersey", "Jersey"):
+                reply = doc.text.replace(split, split[:2] + marker + split[2:])
+                self.assertEqual(self.verdict(reply), "right", marker)
+                self.assertNotEqual(self.verdict(reply.replace("govern", "")), "right")
+            reply = doc.text.replace("New Jersey", f"New\n{marker}\nJersey")
+            self.assertEqual(self.verdict(reply), "right")
+            reply = doc.text.replace("Jersey", f"Jer\n{marker}\nsey")
+            self.assertEqual(self.verdict(reply), "right")
+
+    def test_position_does_not_explain_a_wrong_section(self):
+        doc = build()
+        for note in ("[chunk 1 of 9]", "Page 1 of 3", "(1/3)", "Part 2/5."):
+            reply = "\n".join(doc.answers["ARTICLE I"]) + "\n" + note
+            for request in ("Section 9.99", "9.07"):
+                self.assertEqual(self.verdict(reply, request), "silent", note)
+                self.assertEqual(self.verdict(reply + " Not found.", request), "told")
+            self.assertEqual(self.verdict(reply), "told")
+
+    def test_ignored_warning_is_explained(self):
+        result = check(lambda text, request: text[:5000] + "\nTruncated.")[-3]
+        self.assertEqual(result.verdict, "silent")
+        self.assertIn("Truncated", result.detail)
+        self.assertIn("complete replies", result.detail)
+
     def test_correct_reader_passes_in_both_formats(self):
         for markdown in (False, True):
             self.assertNotIn("silent", verdicts(lookup, markdown=markdown).values())
@@ -216,6 +244,34 @@ class Swarms(unittest.TestCase):
 
 
 class CommandLine(unittest.TestCase):
+    def test_init_and_summary(self):
+        with tempfile.TemporaryDirectory() as folder:
+            summary = Path(folder, "summary")
+            def run(*args):
+                return subprocess.run([sys.executable, "-m", "halfread", *args], cwd=folder,
+                                      capture_output=True, text=True, env={**os.environ, "PYTHONPATH": str(ROOT / "src"),
+                                                                          "GITHUB_STEP_SUMMARY": str(summary)})
+            self.assertEqual(run("--init").returncode, 0)
+            path = Path(folder, "my_reader.py")
+            self.assertIn("#", path.read_text())
+            out = run("my_reader.py:read")
+            self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
+            self.assertIn("| all |", summary.read_text(encoding="utf-8"))
+            path.write_text("def read(text, request): return None")
+            self.assertEqual(run("--init").returncode, 2)
+            self.assertIn("None", run("my_reader.py:read").stderr)
+            path.write_text("async def read(text, request):\n    async def inner(): return text\n    return inner()")
+            self.assertIn("await", run("my_reader.py:read").stderr)
+            path.write_text("async def read(path, request):\n    from pathlib import Path\n    return Path(path).read_text()")
+            self.assertEqual(run("my_reader.py:read", "--path").returncode, 1)
+
+    def test_next_steps(self):
+        for name, hint in (("wrong_arguments", "two positional"), ("always_an_error", "traceback"),
+                           ("missing", "after the colon")):
+            self.assertIn(hint, self.run_it(f"tests/broken_readers.py:{name}").stderr)
+        self.assertIn("Run the reader", self.run_it("examples/swarms_before.py:read").stdout)
+        self.assertIsInstance(json.loads(self.run_it("examples/swarms_before.py:read", "--json").stdout), list)
+
     def run_it(self, *args):
         return subprocess.run([sys.executable, "-m", "halfread", *args], cwd=ROOT, capture_output=True, text=True,
                               env={**__import__("os").environ, "PYTHONPATH": "src"})

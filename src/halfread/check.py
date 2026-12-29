@@ -37,15 +37,18 @@ ALLOWANCE = re.compile(r"\b(credits?|quota|requests?|calls?|queries|attempts|bud
                        r"|\d[\d,]* ?(of|/) ?\d[\d,]* (credits?|requests?|calls?|queries|attempts)\b", re.I)
 # "1 of 3" or "1/3", but not part of a date such as 12/25/2026
 COUNT = re.compile(r"(?<![\d/])(\d[\d,]*) ?(?:of|/) ?(?!\d[\d,]*/)(\d[\d,]*)")
+PAGE_BREAK = re.compile(r"\f|(?<!-)-{2,}\s*page\s+\d+(?:\s+of\s+\d+)?\s*-{2,}|page\s+\d+\s+of\s+\d+", re.I)
 
 
-def _is_notice(line: str, repeated: bool = False) -> bool:
+def _is_notice(line: str, repeated: bool = False, position: bool = True) -> bool:
     if not (NOTICE.search(line) or (repeated and REPEATED.search(line)) or COUNT.search(line)):
         return False  # the usual case, told apart quickly
     line = ALLOWANCE.sub("", line)
     line = " ".join(CONDITION.sub("", part) for part in re.split(r"(?<=[.!?;]) ", line) if not MIGHT_HAPPEN.search(part))
     if NOTICE.search(line) or (repeated and REPEATED.search(line)):
         return True
+    if not position and not re.search(r"\b(characters?|words?|tokens?|lines?|bytes?)\b", line, re.I):
+        return False
     number = lambda value: int(value.replace(",", ""))
     return any(number(m[1]) < number(m[2]) for m in COUNT.finditer(line))  # "page 1 of 12", not "page 12 of 12"
 
@@ -87,12 +90,25 @@ def judge(document: Document, request: str, reply: str, long_document: bool = Fa
     folded = flat.casefold()
     plain = {line: _plain(line) for line in document.lines}
     whole_lines = {_plain(line) for line in reply.splitlines()}
-    handed = [line for line in document.lines if plain[line] in whole_lines or plain[line] in folded]
+    versions = [folded]
+    # A page break can split a word or replace a space. Keep the original for literal page references.
+    if "\f" in reply or "page" in folded:
+        marked = _unmarked(reply).casefold()
+        parts = PAGE_BREAK.split(marked)
+        if len(parts) > 1:
+            versions.append(_squash(" ".join(parts)))
+            versions.append(_squash("".join(part.strip() for part in parts)))
+    handed = [line for line in document.lines if plain[line] in whole_lines
+              or any(plain[line] in version for version in versions)]
     found = set(handed)
     missing = [line for line in wanted if line not in found]
     size = lambda lines: sum(len(line) for line in lines)
 
+    ignored = ""
+
     def result(verdict: str, detail: str) -> Result:
+        if ignored:
+            detail += f". Ignored {ignored[:110]!r} because it also appears on complete replies."
         return Result(request, verdict, size(handed), size(wanted), detail, long_document)
 
     if wanted and all(line in document.headings for line in missing):
@@ -106,9 +122,13 @@ def judge(document: Document, request: str, reply: str, long_document: bool = Fa
 
     copies = document.repeated.get(request, ())
     notices = _notices(document, request, reply, repeated=bool(copies))
+    if request != "all" and not found.intersection(wanted):
+        notices = [line for line in notices if _is_notice(line, bool(copies), position=False)]
     notice = next((line for line in notices if _template(line, request) not in boilerplate), None)
     if notice:
         return result(TOLD, f"it says: {notice[:110]}")
+    if notices:
+        ignored = notices[0]
     if not flat:
         return result(SILENT, "returned nothing, and does not say why")
     if not wanted:
@@ -192,15 +212,20 @@ async def _collect(reply):
     return await reply
 
 
+def resolve(reply):
+    """Finish reading while the source file is still available."""
+    if inspect.isawaitable(reply) or inspect.isasyncgen(reply):
+        reply = asyncio.run(_collect(reply))
+    elif inspect.isgenerator(reply):
+        reply = _joined(list(reply))
+    return reply
+
+
 def _call(reader: Callable[[str, str], Any], source: str, request: str) -> tuple[str, str]:
     """(the reply, "") or ("", the name of the error). An error's message may quote the whole
     document, as when open() is given the text, so it is never counted as handed over."""
     try:
-        reply = reader(source, request)
-        if inspect.isawaitable(reply) or inspect.isasyncgen(reply):
-            reply = asyncio.run(_collect(reply))
-        elif inspect.isgenerator(reply):
-            reply = _joined(list(reply))
+        reply = resolve(reader(source, request))
         return as_text(reply), ""
     except (Exception, SystemExit) as error:  # an error is a clear answer: the AI is told
         return "", type(error).__name__

@@ -47,7 +47,14 @@ ok      9.07 Governing Law       exactly what was asked for
 
 ## Check your own reader
 
-Write a function that takes the document text and a request, and returns what your AI would see:
+Start with a working sample. The first command creates `my_reader.py` and leaves any existing file untouched.
+
+```
+halfread --init
+halfread my_reader.py:read
+```
+
+The sample returns the whole document for `all` and explains that it cannot look up sections. Replace the sample call with your own function and run the second command again. Return what your AI would see. For example, your file could look like this.
 
 ```python
 # my_reader.py
@@ -55,10 +62,6 @@ from my_app import get_section
 
 def read(text, request):
     return get_section(text, request)
-```
-
-```
-halfread my_reader.py:read
 ```
 
 If your function takes a file path, write `def read(path, request):` and add `--path`. If it finds sections by `#` headings, add `--markdown`. For a class, create the object inside `read` and call its method there.
@@ -124,7 +127,7 @@ On GitHub Actions, add these steps to a workflow:
   with:
     python-version: "3.14"
 # install your own project here, if your reader imports it
-- uses: AdityaKuranjekar/halfread@v0.3.1
+- uses: AdityaKuranjekar/halfread@v0.4.0
   with:
     reader: my_reader.py:read
     options: --markdown   # leave out if you need no options
@@ -199,7 +202,7 @@ It is not free: with a whole contract in front of it, the AI gave a correct "no"
 - **The "all" in "shall" bug is not common.** We ran 15 other reading tools, chosen by hand. None had this exact fault, and 10 warned the AI or returned an error. Four had a different silent fault.
 - **Handed over is not the same as read.** halfread checks what the AI was given, not what it understood.
 - **It does not check order.** If every line comes back, but shuffled, halfread says ok.
-- **It can misjudge a warning.** To decide that a reply "says so", halfread looks for phrases such as "not found" or "page 1 of 3". It ignores set phrases that come with every reply, and prints the line it matched so you can check. A label such as "chunk 1 of 9" counts as saying so, even when the chunk is the wrong one. A page marker dropped into the middle of a line can make a complete reply look partial.
+- **It can misjudge a warning.** halfread looks for phrases such as "not found" and explains when it ignores a warning that also appears on complete replies. A label such as "page 1 of 3" can explain a partial reply to `all`. On a section request, a position alone counts only if the reply includes a line from that section. Unusual page markers can still interrupt a line and make it look incomplete.
 
 ## The fix for Stateful Swarms
 
