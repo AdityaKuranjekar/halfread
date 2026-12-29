@@ -215,11 +215,13 @@ function variants(text, query) {
     }
   }
   for (const word of words) candidates.delete(word);
-  text = text.replace(new RegExp(`(?<=\\p{L})${SPLIT}(?=\\p{Ll})`, "gu"), "");
+  text = text.replace(/[-‐\u00ad][ \t]*\r?\n\s*(?=\p{Ll})/gu, "");
   const counts = new Map();
   if (candidates.size) {
-    const pattern = new RegExp(`(?<!${WORD})(?:${[...candidates].join("|")})(?!${WORD})`, "giu");
-    for (const [match] of text.matchAll(pattern)) {
+    // the character before is checked afterwards: a lookbehind at every position is slow
+    const inWord = new RegExp(WORD, "u");
+    for (const { 0: match, index } of text.matchAll(new RegExp(`(?:${[...candidates].join("|")})(?!${WORD})`, "giu"))) {
+      if (index && inWord.test(text[index - 1])) continue;
       const word = match.toLowerCase();
       counts.set(word, (counts.get(word) ?? 0) + 1);
     }
@@ -235,8 +237,8 @@ export function find(text, query, starts) {
   const words = trim(query);
   if (!words) return { total: 0, places: [], inside: [], variants: {} };
   text = text.normalize("NFC");
-  const body = words.replace(/\s+|['‘’‚‛′]|["“”„‟″]|(?<=\p{L})[-‐‑](?=\p{L})|[-‐‑]|(?<=\p{L}\p{M}*)(?=\p{L})|[\\^$.*+?()[\]{}|]/gu, (c, at) =>
-    c === "" ? SPLIT
+  const pattern = (split) => words.replace(/\s+|['‘’‚‛′]|["“”„‟″]|(?<=\p{L})[-‐‑](?=\p{L})|[-‐‑]|(?<=\p{L}\p{M}*)(?=\p{L})|[\\^$.*+?()[\]{}|]/gu, (c, at) =>
+    c === "" ? split
       : /^\s/.test(c) ? "\\s+"
         : /['‘’‚‛′]/.test(c) ? "['‘’‚‛′]"
           : /["“”„‟″]/.test(c) ? '["“”„‟″]'
@@ -244,11 +246,24 @@ export function find(text, query, starts) {
               : `\\${c}`);
   const edge = (c) => new RegExp(WORD, "u").test(c) && !UNSPACED.test(c);
   const first = words[0], last = words.at(-1);
-  const whole = (edge(first) ? `(?<!${WORD})` : "") + (/\p{N}/u.test(first) ? String.raw`(?<!\p{N}[.,])` : "")
-    + body
+  const body = pattern("");
+  const whole = (split) => (edge(first) ? `(?<!${WORD})` : "") + (/\p{N}/u.test(first) ? String.raw`(?<!\p{N}[.,])` : "")
+    + pattern(split)
     + (/\p{N}/u.test(last) ? String.raw`(?![.,]\p{N})` : "") + (edge(last) ? `(?!${WORD})` : "");
 
-  const places = [...text.matchAll(new RegExp(whole, "giu"))].map((m) => {
+  const matches = [...text.matchAll(new RegExp(whole(""), "giu"))];
+  // words split at a line end are looked for only around the places where that happens: trying it everywhere is slow
+  const near = words.length + 40, joined = new RegExp(whole(SPLIT), "giu");
+  const known = new Set(matches.map((m) => m.index));
+  for (const { index } of text.matchAll(/[-‐\u00ad][ \t]*\r?\n/g)) {
+    const from = Math.max(0, index - near);
+    for (const m of text.slice(from, index + near).matchAll(joined)) {
+      m.index += from;
+      if (m.index <= index && m.index + m[0].length > index && !known.has(m.index)) known.add(m.index), matches.push(m);
+    }
+  }
+  matches.sort((a, b) => a.index - b.index);
+  const places = matches.map((m) => {
     const end = m.index + m[0].length;
     let before = text.slice(Math.max(0, m.index - AROUND), m.index).replace(/\s+/g, " ");
     let after = text.slice(end, end + AROUND).replace(/\s+/g, " ");
