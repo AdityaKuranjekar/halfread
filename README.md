@@ -110,7 +110,7 @@ In the two full Swarms runs we logged, 41 of 45 requests were for "all". We chos
 <details>
 <summary><b>Does it change what the AI answers?</b></summary>
 
-**Does it change answers?** This is the first heat map in numbers. On 100 contracts picked at random, we gave a small local model the first 24,000 characters of what "all" returns and asked which of 10 clauses the contract has. We count only clauses that start inside those characters:
+This is the first heat map in numbers. On 100 contracts picked at random, we gave a small local model the first 24,000 characters of what "all" returns and asked which of 10 clauses the contract has. We count only clauses that start inside those characters:
 
 | | Original | With the fix |
 |---|---|---|
