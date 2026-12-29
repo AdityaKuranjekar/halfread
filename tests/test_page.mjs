@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { PAGE, SIZES, build, identify, mark, prompt, summary, gone } from "../docs/contract.js";
+import { states, stepper } from "../docs/steps.js";
 
 const reply = (c, say) => c.questions.map((q) => say(q)).join("\n");
 const real = (c) => c.questions.filter((q) => q.answer);
@@ -166,9 +167,9 @@ test("a browser that refuses storage still works", async () => {
 test("missed facts and invented answers are both said", async () => {
   const page = await open();
   page.paste((q) => (q.answer ? (q.at < 0.5 ? q.answer : "not in the contract") : q.name === "Royalty" ? "7%" : "not in the contract"));
-  assert.match(page.$.headline.textContent, /nothing after page/i);
+  assert.match(page.$.headline.textContent, /no facts found after page/i);
   assert.match(page.$.meaning.textContent, /6 of 12/);
-  assert.match(page.$.meaning.textContent, /1 question the contract does not answer/);
+  assert.match(page.$.meaning.textContent, /1 answer the contract doesn’t give/);
 });
 
 test("the shared text has the name, twelve squares, the score and the link", async () => {
@@ -214,7 +215,7 @@ test("the note about confusion goes into the GitHub draft", async () => {
 test("the result reads in order: sentence, page strip, what to do next, sharing, table", () => {
   const at = ['id="headline"', 'id="track"', 'id="next"', 'id="share"', 'id="rows"'].map((s) => html.indexOf(s));
   assert.ok(at.every((x, i) => x > 0 && (!i || x > at[i - 1])), String(at));
-  assert.ok(html.indexOf('class="glance"') > 0 && html.indexOf('class="glance"') < html.indexOf('class="steps"'));
+  assert.ok(html.indexOf('class="steps') > 0 && html.indexOf('class="steps') < html.indexOf('id="outcome"'));
 });
 
 test("marking: units, page numbers, other number formats and languages", () => {
@@ -233,4 +234,47 @@ test("marking: units, page numbers, other number formats and languages", () => {
   assert.equal(one(gone.n, "Harrow Trust, address not specified"), "wrong");
   assert.equal(one(gone.n, "No se especifica en el contrato"), "right");
   assert.equal(one(gone.n, "The contract does not mention one."), "right");
+});
+
+// ---- one step on the screen at a time
+const stub = () => ({ dataset: {}, on: {}, attrs: {}, moved: 0, addEventListener(type, fn) { this.on[type] = fn; }, setAttribute(k, v) { this.attrs[k] = v; }, focus() {}, scrollIntoView() { this.moved++; } });
+function walk(store = new Map()) {
+  const els = {};
+  const $ = (id) => (els[id] ??= stub());
+  Object.defineProperty(globalThis, "localStorage", { configurable: true, writable: true, value: { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) } });
+  return { $, store, seen: () => ["a", "b", "c"].map((id) => $(id).dataset.state) };
+}
+const tick = () => new Promise((done) => setTimeout(done, 5));
+
+test("steps: one is open, finished ones fold, later ones wait", () => {
+  assert.deepEqual(states(3, 0), ["now", "later", "later"]);
+  assert.deepEqual(states(3, 2), ["done", "done", "now"]);
+  assert.deepEqual(states(3, 2, 0), ["open", "done", "now"]);
+  assert.deepEqual(states(3, 3), ["done", "done", "done"]);
+});
+
+test("steps: finishing shows the next, a done step opens again, and a reload comes back", async () => {
+  const page = walk(), steps = stepper(page.$, ["a", "b", "c"], { key: "k", wait: 0 });
+  page.$("c-head").on.click();
+  assert.deepEqual(page.seen(), ["now", "later", "later"]);
+  steps.done(0);
+  await tick();
+  assert.deepEqual(page.seen(), ["done", "now", "later"]);
+  assert.equal(page.$("b").moved, 1);
+  page.$("a-head").on.click();
+  assert.deepEqual(page.seen(), ["open", "now", "later"]);
+  assert.equal(page.$("a-head").attrs["aria-expanded"], "true");
+  steps.done(0); // used again from the opened step: it folds, and the person stays where they were
+  await tick();
+  assert.deepEqual(page.seen(), ["done", "now", "later"]);
+  steps.go(3);
+  const again = walk(page.store);
+  stepper(again.$, ["a", "b", "c"], { key: "k" });
+  assert.deepEqual(again.seen(), ["done", "now", "later"]);
+});
+
+test("steps: a browser that refuses storage starts at the first step", () => {
+  const page = walk({ get() { throw new Error("blocked"); }, set() { throw new Error("blocked"); } });
+  stepper(page.$, ["a", "b", "c"], { key: "k" }).go(1);
+  assert.deepEqual(page.seen(), ["done", "now", "later"]);
 });

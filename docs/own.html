@@ -13,62 +13,70 @@
 <link rel="preload" href="anek.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="atkinson.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
+<script>document.documentElement.classList.add("js")</script>
 </head>
 <body>
 <nav>
   <a class="mark" href="index.html">half<span>read</span></a>
-  <a href="./">Be the AI</a><a href="test.html">Test with our contract</a><a href="./#developers">For developers</a>
 </nav>
 <main id="test">
   <header>
-    <h1>Is it really not in your document?</h1>
-    <p class="lede">Check whether words your AI said were missing appear in your document, and read the sentences around them.</p>
-    <p>You need the document as a PDF, Word or text file. After the search you can also test your AI with a copy of the document, and at the end you see which parts it did not list.</p>
+    <h1>What did your AI say was missing?</h1>
+    <p class="lede">Look for those words in a PDF, Word (.docx) or text file.</p>
   </header>
-  <noscript><p>This test needs JavaScript. It marks your document inside your browser.</p></noscript>
-  <ol class="steps">
-    <li>
-      <h2>Choose your document</h2>
-      <p class="note">It is opened inside your browser and never sent to us. Once it is open, you can search it in step 2.</p>
-      <label for="file">PDF, Word (.docx) or text file</label>
-      <input type="file" id="file" accept=".pdf,.docx,.txt,.md">
-      <p id="progress" role="status" hidden></p>
-      <details><summary>Or paste the text</summary><label for="source">Document text</label><textarea id="source" rows="7"></textarea><p class="row"><button type="button" id="use">Use this text</button></p></details>
-      <p id="trouble" role="alert" hidden></p>
+  <noscript><p class="nojs">Turn on JavaScript to search your document.</p></noscript>
+  <div id="drop">
+    <p id="filebar"><span id="name"></span></p>
+    <input type="file" id="file" class="hide" accept=".pdf,.docx,.txt,.md" aria-label="Choose a PDF, Word or text file from your device">
+    <label for="file" class="pick"><span class="choose">Choose file</span><span class="other">Choose another file</span></label>
+    <p id="progress" role="status" hidden></p>
+    <p id="trouble" role="alert" hidden></p>
+    <p class="note" id="wait">Your file stays in your browser.</p>
+    <details id="pasting"><summary>Paste text instead</summary><label for="source">Paste your document here</label><textarea id="source" rows="7"></textarea><p class="row"><button type="button" class="main" id="use">Use this text</button><button type="button" class="link" id="unpaste">Choose a file instead</button></p></details>
+    <p class="sr" id="said" role="status"></p>
+  </div>
+  <p id="skipped" role="alert" hidden></p>
+  <form id="find" hidden>
+    <label for="missing">What words did your AI miss?</label>
+    <p class="row"><input type="search" id="missing" maxlength="100" placeholder="Try “price increase”" autocomplete="off" enterkeyhint="search"><button type="submit" class="main" aria-label="Search this document"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button></p>
+    <p id="found" role="status"></p>
+    <p class="row" id="others"></p>
+    <ol id="hits" aria-label="Places where these words appear"></ol>
+    <p><button type="button" id="more" aria-label="Show more matches" hidden>Show more</button></p>
+  </form>
+  <details id="marks" hidden>
+    <summary>Test your AI with this document</summary>
+    <p id="nomarks" role="alert" hidden></p>
+    <ol class="steps">
+    <li id="get" class="step">
+      <h2><button type="button" id="get-head"><span class="sr">Step 1 of 3. </span><span class="t">Give your AI a marked copy</span></button></h2>
+      <div class="body">
+        <p class="lede" id="which" role="status"></p>
+        <p class="note">Only share a file you’re allowed to send.</p>
+        <p class="note" id="layout" hidden></p>
+        <p class="row" id="ready" hidden><button type="button" class="main" id="word">Download Word copy</button><button type="button" id="txt">Download text instead</button></p>
+      </div>
     </li>
-    <li>
-      <h2>What did your AI say is missing?</h2>
-      <p>Type what your AI could not find. We show every place where those words appear, so you can read them yourself.</p>
-      <p id="skipped" role="alert" hidden></p>
-      <p class="note" id="wait">Choose a document first.</p>
-      <form id="find" hidden>
-        <label for="missing">A word or a short phrase</label>
-        <p class="row"><input type="search" id="missing" maxlength="100" placeholder="price increase" autocomplete="off" enterkeyhint="search"><button type="submit" class="main">Look for these words</button></p>
-        <p id="found" role="status"></p>
-        <p class="row" id="others"></p>
-        <ol id="hits"></ol>
-        <p><button type="button" id="more" hidden>Show more places</button></p>
-      </form>
+    <li id="send" class="step">
+      <h2><button type="button" id="send-head"><span class="sr">Step 2 of 3. </span><span class="t">Ask which marks it found</span></button></h2>
+      <p class="note said" id="copied" role="status"></p>
+      <div class="body">
+        <p class="row"><button type="button" class="main" id="copy" disabled>Copy question</button></p>
+        <details><summary>View question</summary><pre id="prompt" tabindex="0" aria-label="The question for your AI"></pre><p><button type="button" id="copied-them">I’ve copied it</button></p></details>
+        <p><button type="button" class="link" id="send-back">Back</button></p>
+      </div>
     </li>
-    <li>
-      <h2>Which parts does your AI miss?</h2>
-      <p>We put up to 12 small marks in a copy of your document, from start to end. Give your AI that copy and ask which marks it sees. Use a document you are allowed to share with it.</p>
-      <p>A mark is a short made-up line, such as “Reading mark: amber-otter-4821”. Download the copy, attach it in a new chat, then send our question.</p>
-      <p class="note" id="layout" hidden>The marked Word or text copy uses the words we could extract and loses the PDF layout.</p>
-      <p class="row" id="ready" hidden><button type="button" class="main" id="word">Download the marked copy (Word)</button><button type="button" id="txt">As plain text</button></p>
-      <p class="note" id="which" role="status"></p>
-      <p class="row"><button type="button" class="main" id="copy" disabled>Copy the question</button><span class="note" id="copied" role="status"></span></p>
-      <details><summary>Read it first</summary><pre id="prompt" tabindex="0" aria-label="The question"></pre></details>
+    <li id="back" class="step">
+      <h2><button type="button" id="back-head"><span class="sr">Step 3 of 3. </span><span class="t">Paste your AI’s whole reply</span></button></h2>
+      <div class="body">
+        <textarea id="reply" rows="6" aria-label="Your AI’s reply about the marks"></textarea>
+        <p id="trouble2" role="alert" hidden></p>
+        <p class="row"><button type="button" class="main" id="mark" disabled>Check marks</button></p>
+        <p><button type="button" class="link" id="back-back">Back</button></p>
+      </div>
     </li>
-    <li>
-      <h2>Paste what it said</h2>
-      <p>Copy the AI’s reply and paste it here. When you press Check it, we show which marks it listed and where the others are.</p>
-      <label for="reply">Its whole answer</label>
-      <textarea id="reply" rows="7"></textarea>
-      <p class="row"><button type="button" class="main" id="mark" disabled>Check it</button></p>
-      <p id="trouble2" role="alert" hidden></p>
-    </li>
-  </ol>
+    </ol>
+  </details>
   <section id="outcome" tabindex="-1" aria-labelledby="headline" hidden>
     <div class="result">
     <div class="headline"><div id="half"></div><div><h2 id="headline"></h2><p id="meaning"></p></div></div>
@@ -76,13 +84,13 @@
       <div id="track" role="img"></div>
       <figcaption><span>Start</span><span id="last"></span></figcaption>
     </figure>
-    <p class="legend"><span class="key right">Listed</span><span class="key denied">Not listed</span><span class="key none">Plain squares are parts with no mark</span></p>
+    <p class="legend"><span class="key right">Listed</span><span class="key denied">Not listed</span><span class="key none">No mark here</span></p>
     </div>
-    <div id="look" hidden><h3>Check these places yourself</h3><ul id="places"></ul></div>
-    <p class="limit"><b>What this can’t tell you.</b> A mark that is not listed may have been skipped, not hidden. And a full list does not prove that the AI read everything: a tool can find the marks by searching for them. To test whether it finds real facts, use <a href="test.html">our contract</a>.</p>
+    <p class="note" id="limit"></p>
+    <div id="look" hidden><ul id="places"></ul></div>
+    <p><button type="button" class="link" id="return">Back to search</button></p>
   </section>
 </main>
-<footer><p>Everything happens in your browser. Nothing you choose or paste is sent anywhere. The marked copy leaves out pictures and skips headers and footnotes in Word files.</p></footer>
 <script type="module" src="own-page.js"></script>
 </body>
 </html>
