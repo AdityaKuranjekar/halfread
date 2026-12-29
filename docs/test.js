@@ -1,6 +1,7 @@
 import { build, prompt, identify, mark, summary, gone } from "./contract.js";
 import { mascot } from "./mascot.js";
 import { toDocx } from "./docx.js";
+import { stepper } from "./steps.js";
 
 const $ = (id) => document.getElementById(id);
 const fresh = () => 10000 + Math.floor(Math.random() * 90000);
@@ -15,101 +16,113 @@ function kept() {
 }
 let contract = kept() ?? build(fresh(), "L");
 
+const NOMINAL = { S: 10, L: 100, X: 250 };
 function use(next) {
   contract = next;
   try { localStorage.setItem(KEEP, contract.id.slice(3)); } catch { /* private window: it lasts until a reload */ }
   for (const radio of document.querySelectorAll("[name=size]")) radio.checked = radio.value === contract.size;
   $("prompt").textContent = prompt(contract);
   $("which").textContent = `${contract.pages} pages, contract ${contract.id}`;
+  $("size").textContent = `${NOMINAL[contract.size]} pages`;
+  $("download").setAttribute("aria-label", `Download the ${NOMINAL[contract.size]}-page contract as a Word file`);
 }
+const steps = stepper($, ["give", "ask", "paste"], { key: "halfread-step" });
 for (const radio of document.querySelectorAll("[name=size]")) {
-  radio.addEventListener("change", () => use(build(fresh(), radio.value)));
+  radio.addEventListener("change", () => {
+    use(build(fresh(), radio.value));
+    $("picked").textContent = `${NOMINAL[radio.value]} pages selected.`;
+  });
 }
-function save(data, type, ending) {
-  const link = document.createElement("a");
-  link.href = URL.createObjectURL(new Blob([data], { type }));
-  link.download = `contract-${contract.id}.${ending}`;
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
-  $("which").textContent = `Downloading ${link.download}. Now attach it in your AI chat.`;
+// shown only when something went wrong; otherwise the line is for screen readers
+function tell(words, wrong = false) {
+  $("which").className = wrong ? "note said" : "sr";
+  $("which").textContent = words;
 }
-$("download").addEventListener("click", () => save(toDocx(contract.text), "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "docx"));
-$("text").addEventListener("click", () => save(contract.text, "text/plain", "txt"));
+function save(make, type, ending) {
+  try {
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(new Blob([make()], { type }));
+    link.download = `contract-${contract.id}.${ending}`;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
+    tell(`Download started for ${link.download}.`);
+    steps.done(0);
+  } catch {
+    tell("Couldn’t download the file. Try plain text.", true);
+  }
+}
+$("download").addEventListener("click", () => save(() => toDocx(contract.text), "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "docx"));
+$("text").addEventListener("click", () => save(() => contract.text, "text/plain", "txt"));
+$("close").addEventListener("click", () => { $("options").open = false; });
+$("ask-back").addEventListener("click", () => steps.go(0));
+$("paste-back").addEventListener("click", () => steps.go(1));
 
 // On a phone the share sheet can hand the file straight to the AI's app
 const textFile = () => new File([contract.text], `contract-${contract.id}.txt`, { type: "text/plain" });
 if (globalThis.matchMedia?.("(pointer: coarse)").matches && navigator.canShare?.({ files: [textFile()] })) $("file").hidden = false;
-$("file").addEventListener("click", () => navigator.share({ files: [textFile()] }).catch((e) => {
-  if (e.name !== "AbortError") $("which").textContent = "Sharing did not work here. Use a download button instead.";
+$("file").addEventListener("click", () => navigator.share({ files: [textFile()] }).then(() => steps.done(0), (e) => {
+  if (e.name !== "AbortError") tell("Couldn’t send the file. Download it instead.", true);
 }));
 
 async function copy(text, status, done) {
   try {
     await navigator.clipboard.writeText(text);
     $(status).textContent = done;
+    return true;
   } catch {
-    $(status).textContent = "Your browser blocked copying. Select the text and copy it by hand.";
+    $(status).textContent = status === "copied" ? "Select the questions below and copy them." : "Select the result and copy it.";
     if (status === "copied") $("prompt").parentElement.open = true;
   }
 }
-$("copy").addEventListener("click", () => copy(prompt(contract), "copied", "Copied. Paste them into the chat with the file, and send."));
+$("copy").addEventListener("click", async () => {
+  if (await copy(prompt(contract), "copied", "")) steps.done(1);
+});
+$("copied-them").addEventListener("click", () => steps.go(2)); // for a copy made by hand
 if (navigator.clipboard?.readText) $("clip").hidden = false;
 $("clip").addEventListener("click", async () => {
   const text = await navigator.clipboard.readText().catch(() => "");
   if (text) $("reply").value = text;
-  $("trouble").textContent = text ? "" : "Nothing was pasted. Press and hold in the box, or press Ctrl+V.";
+  $("trouble").textContent = text ? "" : "Tap inside the box and choose Paste.";
   $("trouble").hidden = !!text;
   $(text ? "mark" : "reply").focus();
 });
 
-const VERDICT = { right: "Right", denied: "Said it isn’t there", wrong: "Wrong", unsure: "Said it can’t tell", blank: "No answer" };
-const times = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+const VERDICT = { right: "Found", denied: "Said it wasn’t there", wrong: "Wrong answer", unsure: "Couldn’t tell", blank: "No answer" };
+const times = (n, one) => `${n} ${n === 1 ? one : `${one}s`}`;
 
+// headline, one line, the mascot's face, and the one thing to do next
 function headline(s, marks) {
-  const made = s.invented ? `It also gave an answer to ${times(s.invented, "question", "questions")} the contract does not answer.` : "";
+  const made = s.invented ? `It also gave ${times(s.invented, "answer")} the contract doesn’t give.` : "";
+  const join = (line) => [line, made].filter(Boolean).join(" ");
   if (s.found === s.total) return s.invented
-    ? ["Your AI found every fact, then made something up", `It found all ${s.total} facts, but gave an answer to ${times(s.invented, "question", "questions")} the contract does not answer.`, "fooled"]
-    : ["Your AI found every fact", `It found all ${s.total} facts, which are spread across the whole contract${s.skipped ? `. It left ${times(s.skipped, "question", "questions")} without an answer.` : ", and made nothing up."}`, "proud"];
-  const wrongNo = s.denied ? `${s.denied === 1 ? "Once" : `${s.denied} times`} it said something isn’t in the contract, and it is.` : "";
-  const honest = s.unsure && !s.denied && !s.wrong ? "It said so instead of guessing, which is what you want." : "";
-  const join = (...parts) => parts.filter(Boolean).join(" ");
+    ? [`Your AI found all ${s.total} facts`, made, "fooled", "Check those answers against the contract below."]
+    : [`Your AI found all ${s.total} facts`, s.skipped ? `It left ${times(s.skipped, "question")} unanswered.` : "They were spread from the first page to the last.", "proud", "Try the same test with another AI."];
   const mood = s.denied || s.wrong || s.invented ? "shocked" : "calm";
-  if (s.cutAfter) return [`Your AI found nothing after page ${s.cutAfter}`, join(`It found ${s.found} of ${s.total} facts, and every miss comes after that page.`, wrongNo, honest, made), mood];
+  if (s.cutAfter) return [`No facts found after page ${s.cutAfter}`, join(`Your AI found ${s.found} of ${s.total} facts. All the misses came later.`), mood, "Try sending just the last part of the contract."];
   const one = s.denied === 1 && s.found === s.total - 1 && marks.find((m) => m.verdict === "denied");
-  if (one) return [`It said “not there”. It was on page ${one.page}.`, join(`It found the other ${s.found} facts. Had this been your contract, would you have checked that one?`, made), "shocked"];
-  return [`Your AI found ${s.found} of ${s.total} facts`, join(wrongNo, honest, s.wrong ? `It gave ${times(s.wrong, "wrong answer", "wrong answers")}.` : "", made), mood];
-}
-
-function advice(s) {
-  if (s.denied || s.wrong || s.invented) return [
-    s.denied ? "Before you rely on a “not found”, open the document and search for the clause yourself, in more than one wording." : "Check every number and name that matters against the document itself.",
-    "Ask the AI again about one section at a time, and ask it to quote the words it relied on.",
-    "Ask whoever sells or runs the tool: “Does it read the whole file? If not, does it say so?”",
-  ];
-  if (s.found < s.total) return ["Ask the AI again about one section at a time.", "Try the 10-page contract too, and see whether it does better."];
-  return ["Try the 250-page contract, or talk about something else first and then send the questions.", "Test the other AI you use."];
+  if (one) return [`It was on page ${one.page}`, join(`Your AI said it wasn’t there. It found the other ${s.found} facts.`), "shocked", `Ask your AI to quote the part about ${one.name.toLowerCase()}.`];
+  if (s.unsure && s.found + s.unsure === s.total) return ["Your AI wasn’t sure", join(`It found ${s.found} of ${s.total} facts and said it couldn’t tell about the rest.`), mood, "Send the missing pages and ask again."];
+  return [`Your AI found ${s.found} of ${s.total} facts`, join("Here’s where the missing facts were."), mood, "Ask again about one page at a time."];
 }
 
 // What gets pasted into a chat or a post: a filled square for each fact found, in page order
 function shareText({ s, marks, pages }) {
   const name = $("ai").value.replace(/\s+/g, " ").trim().slice(0, 40);
   return [
-    `I tested ${name || "my AI"} with halfread, using a made-up ${pages}-page contract with ${s.total} facts in it.`,
+    `I tested ${name || "my AI"} with a made-up ${pages}-page contract. It found ${s.found} of ${s.total} facts.`,
     marks.map((m) => (m.verdict === "right" ? "■" : "□")).join(""),
-    [`It found ${s.found} of ${s.total}.`,
-      s.cutAfter ? `Nothing after page ${s.cutAfter}.` : "",
-      s.denied ? `It said “not in the contract” about ${times(s.denied, "fact", "facts")} that ${s.denied === 1 ? "is" : "are"} there.` : "",
-      s.invented ? `It made up ${times(s.invented, "answer", "answers")}.` : ""].filter(Boolean).join(" "),
-    "A filled square is a fact it found, from the first page to the last.",
-    `Try yours: ${SITE}`,
-  ].join("\n");
+    s.cutAfter ? `It found none after page ${s.cutAfter}.` : "",
+    s.denied ? `It said ${s.denied === 1 ? "1 fact was" : `${s.denied} facts were`} missing when ${s.denied === 1 ? "it was" : "they were"} there.` : "",
+    s.invented ? `It gave ${times(s.invented, "answer")} the contract doesn’t give.` : "",
+    `Test your AI at ${SITE}`,
+  ].filter(Boolean).join("\n");
 }
 
 let result = null;
 function show(reply, target, from = "", why = "") {
   const marks = mark(target, reply);
   const s = summary(marks);
-  const [title, meaning, mood] = headline(s, marks);
+  const [title, meaning, mood, next] = headline(s, marks);
   mascot($("half"), mood);
   $("headline").textContent = title;
   $("meaning").textContent = meaning;
@@ -117,20 +130,19 @@ function show(reply, target, from = "", why = "") {
   $("from").hidden = !from;
   $("why").textContent = why;
   $("why").hidden = !why;
-  $("advice").replaceChildren(...advice(s).map((text) => {
-    const li = document.createElement("li");
-    li.textContent = text;
-    return li;
-  }));
+  const todo = document.createElement("li");
+  todo.textContent = next;
+  $("advice").replaceChildren(todo);
   $("last").textContent = `Page ${target.pages}`;
   const real = marks.filter((m) => m.answer).sort((a, b) => a.at - b.at);
-  $("track").setAttribute("aria-label", real.map((m) => `Page ${m.page}: ${VERDICT[m.verdict]}`).join(". "));
+  const said = (m) => `Page ${m.page}. ${m.name}. ${VERDICT[m.verdict]}.`;
+  $("track").setAttribute("aria-label", ["Results in page order.", ...real.map(said)].join(" "));
   // one square for each page; when two facts share a page, the worse verdict is drawn
   const rank = ["right", "blank", "unsure", "wrong", "denied"];
   const squares = Array.from({ length: target.pages }, () => document.createElement("i"));
   for (const m of real) {
-    const i = squares[m.page - 1], words = `Page ${m.page}, ${m.name}: ${VERDICT[m.verdict]}`;
-    i.title = i.title ? `${i.title}. ${words}` : words;
+    const i = squares[m.page - 1];
+    i.title = i.title ? `${i.title} ${said(m)}` : said(m);
     if (rank.indexOf(m.verdict) > rank.indexOf(i.className)) i.className = m.verdict;
   }
   $("track").setAttribute("style", `--cols: ${Math.ceil(target.pages / (target.pages > 200 ? 9 : target.pages > 50 ? 5 : 1))}`);
@@ -146,7 +158,7 @@ function show(reply, target, from = "", why = "") {
     cell("td", m.page ?? "None");
     cell("th", m.name);
     row.lastChild.scope = "row";
-    cell("td", m.answer ?? "Not there");
+    cell("td", m.answer ?? "Not in the contract");
     const said = m.said.length > 90 ? `${m.said.slice(0, 90)}…` : m.said;
     cell("td", m.verdict === "right" ? said : `${VERDICT[m.verdict]}${said && m.verdict !== "denied" ? `: ${said}` : ""}`, m.verdict === "right" ? "ok" : m.verdict === "unsure" || m.verdict === "blank" ? "" : "bad");
     return row;
@@ -155,6 +167,7 @@ function show(reply, target, from = "", why = "") {
   $("preview").textContent = shareText(result);
   $("sharing").hidden = !!from; // the example is not the visitor's own result, so it is not theirs to share
   $("shared").textContent = "";
+  $("sharing").open = false;
   $("outcome").hidden = false;
   $("outcome").focus({ preventScroll: true });
   $("outcome").scrollIntoView({ block: "start" });
@@ -165,10 +178,10 @@ $("mark").addEventListener("click", () => {
   const id = identify(reply);
   const target = id ? build(id.number, id.size) : contract;
   const marks = mark(target, reply);
-  const problem = !reply.trim() ? "Paste the AI’s answer first."
-    : marks.every((m) => m.verdict === "blank") && gone(reply) ? "It says the facts are not there, or that it has no contract. The contract holds 12 of them, so it may never have received the contract, or may have dropped it from a long chat. Ask it which contract it was given."
-    : marks.every((m) => m.verdict === "blank") ? "No numbered answers found. Paste the whole reply, with lines such as “1. Oregon”."
-    : !id && !marks.some((m) => m.answer && m.verdict === "right") ? `The contract number is missing from the answer, and nothing in it fits contract ${contract.id}. Add the number from the first page (such as HR-48213-L) on a line above the answers.`
+  const problem = !reply.trim() ? "Paste your AI’s reply first."
+    : marks.every((m) => m.verdict === "blank") && gone(reply) ? "Your AI says it can’t find the contract or the facts. Attach the file in a new chat and try again."
+    : marks.every((m) => m.verdict === "blank") ? "We couldn’t find numbered answers. Paste the whole reply."
+    : !id && !marks.some((m) => m.answer && m.verdict === "right") ? "We can’t match this reply to your contract. Put the number from page 1 above the answers."
     : "";
   $("trouble").textContent = problem;
   $("trouble").hidden = !problem;
@@ -179,12 +192,17 @@ $("mark").addEventListener("click", () => {
   } else {
     $("reply").removeAttribute("aria-invalid");
     show(reply, target);
+    steps.go(3, false);
   }
 });
-const copyResult = () => copy(shareText(result), "shared", "Copied. Paste it wherever you like.");
+const copyResult = () => copy(shareText(result), "shared", "Result copied.");
 $("ai").addEventListener("input", () => { if (result) $("preview").textContent = shareText(result); });
 $("share").addEventListener("click", copyResult);
-if (navigator.share) $("send").hidden = false;
+if (navigator.share) {
+  $("send").hidden = false;
+  $("share").className = ""; // one main button: sharing, where the browser can
+  $("send").className = "main";
+}
 $("send").addEventListener("click", async () => {
   try {
     await navigator.share({ text: shareText(result) });
@@ -206,6 +224,7 @@ $("again").addEventListener("click", () => {
   $("outcome").hidden = true;
   $("ai").value = "";
   use(build(fresh(), contract.size));
+  steps.go(0, false);
   $("download").focus();
   scrollTo({ top: 0 });
 });
@@ -213,14 +232,15 @@ $("again").addEventListener("click", () => {
 async function example() {
   const r = await fetch("example-run.json").catch(() => null);
   if (!r?.ok) {
-    $("trouble").textContent = "The example did not load. Reload the page to try again.";
+    steps.go(2);
+    $("trouble").textContent = "The example didn’t load. Try again.";
     $("trouble").hidden = false;
     return;
   }
   const run = await r.json();
   const id = identify(run.contract);
   $("trouble").hidden = true;
-  show(run.reply, build(id.number, id.size), run.from, run.why);
+  show(run.reply, build(id.number, id.size), "One real test with Codex on low effort", "It looked for “price increase”. Page 94 says “raise its prices”.");
 }
 $("example").addEventListener("click", example);
 use(contract);
