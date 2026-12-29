@@ -125,13 +125,16 @@ function show(reply, target, from = "", why = "") {
   $("last").textContent = `Page ${target.pages}`;
   const real = marks.filter((m) => m.answer).sort((a, b) => a.at - b.at);
   $("track").setAttribute("aria-label", real.map((m) => `Page ${m.page}: ${VERDICT[m.verdict]}`).join(". "));
-  $("track").replaceChildren(...real.map((m) => {
-    const i = document.createElement("i");
-    i.className = m.verdict;
-    i.style.left = `${m.at * 100}%`;
-    i.title = `Page ${m.page}, ${m.name}: ${VERDICT[m.verdict]}`;
-    return i;
-  }));
+  // one square for each page; when two facts share a page, the worse verdict is drawn
+  const rank = ["right", "blank", "unsure", "wrong", "denied"];
+  const squares = Array.from({ length: target.pages }, () => document.createElement("i"));
+  for (const m of real) {
+    const i = squares[m.page - 1], words = `Page ${m.page}, ${m.name}: ${VERDICT[m.verdict]}`;
+    i.title = i.title ? `${i.title}. ${words}` : words;
+    if (rank.indexOf(m.verdict) > rank.indexOf(i.className)) i.className = m.verdict;
+  }
+  $("track").setAttribute("style", `--cols: ${Math.ceil(target.pages / (target.pages > 200 ? 9 : target.pages > 50 ? 5 : 1))}`);
+  $("track").replaceChildren(...squares);
   $("rows").replaceChildren(...[...real, ...marks.filter((m) => !m.answer)].map((m) => {
     const row = document.createElement("tr");
     const cell = (tag, text, className = "") => {

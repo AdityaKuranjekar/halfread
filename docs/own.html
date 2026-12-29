@@ -10,24 +10,26 @@
 <meta property="og:image" content="https://adityakuranjekar.github.io/halfread/card.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="preload" href="serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="anek.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="atkinson.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <nav>
-  <a class="logo" href="./">halfread</a>
+  <a class="mark" href="index.html">half<span>read</span></a>
   <a href="./">Be the AI</a><a href="test.html">Test with our contract</a><a href="./#developers">For developers</a>
 </nav>
 <main id="test">
   <header>
     <h1>Is it really not in your document?</h1>
-    <p class="lede">Open the file and look for the words your AI said were missing. After that, you can test which parts of the file your AI misses.</p>
+    <p class="lede">Check whether words your AI said were missing appear in your document, and read the sentences around them.</p>
+    <p>You need the document as a PDF, Word or text file. After the search you can also test your AI with a copy of the document, and at the end you see which parts it did not list.</p>
   </header>
   <noscript><p>This test needs JavaScript. It marks your document inside your browser.</p></noscript>
   <ol class="steps">
     <li>
       <h2>Choose your document</h2>
-      <p class="note">It is opened inside your browser and never sent to us.</p>
+      <p class="note">It is opened inside your browser and never sent to us. Once it is open, you can search it in step 2.</p>
       <label for="file">PDF, Word (.docx) or text file</label>
       <input type="file" id="file" accept=".pdf,.docx,.txt,.md">
       <p id="progress" role="status" hidden></p>
@@ -36,6 +38,7 @@
     </li>
     <li>
       <h2>What did your AI say is missing?</h2>
+      <p>Type what your AI could not find. We show every place where those words appear, so you can read them yourself.</p>
       <p id="skipped" role="alert" hidden></p>
       <p class="note" id="wait">Choose a document first.</p>
       <form id="find" hidden>
@@ -50,6 +53,7 @@
     <li>
       <h2>Which parts does your AI miss?</h2>
       <p>We put up to 12 small marks in a copy of your document, from start to end. Give your AI that copy and ask which marks it sees. Use a document you are allowed to share with it.</p>
+      <p>A mark is a short made-up line, such as “Reading mark: amber-otter-4821”. Download the copy, attach it in a new chat, then send our question.</p>
       <p class="note" id="layout" hidden>The marked Word or text copy uses the words we could extract and loses the PDF layout.</p>
       <p class="row" id="ready" hidden><button type="button" class="main" id="word">Download the marked copy (Word)</button><button type="button" id="txt">As plain text</button></p>
       <p class="note" id="which" role="status"></p>
@@ -58,6 +62,7 @@
     </li>
     <li>
       <h2>Paste what it said</h2>
+      <p>Copy the AI’s reply and paste it here. When you press Check it, we show which marks it listed and where the others are.</p>
       <label for="reply">Its whole answer</label>
       <textarea id="reply" rows="7"></textarea>
       <p class="row"><button type="button" class="main" id="mark" disabled>Check it</button></p>
@@ -65,12 +70,14 @@
     </li>
   </ol>
   <section id="outcome" tabindex="-1" aria-labelledby="headline" hidden>
+    <div class="result">
     <div class="headline"><div id="half"></div><div><h2 id="headline"></h2><p id="meaning"></p></div></div>
     <figure class="pages">
       <div id="track" role="img"></div>
       <figcaption><span>Start</span><span id="last"></span></figcaption>
     </figure>
-    <p class="legend"><span class="key right">Listed</span><span class="key denied">Not listed</span></p>
+    <p class="legend"><span class="key right">Listed</span><span class="key denied">Not listed</span><span class="key none">Plain squares are parts with no mark</span></p>
+    </div>
     <div id="look" hidden><h3>Check these places yourself</h3><ul id="places"></ul></div>
     <p class="limit"><b>What this can’t tell you.</b> A mark that is not listed may have been skipped, not hidden. And a full list does not prove that the AI read everything: a tool can find the marks by searching for them. To test whether it finds real facts, use <a href="test.html">our contract</a>.</p>
   </section>

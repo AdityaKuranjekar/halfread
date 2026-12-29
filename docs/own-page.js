@@ -185,12 +185,15 @@ $("mark").addEventListener("click", () => {
   $("meaning").textContent = meaning;
   $("last").textContent = pages ? `Page ${pages.length}` : `About page ${Math.ceil(original.length / 3000)}`;
   $("track").setAttribute("aria-label", planted.marks.map((m) => `Page ${m.page}: ${missed.has(m.code) ? "not listed" : "listed"}`).join(". "));
-  $("track").replaceChildren(...planted.marks.map((m) => {
-    const i = document.createElement("i");
-    i.className = missed.has(m.code) ? "denied" : "right";
-    i.style.left = `${m.at * 100}%`;
-    return i;
-  }));
+  // squares in reading order, enough of them that even a short document keeps its marks apart
+  const count = Math.min(240, Math.max(48, pages?.length ?? Math.ceil(original.length / 3000)));
+  const squares = Array.from({ length: count }, () => document.createElement("i"));
+  for (const m of planted.marks) {
+    const i = squares[Math.min(count - 1, Math.floor(m.at * count))];
+    if (i.className !== "denied") i.className = missed.has(m.code) ? "denied" : "right";
+  }
+  $("track").setAttribute("style", "--cols: 24");
+  $("track").replaceChildren(...squares);
   // the first words after each missed mark, so that the reader can find the place in their own document
   $("places").replaceChildren(...r.missed.map((m) => {
     const line = planted.marks.find((x) => x.code === m.code).line;
