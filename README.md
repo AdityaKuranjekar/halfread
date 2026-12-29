@@ -2,71 +2,57 @@
 
 <h1>halfread</h1>
 
-**When an AI says "it's not in your document", did it see the whole document?**<br>
-halfread helps you find out.
+**Your AI says "not found". Did it get the whole document?**<br>
+halfread checks whether the tool that gives your AI the text leaves parts out without warning.
 
 [![tests](https://github.com/AdityaKuranjekar/halfread/actions/workflows/test.yml/badge.svg)](https://github.com/AdityaKuranjekar/halfread/actions/workflows/test.yml)
 ![Python 3.10 or newer](https://img.shields.io/badge/python-3.10%2B-0e1420)
 ![No dependencies](https://img.shields.io/badge/dependencies-none-0e1420)
 [![MIT licence](https://img.shields.io/badge/licence-MIT-0e1420)](LICENSE)
 
-[**Be the AI for a minute**](https://adityakuranjekar.github.io/halfread/) · [**Test the AI you use**](https://adityakuranjekar.github.io/halfread/test.html) · [**Check your own document**](https://adityakuranjekar.github.io/halfread/own.html) · [**Developer guide**](GUIDE.md)
+[**Be the AI for a minute**](https://adityakuranjekar.github.io/halfread/) · [**Test your AI**](https://adityakuranjekar.github.io/halfread/test.html) · [**Check your document**](https://adityakuranjekar.github.io/halfread/own.html) · [**Developer guide**](GUIDE.md)
 
 [![You play the AI: you get one clause, you answer, and then you see the whole contract and the part you were never given.](docs/demo.gif)](https://adityakuranjekar.github.io/halfread/)
 
 </div>
 
-## What goes wrong
+## Start here
 
-An AI often doesn't open your file itself. It asks a small program, a document reader, for the part it wants. If the reader hands back only a piece and gives no warning, the AI answers from that piece as if it were everything.
+| What do you want to do? | Where to start | What happens |
+|---|---|---|
+| See how this happens | [Be the AI for a minute](https://adityakuranjekar.github.io/halfread/) | Answer one question. Then see the part of the contract you never got. |
+| Test your AI | [Get a made-up contract](https://adityakuranjekar.github.io/halfread/test.html) | Give your AI the file and 15 questions. Paste back its answers to see which facts it missed and where they were. |
+| Check something your AI couldn't find | [Search your PDF, Word or text file](https://adityakuranjekar.github.io/halfread/own.html) | See where the words appear. Your file stays in your browser. |
+| Test a document reader you built | [Run halfread](#check-your-own-reader) | Find requests that got wrong or incomplete text without warning. |
+
+The web pages need no code or sign-up.
+
+We asked the document reader in IRYS's [Stateful Swarms](https://github.com/dl1683/irys-stateful-swarms) for "all" of a public contract. It returned **196 of 14,171 characters** without warning.
 
 ```mermaid
 flowchart LR
-    Q["You ask:<br/>can they check our books?"] --> A["The AI asks the reader<br/>for <b>all</b> of the contract"]
-    A --> R["The reader finds the letters <b>all</b><br/>inside the word sh<b>all</b>"]
-    R -->|"1 clause of 36, no warning"| N["The AI says:<br/>it is not in the contract"]
+    Q["Can they check<br/>our books?"] --> A["The AI asks<br/>for <b>all</b>"]
+    A --> R["The reader finds<br/><b>all</b> in sh<b>all</b>"]
+    R -->|"1 clause of 36"| N["The answer is<br/>in another clause"]
 ```
-
-This is a real fault. We found it in IRYS's open-source [Stateful Swarms](https://github.com/dl1683/irys-stateful-swarms): asked for "all" of a public contract, it returned 196 of 14,171 characters. Our fix is [open for review](https://github.com/dl1683/irys-stateful-swarms/pull/60).
-
-## What it looks like
-
-We asked a small AI model whether 10 kinds of clause are in 100 real contracts, picked at random. We asked twice: once with the text the original reader handed over, and once with the text it hands over after our fix. **Every square is one saved answer.**
-
-![Heat map of 10 clauses in 100 contracts. Before the fix the AI missed 116 of 233 clauses that were there. With the fix it missed 47. It also wrongly found 27 of 526 absent clauses before, and 43 after.](docs/charts/clauses.svg)
-
-The fix also has a cost, and you can see it: the AI wrongly "found" a few more clauses that are not there.
-
-Tools that read the whole file do much better. We gave five setups a made-up 250-page contract with 12 facts in it, six times each. In 28 of 30 runs the AI found every fact. In the other two, it said "not in the contract" about a fact that was there.
-
-![Heat map of 30 runs with 12 facts each, placed by page. Two facts are marked as missed, on page 94 and page 11. Both were missed by Codex on low effort.](docs/charts/tools.svg)
-
-Both pictures are drawn from the answers in [evidence](evidence/README.md) by [one script](tools/draw_charts.mjs), so you can redraw them.
-
-## Start here
-
-| You | What to do | What you get |
-|---|---|---|
-| **are curious** | [Be the AI for a minute](https://adityakuranjekar.github.io/halfread/) | You get what the AI got, answer one question, and then see the whole contract |
-| **use an AI to read documents** | [Give it our made-up contract](https://adityakuranjekar.github.io/halfread/test.html) and paste back its answers | A map of which facts it found, and on which pages |
-| **were told "it's not in there"** | [Open your PDF, Word or text file](https://adityakuranjekar.github.io/halfread/own.html) and search it | Every place the words appear. The file stays in your browser |
-| **build tools that read documents** | Run one command on your reader | A list of requests that got wrong or partial text with no warning |
-
-The web pages need no sign-up and no code.
 
 ## Check your own reader
 
-You need Python 3.10 or newer. There is nothing else to install and no API key.
+You need Python 3.10 or newer. There are no extra packages or API keys.
 
-```
+Try the sample reader first.
+
+```sh
 pip install git+https://github.com/AdityaKuranjekar/halfread
 halfread --init
 halfread my_reader.py:read
 ```
 
-`--init` writes a small working `my_reader.py`. Put a call to your own function in it and run the last command again. This is what the original Swarms reader gets:
+Edit `my_reader.py` to call your own reader. Run the last command again.
 
-```
+Here's how the original Swarms reader did.
+
+```text
 SILENT  all                      2 of 27 lines, starting at '2.01 Supplier shall deliver the Services'
 ok      9.07 Governing Law       exactly what was asked for
 ...
@@ -75,98 +61,163 @@ ok      9.07 Governing Law       exactly what was asked for
 
 | Result | What it means |
 |---|---|
-| **ok** | Everything that was asked for was handed over |
-| **told** | It was not, and the reply says so. "Not found" and "characters 1 to 24000 of 89403" are both fine |
-| **SILENT** | The text is wrong or cut short, and nothing says so. The command fails, so it can stop a build |
+| **ok** | The reader returned everything requested. Extra text is allowed. |
+| **told** | The reader couldn't give you everything and said so. "Not found" and "characters 1 to 24000 of 89403" both count. |
+| **SILENT** | The reader returned wrong or incomplete text without warning. The command fails, so it can stop a build. |
 
-Add `--report result.html` to get a picture of it. Each row is one request, and each mark is a line of the document. Pink lines were left out with no warning.
+Add `--report result.html` to see which lines went missing. Each row is one request. Pink marks show what was left out without warning.
 
 [![The report for the original Swarms reader. For the request all, 2 of 27 lines came back and 25 are marked as missing.](docs/charts/report.png)](https://adityakuranjekar.github.io/halfread/report-before.html)
 
-See the full report [before](https://adityakuranjekar.github.io/halfread/report-before.html) and [after](https://adityakuranjekar.github.io/halfread/report-after.html) our fix.
+Compare the reports [before](https://adityakuranjekar.github.io/halfread/report-before.html) and [after](https://adityakuranjekar.github.io/halfread/report-after.html) our proposed fix.
 
-The [developer guide](GUIDE.md) covers [your own documents](GUIDE.md#check-with-your-own-document), [GitHub Actions](GUIDE.md#add-it-to-your-build) and [MCP servers](GUIDE.md#check-an-mcp-server).
+[Developer guide](GUIDE.md) · [Your own documents](GUIDE.md#check-with-your-own-document) · [GitHub Actions](GUIDE.md#add-it-to-your-build) · [MCP servers](GUIDE.md#check-an-mcp-server)
 
 ## What we measured
 
-On [510 public contracts](https://www.atticusprojectai.org/cuad) (CUAD, CC BY 4.0), with no AI involved:
+<details>
+<summary><b>How often did Swarms leave text out without warning?</b></summary>
 
-| Request | Wrong or partial, no warning: original | With the fix |
+We tested the reader on 510 public contracts from [CUAD](https://www.atticusprojectai.org/cuad). No AI was involved. We counted replies that gave us wrong or incomplete text without warning.
+
+| What we asked for | Original | With our fix |
 |---|---|---|
 | "all" | 228 of 510 | 0 |
-| "Section 9.07" style | 7,567 of 8,398 | 0 |
-| "ARTICLE IX" style | 458 of 875 | 0 |
-| A number that appears more than once, such as 2.1 in an agreement and in its appendix | 523 of 562 | 0 |
+| A section, such as "Section 9.07" | 7,567 of 8,398 | 0 |
+| An article, such as "ARTICLE IX" | 458 of 875 | 0 |
+| A number that appears more than once, such as 2.1 in both the agreement and its appendix | 523 of 562 | 0 |
+| A full heading, such as "9.07 Governing Law" | 0 of 11,701 | 1 |
 
-<details>
-<summary><b>A harder set of contracts, and what we saw in real runs</b></summary>
+**Merger agreements were harder.** On 100 agreements, asking for "all" went wrong without warning 87 times before the fix and 0 times after.
 
-On 100 merger agreements, a harder set, "all" went from 87 silent faults to 0, but "Section N" requests only from 4,521 of 7,977 (57%) to 419 (5%). Mostly the fix returns a line of the contents page. We had set a mark of 1%, so [this test failed](evidence/README.md#10-a-second-set-of-contracts-merger-agreements-2-of-4-marks-passed).
+For numbered sections, we also looked for headings the reader's own list missed. The number of wrong or incomplete replies without warning fell from 4,521 of 7,977 (57%) to 419 (about 5%). Most of the time, the reader returned a line from the contents page. Sometimes it cut a section short.
 
-In the two full Swarms runs we logged, 41 of 45 requests were for "all". We chose both contracts because the fault affects them. We have not seen the "Section 9.07" fault in a real run.
+We had set a limit of 1%. [This test failed.](evidence/README.md#10-a-second-set-of-contracts-merger-agreements-2-of-4-marks-passed)
+
+In two full Swarms runs, 41 of 45 requests were for "all". We chose both contracts because the fault affects them. We haven't seen the "Section 9.07" fault in a real run.
 
 </details>
 
+We asked a small AI about 10 kinds of clause in 100 contracts. With our fix, it missed fewer clauses. It also said "found" more often when a clause was absent.
+
+![Heat map of 10 clauses in 100 contracts. Before the fix the AI missed 116 of 233 clauses that were there. With the fix it missed 47. It also wrongly found 27 of 526 absent clauses before, and 43 after.](docs/charts/clauses.svg)
+
 <details>
-<summary><b>Does it change what the AI answers?</b></summary>
+<summary><b>How we counted the answers</b></summary>
 
-This is the first heat map in numbers. On 100 contracts picked at random, we gave a small local model the first 24,000 characters of what "all" returns and asked which of 10 clauses the contract has. We count only clauses that start inside those characters:
+We picked the contracts at random. We gave the same local model the same questions, changing only the text the reader returned for "all".
 
-| | Original | With the fix |
+The model got at most the first 24,000 characters of each reply. We left out clauses that start beyond that point in the contract. Each coloured square represents a saved answer.
+
+| What happened | Original | With our fix |
 |---|---|---|
-| Clause is there, AI said "not found" | 116 of 233 (50%) | 47 of 233 (20%) |
-| Clause is not there, AI said "found" | 27 of 526 (5%) | 43 of 526 (8%) |
+| The clause was there. The AI said "not found". | 116 of 233 (50%) | 47 of 233 (20%) |
+| The clause was absent. The AI said "found". | 27 of 526 (5%) | 43 of 526 (8%) |
 
-This is the fix as it stands in pull request #60; the saved answers are in `evidence/r_results.json`. The first version of the fix gave almost the same result (`python evidence/score.py`).
+These results use the version in pull request #60. The answers are in `evidence/r_results.json`. The first version of the fix gave similar results. Run `python evidence/score.py` to check those.
+
+We tested one small model and got one answer per question for each version. In a full Swarms run, another worker might find a clause the first one missed.
+
+</details>
+
+In **28 of 30 runs**, AI tools found all 12 facts in a made-up 250-page contract.
+
+![Heat map of 30 runs with 12 facts each, placed by page. Two facts are marked as missed, on page 94 and page 11. Both were missed by Codex on low effort.](docs/charts/tools.svg)
+
+<details>
+<summary><b>What happened in the other two runs?</b></summary>
+
+We tried five setups on six contracts each. Both misses came from Codex on low effort. It answered "not in the contract" both times, even though it could say "cannot tell".
+
+- On page 94, the contract says "raise its prices". Codex searched for "price increase".
+- On page 11, the contract says "nowhere else". Codex searched for "exclusive" and "only supplier".
+
+Six contracts are too few to rank tools. We put the facts in the contracts ourselves. Real contracts may be easier or harder.
+
+See every answer from [Codex and Antigravity](evidence/README.md#11-two-ai-tools-on-250-page-contracts) and [Claude Code and a local model](evidence/README.md#12-a-local-model-through-ollama-and-claude-code).
 
 </details>
 
 <details>
-<summary><b>What happens when the AI may say &quot;cannot tell&quot;?</b></summary>
+<summary><b>What changed when the AI could say "cannot tell"?</b></summary>
 
-We showed the same model parts of 62 contracts, and asked about clauses that were not in those parts:
+We gave the same small model parts of 62 contracts. We asked about clauses that were in the contracts but missing from the parts it got.
 
-| Allowed answers | Wrongly said "no" |
+| Allowed answers | How often the AI wrongly said "no" |
 |---|---|
-| yes, no | 281 of 299 (94%) |
-| yes, no, cannot tell | 17 of 299 (6%) |
+| Yes or no | 281 of 299 (94%) |
+| Yes, no or cannot tell | 17 of 299 (6%) |
 
-It is not free: with a whole contract in front of it, the AI gave a correct "no" for 60% of absent clauses instead of 94%. Telling it how much of the contract it had been given did not help. [Marks, failures and limits](evidence/README.md#6-letting-the-ai-say-cannot-tell-2-of-3-marks-passed).
+There was a cost. When the model got the whole contract and a clause really was absent, correct "no" answers fell from 94% to 60%.
+
+Telling the model how much of the contract it got made little difference on its own. We tried one model and one wording. We haven't tried this inside Swarms.
+
+[See the results and the test that failed.](evidence/README.md#6-letting-the-ai-say-cannot-tell-2-of-3-marks-passed)
 
 </details>
 
-### What we saw in AI tools
+<details>
+<summary><b>What happened when a chat ran out of room?</b></summary>
 
-**Long chats can lose the contract.** We pasted one into a chat with a local model (Ollama, context 8192), added some notes, then asked. In 6 of 6 chats it had been dropped with no warning, and the model said "not in the contract". This is a known design choice in Ollama; `"truncate": false` turns it into an error. [Details](evidence/README.md#13-a-contract-pasted-earlier-in-a-chat-ollama-dropped-it-without-a-word).
+We pasted a contract into a chat with a local model, added meeting notes and then asked questions.
 
-In one of the two Codex misses, Codex searched the file for "price increase". The contract says "raise its prices". It was allowed to answer "cannot tell", and did not. Six contracts are too few to rank tools. Every answer is saved: [Codex and Antigravity](evidence/README.md#11-two-ai-tools-on-250-page-contracts), [Claude Code and a local model](evidence/README.md#12-a-local-model-through-ollama-and-claude-code).
+With Ollama's context set to 8192, the contract disappeared without warning in 6 of 6 chats. The model answered "not in the contract". With room for 16384 tokens, it found all 72 facts and made up one answer.
 
-A miss can mean the AI was never shown that page, or that it was shown it and overlooked it. This test cannot tell which.
+Ollama drops older messages by design. Setting `"truncate": false` makes it return an error instead.
 
+We tested one version of Ollama, one model and one way of arranging the chat. We didn't test hosted chat products.
+
+[See the requests and replies.](evidence/README.md#13-a-contract-pasted-earlier-in-a-chat-ollama-dropped-it-without-a-word)
+
+</details>
+
+[All tests and saved answers](evidence/README.md) · [Redraw both charts](tools/draw_charts.mjs)
 
 ## What we can't claim
 
-- **We have not shown that full Swarms reports get better.** We tried an earlier version of the fix on two contracts, with four pass marks written down first. It met two of them, and most long quotes in the reports were still invented. [Details](evidence/README.md#3-full-swarms-runs-with-gemini-failed).
-- **The "all" in "shall" bug is not common.** We ran 15 other reading tools, chosen by hand. None had this exact fault, and 10 warned the AI or returned an error. Four had a different silent fault.
-- **Handed over is not the same as read.** halfread checks what the AI was given, not what it understood.
-- **It does not check order.** If every line comes back, but shuffled, halfread says ok.
-- **It can misjudge a warning.** halfread looks for phrases such as "not found" and explains when it ignores a warning that also appears on complete replies. A label such as "page 1 of 3" can explain a partial reply to `all`. On a section request, a position alone counts only if the reply includes a line from that section. Unusual page markers can still interrupt a line and make it look incomplete.
+A missed answer can't tell us whether the AI got that page and overlooked it or never got it.
+
+**We haven't shown that our fix improves final Swarms reports.**
+
+<details>
+<summary><b>What failed, and what halfread can miss</b></summary>
+
+**Full reports.** We tried an earlier version of the fix on two contracts. We set four pass marks before the runs. It met two. Most long quotes in the reports were still invented. [See the full test.](evidence/README.md#3-full-swarms-runs-with-gemini-failed)
+
+**Other readers.** We picked 15 other open-source tools by hand. None matched "all" inside "shall". Ten warned us or returned an error. Four gave us wrong or incomplete text without warning for other reasons. The test didn't apply to the last one. We can't say how common these faults are.
+
+**Understanding.** halfread checks what the reader handed over. It can't tell what the AI understood.
+
+**Order.** If every line comes back shuffled, halfread says `ok`.
+
+**Warnings.** halfread looks for phrases such as "not found". It explains when it ignores a warning that also appears on complete replies.
+
+A label such as "page 1 of 3" can explain a partial reply to `all`. For a section request, a position alone counts only if the reply includes a line from that section. Unusual page markers can still break up a line and make it look incomplete.
+
+</details>
 
 ## The fix for Stateful Swarms
 
-Two separate patches against commit `df49048`, in [patches](patches):
+[Pull request #60](https://github.com/dl1683/irys-stateful-swarms/pull/60) is open for review.
 
-1. `1-section-lookup.patch` returns the section that was asked for, or says it was not found, in most cases. On merger agreements it was still silently wrong for 5% of "Section N" requests: mostly a contents page line, sometimes a section cut short.
-2. `2-first-pass-reads-everything.patch` makes the first reading pass cover all the text instead of about half, for 29% more reading calls.
+<details>
+<summary><b>What the two patches change</b></summary>
 
-Swarms' own tests still pass: 573 before, 635 with both patches and their 62 new tests ([output](evidence/output/swarms_tests.txt)).
+Both [patches](patches) are for commit `df49048`.
 
-The first patch is open upstream as [pull request #60](https://github.com/dl1683/irys-stateful-swarms/pull/60). The second has not been submitted.
+1. `1-section-lookup.patch` changes how Swarms finds a section. In most cases it returns the section or says it couldn't find it. On merger agreements, about 5% of numbered section requests still got wrong or incomplete text without warning.
+2. `2-first-pass-reads-everything.patch` makes the first pass send all the text instead of about half. It takes 29% more calls. We haven't submitted this patch.
 
-An agreement and its appendix can both have a Section 2.1. Our first version returned only the longer one, without saying so. The patch now returns both and says where each one is.
+An agreement and its appendix can both have a Section 2.1. Our first version returned only the longer one without saying so. The current patch returns both and says where each one is.
 
-## About
+Swarms' own tests still pass. There were 573 passing tests before and 635 with both patches, including 62 new tests. [See the test output.](evidence/output/swarms_tests.txt)
 
-halfread was built for the IRYS Prove & Build challenge. The [history](HISTORY.md) lists what we tried and when. Tests run on Windows, macOS and Linux, and the [developer guide](GUIDE.md#develop) says how to run them yourself.
+</details>
 
-The licence is MIT. Third-party work is listed in [CREDITS.md](CREDITS.md).
+## Credits
+
+We built halfread for the IRYS Prove & Build challenge. The demo contract comes from [CUAD](https://www.atticusprojectai.org/cuad), The Atticus Project, CC BY 4.0.
+
+Tests run on Windows, macOS and Linux.
+
+[MIT licence](LICENSE) · [Third-party credits](CREDITS.md) · [Project history](HISTORY.md) · [Run the tests](GUIDE.md#develop)

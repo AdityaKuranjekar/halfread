@@ -61,6 +61,7 @@ button:active,.btn:active{transform:translateY(1px) scale(.98)}
 .chat{position:relative;z-index:2;width:min(720px,100% - 32px);margin:0 auto;flex:1;display:flex;flex-direction:column;padding-bottom:22px}
 .intro{text-align:center;margin:clamp(4px,3svh,34px) auto clamp(18px,4svh,42px)}
 .intro p{margin:14px auto 0;font-size:22px;line-height:1.35;color:var(--grey);text-wrap:balance}
+.intro .does{color:var(--ink)}.intro .does+p{margin-top:6px}
 .them{width:fit-content;margin-left:auto;max-width:min(540px,94%);background:var(--mist);border-radius:24px 24px 6px 24px;padding:14px 18px 16px}
 .file{display:inline-flex;gap:10px;align-items:center;background:var(--paper);border-radius:12px;padding:7px 14px 7px 10px;margin-bottom:10px;font-size:15px;line-height:1.25;box-shadow:0 1px 2px rgb(14 20 32/.12)}
 .file i{width:24px;height:30px;border-radius:4px;background:repeating-linear-gradient(var(--greyd) 0 2px,transparent 2px 5px) center/14px 18px no-repeat,var(--mist)}
@@ -203,6 +204,13 @@ pre{font:16px/1.7 Consolas,Menlo,monospace;white-space:pre-wrap;overflow-wrap:an
   .block{min-height:0;gap:26px;border-radius:22px}
   .grid{grid-template-columns:repeat(23,1fr);gap:3px}
 }
+/* small phones: both answers stay on the first screen */
+@media (max-width:600px) and (max-height:740px){
+  h1{font-size:30px}
+  .intro{margin-block:0 14px}.intro p{font-size:17px;margin-top:6px}.intro .does+p{margin-top:2px}
+  .them{padding-block:8px 10px}.file{margin-bottom:4px}.them p{font-size:17px}
+  .got{font-size:16px;line-height:1.4;padding:10px 14px}
+}
 @media (max-height:820px) and (min-width:601px){
   h1{font-size:clamp(34px,3.8vw,48px)}
   .intro{margin-block:0 22px}.intro p{font-size:19px;margin-top:8px}
@@ -235,6 +243,7 @@ html:not(.js) .stage canvas{display:none}
   <div class="chat" id="chat">
     <div class="intro">
       <h1>Why might your AI say “not found”?</h1>
+      <p class="does">halfread helps you check what your AI missed in a document.</p>
       <p>You’re the AI. Pick a reply.</p>
     </div>
     <div class="them in">
@@ -285,7 +294,7 @@ html:not(.js) .stage canvas{display:none}
         <div class="pict docs" id="docs" role="img" aria-label="In 87 of 100 cases, only part came back without warning."></div>
         <p class="num" id="n87"><span>87</span> <small>of 100</small></p>
         <p class="what">merger agreements</p>
-        <p>The tool left parts out without telling us.</p>
+        <p>where Stateful Swarms left parts out without warning.</p>
         <button type="button" class="switch needs" id="fix">Show it with our fix</button>
       </div>
       <div>
