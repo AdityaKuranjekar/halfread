@@ -156,7 +156,7 @@ function search() {
   }
   $("found").textContent = `${/\s/.test(query) ? "The words" : "The word"} “${query}” ${/\s/.test(query) ? "are" : "is"} not in the text read from your document. The idea may be written in different words.`
     + (r.inside.length ? " These letters occur only inside other words." : "")
-    + (pages ? "" : " Headers, footnotes and hidden text of a Word file are not searched.");
+    + (pages ? $("skipped").textContent && ` ${$("skipped").textContent}` : " Headers, footnotes and hidden text of a Word file are not searched.");
   const suggestions = new Set([...Object.keys(r.variants), ...r.inside, ...mainWords(query)]);
   suggest("Try searching for one of these words.", [...suggestions], r.variants);
 }
