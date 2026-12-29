@@ -1,5 +1,7 @@
 # Credits
 
+- `docs/pdfjs/` contains the legacy build of [PDF.js](https://github.com/mozilla/pdf.js) (pdfjs-dist 6.5.438), Mozilla Foundation, Apache License 2.0 (`docs/pdfjs/LICENSE`).
+
 - `examples/swarms_before.py`, `examples/swarms_after.py`, `docs/lookup.js` and `patches/` are based on [Stateful Swarms](https://github.com/dl1683/irys-stateful-swarms), (c) 2026 Devansh, MIT licence (`examples/LICENSE.swarms`).
 - The contract in `docs/example.json` and `docs/data.js` and the clause labels in `evidence/` come from [CUAD v1](https://www.atticusprojectai.org/cuad), The Atticus Project, CC BY 4.0.
 - The merger agreements tested in `evidence/` are from [MAUD v1](https://huggingface.co/datasets/theatticusproject/maud), The Atticus Project, CC BY 4.0. They are not in this repo.

@@ -28,13 +28,15 @@
     <li>
       <h2>Choose your document</h2>
       <p class="note">It is opened inside your browser and never sent to us.</p>
-      <label for="file">Word (.docx) or text file</label>
-      <input type="file" id="file" accept=".docx,.txt,.md">
+      <label for="file">PDF, Word (.docx) or text file</label>
+      <input type="file" id="file" accept=".pdf,.docx,.txt,.md">
+      <p id="progress" role="status" hidden></p>
       <details><summary>Or paste the text</summary><label for="source">Document text</label><textarea id="source" rows="7"></textarea><p class="row"><button type="button" id="use">Use this text</button></p></details>
       <p id="trouble" role="alert" hidden></p>
     </li>
     <li>
       <h2>What did your AI say is missing?</h2>
+      <p id="skipped" role="alert" hidden></p>
       <p class="note" id="wait">Choose a document first.</p>
       <form id="find" hidden>
         <label for="missing">A word or a short phrase</label>
@@ -48,6 +50,7 @@
     <li>
       <h2>Which parts does your AI miss?</h2>
       <p>We put up to 12 small marks in a copy of your document, from start to end. Give your AI that copy and ask which marks it sees. Use a document you are allowed to share with it.</p>
+      <p class="note" id="layout" hidden>The marked Word or text copy uses the words we could extract and loses the PDF layout.</p>
       <p class="row" id="ready" hidden><button type="button" class="main" id="word">Download the marked copy (Word)</button><button type="button" id="txt">As plain text</button></p>
       <p class="note" id="which" role="status"></p>
       <p class="row"><button type="button" class="main" id="copy" disabled>Copy the question</button><span class="note" id="copied" role="status"></span></p>
@@ -72,7 +75,7 @@
     <p class="limit"><b>What this can’t tell you.</b> A mark that is not listed may have been skipped, not hidden. And a full list does not prove that the AI read everything: a tool can find the marks by searching for them. To test whether it finds real facts, use <a href="test.html">our contract</a>.</p>
   </section>
 </main>
-<footer><p>Everything happens in your browser. Nothing you choose or paste is sent anywhere. Pictures, headers and footnotes are left out of the marked copy.</p></footer>
+<footer><p>Everything happens in your browser. Nothing you choose or paste is sent anywhere. The marked copy leaves out pictures and skips headers and footnotes in Word files.</p></footer>
 <script type="module" src="own-page.js"></script>
 </body>
 </html>
