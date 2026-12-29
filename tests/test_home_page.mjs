@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import test from "node:test";
 import vm from "node:vm";
+import { away, share } from "../docs/scroll.js";
 
 const docs = new URL("../docs/", import.meta.url), read = (f) => readFileSync(new URL(f, docs), "utf8");
 const html = read("index.html"), page = { window: {} };
@@ -33,6 +34,14 @@ test("old links into the page still land, and local links exist", () => {
 
 test("nothing is loaded from other sites, and the page stays under 250 KB with its fonts", () => {
   for (const [tag] of html.matchAll(/<(?:script|link|img)[^>]*>/g)) assert.ok(!/(?:src|href)="(?:https?:)?\/\//.test(tag), tag);
-  const size = ["index.html", "data.js", "anek.woff2", "atkinson.woff2", "icon.svg"].reduce((n, f) => n + statSync(new URL(f, docs)).size, 0);
+  const size = ["index.html", "data.js", "scroll.js", "anek.woff2", "atkinson.woff2", "icon.svg"].reduce((n, f) => n + statSync(new URL(f, docs)).size, 0);
   assert.ok(size < 250_000, `${size} bytes`);
+});
+
+test("weighted scroll: the same speed on every screen, and every part ends in place", () => {
+  const go = (hz) => { let left = 1; for (let i = 0; i < hz; i++) left -= left * share(1000 / hz, 130); return left; };
+  assert.ok(Math.abs(go(60) - go(144)) < 1e-9 && go(60) < 0.001);
+  assert.equal(away(900, 900, 5000), 1); // just below the screen
+  assert.equal(away(0, 900, 5000), 0);
+  assert.equal(away(700, 900, 200), 0); // the page ends here, so this part must already be in place
 });

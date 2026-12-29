@@ -351,6 +351,7 @@ halfread my_reader.py:read</pre>
 </main>
 
 <script src="data.js"></script>
+<script type="module" src="scroll.js"></script>
 <script>
 (()=>{
 "use strict";
@@ -537,7 +538,7 @@ function finish(){
 /* in a hurry: a press anywhere, or Enter, jumps to the end */
 stage.addEventListener("click",()=>{if(done)finish()});
 stage.addEventListener("keydown",e=>{if(done&&!over&&(e.key==="Enter"||e.key===" ")){e.preventDefault();finish()}});
-$("next").onclick=()=>{const w=$("why");w.scrollIntoView({behavior:still()?"instant":"smooth"});w.focus({preventScroll:true})};
+$("next").onclick=()=>{const w=$("why");window.glideTo?glideTo(w):w.scrollIntoView({behavior:still()?"instant":"smooth"});w.focus({preventScroll:true})};
 
 async function send(text){
   text=text.trim();if(done||!text)return;done=true;
