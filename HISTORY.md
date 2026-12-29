@@ -33,6 +33,9 @@ Results are in [evidence](evidence/README.md). Later changes are in the commit l
 
 ## 0.4.0
 
+- Fixed three false passes. The checker keeps standalone amounts, rates and dates, rejects matches inside longer numbers or words, and counts repeated lines. Sections with identical bodies need their own headings.
+- Added `--report FILE.html`. The offline map shows what each request returned and lists up to 30 missing lines. The Swarms examples still had [8 of 11 silent failures before the fix](docs/report-before.html) and [0 of 11 after it](docs/report-after.html).
+- All 92 Python tests passed. The checker passed 40,000 fuzz cases across seeds 1 to 10 and stayed within the two-second speed limit. All 73 page tests passed on a rerun. The 2 MB search test sometimes exceeded its 1.5-second limit.
 - Added `halfread --init`, help for reader errors and SILENT results, and a results table in the GitHub Actions summary. Fixed the wording for one skipped heading.
 - The checker recognises common page breaks inside lines, explains ignored warnings and checks whether a position label refers to the requested section. It also recognises "no matching section" and `"complete": false`. The hanging server test allows more time for startup.
 - Added a contract question to the home page and kept the earlier demo at `classic.html`. The question works while the page loads. Updated the phone layout, README, evidence and advice after a miss.

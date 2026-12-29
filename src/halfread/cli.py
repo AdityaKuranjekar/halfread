@@ -9,14 +9,12 @@ import json
 import os
 import sys
 import tempfile
-from dataclasses import asdict
 from pathlib import Path
 
 from .check import RIGHT, SILENT, check, resolve
 from .mcp import McpFailure, McpReader, parse_args
 from .own import Unclear, read_document
-
-LABEL = {"right": "ok     ", "told": "told   ", "silent": "SILENT "}
+from .report import LABEL, render
 
 STARTER = '''# Run this sample with halfread my_reader.py:read.
 def sample(text, request):
@@ -40,7 +38,7 @@ def summary(path, results):
         print("\n### halfread\n\n| Request | Result | Detail |\n| --- | --- | --- |", file=stream)
         for r in results:
             request = r.request + (" (long file)" if r.long_document else "")
-            print(f"| {cell(request)} | {LABEL[r.verdict].strip()} | {cell(r.detail)} |", file=stream)
+            print(f"| {cell(request)} | {LABEL[r.verdict]} | {cell(r.detail)} |", file=stream)
         print(file=stream)
 
 
@@ -103,10 +101,11 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--document", metavar="FILE",
                    help="ask about sections of your own UTF-8 .txt or .md file, not the built-in contract")
     p.add_argument("--json", action="store_true", help="print the results as JSON")
+    p.add_argument("--report", metavar="FILE.html", help="write a self-contained HTML map of the lines returned")
     args = p.parse_args(argv)
 
     if args.init:
-        if args.reader or args.mcp:
+        if args.reader or args.mcp or args.report:
             p.error("run --init on its own")
         try:
             with open("my_reader.py", "x", encoding="utf-8") as stream:
@@ -172,18 +171,25 @@ def main(argv: list[str] | None = None) -> int:
         for hint in sorted(hints):
             print(f"halfread: {hint}", file=sys.stderr)
     silent = sum(r.verdict == SILENT for r in results)
+    headline = f"{silent} of {len(results)} requests got wrong or partial text with no warning."
+    if args.report:
+        try:
+            Path(args.report).write_text(render(headline, results, document, args.markdown), encoding="utf-8")
+        except OSError as error:
+            print(f"halfread: could not write {args.report}: {error}", file=sys.stderr)
+            return 2
     if path := os.environ.get("GITHUB_STEP_SUMMARY"):
         try:
             summary(path, results)
         except OSError as error:
             print(f"halfread: could not write the step summary: {error}", file=sys.stderr)
     if args.json:
-        print(json.dumps([asdict(r) for r in results], indent=2))
+        print(json.dumps([{k: v for k, v in vars(r).items() if k != "handed_lines"} for r in results], indent=2))
     else:
         for r in results:
             request = r.request + (" (long file)" if r.long_document else "")
-            print(f"{LABEL[r.verdict]} {request:24} {r.detail}")
-        print(f"\n{silent} of {len(results)} requests got wrong or partial text with no warning.")
+            print(f"{LABEL[r.verdict]:7} {request:24} {r.detail}")
+        print(f"\n{headline}")
         if silent:
             print("Run the reader with a SILENT request and compare its reply with the original text.")
             print("Return the full requested text or tell the caller what is missing or cut short.")

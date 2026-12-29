@@ -2,6 +2,7 @@
 import asyncio
 import contextlib
 import io
+import json
 import re
 import sys
 import tempfile
@@ -14,6 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from halfread import check  # noqa: E402
+from halfread.check import judge  # noqa: E402
 from halfread.cli import main  # noqa: E402
 from halfread.own import Unclear, questions  # noqa: E402
 
@@ -47,6 +49,56 @@ def silent(reader, text):
 
 
 class Questions(unittest.TestCase):
+    def test_standalone_amounts_rates_and_dates_are_required(self):
+        for value in ("$423,000", "4.7%", "31 March 2027", "423000", "31/03/2027"):
+            with self.subTest(value):
+                text = contract().replace("2. Fees.", "2. Fees.\n" + value)
+                self.assertEqual(silent(lambda t, r: whole(t, r).replace(value, ""), text), ["all", "Section 2"])
+
+    def test_page_numbers_and_decoration_are_optional(self):
+        marks = "\n3\nPage 3\n- 3 -\n3 of 30\nPage 3 of 30\n--- Page 3 ---\n---\n...\n. . .\n"
+        text = contract().replace("2. Fees.", "2. Fees." + marks)
+        self.assertEqual(silent(lambda t, r: whole(t, r).replace(marks, ""), text), [])
+
+    def test_a_match_must_end_and_start_on_a_whole_word_or_number(self):
+        for expected, changed in (("$423,000", "$423,000,000"), ("$423,000", "$423,000.01"),
+                                  ("4 days", "14 days"), ("4 days", "0.4 days"),
+                                  ("4 days", "4 dayside"), ("paid", "unpaid")):
+            with self.subTest(changed):
+                document = questions(contract().replace("2. Fees.", "2. Fees.\n" + expected))[0]
+                reply = " ".join(document.answers["Section 2"])
+                self.assertEqual(judge(document, "Section 2", f"[{reply}]").verdict, "right")
+                self.assertEqual(judge(document, "Section 2", reply.replace(expected, changed)).verdict, "silent")
+
+    def test_equal_bodies_need_their_own_heading_and_copy(self):
+        body = BODY.format("term")
+        for heading, first, second in (("{n}. {title}.", "Section 1", "Section 2"), ("## {title}", "Term", "Fees")):
+            document = questions(contract(heading).replace(BODY.format("fees"), body))[0]
+            for kept, lost in ((first, second), (second, first)):
+                with self.subTest(heading, lost=lost):
+                    reply = " ".join(document.answers[kept])
+                    title = document.answers[lost][0]
+                    self.assertEqual(judge(document, kept, reply).verdict, "right")
+                    wrong = judge(document, lost, reply)
+                    self.assertEqual(wrong.verdict, "silent")
+                    self.assertIn(title.lstrip("# "), wrong.detail)
+                    self.assertEqual(judge(document, lost, body).verdict, "silent")
+                    self.assertEqual(judge(document, lost, reply + "\nTruncated").verdict, "told")
+                    cut = document.text.replace(title + "\n" + body, "")
+                    self.assertEqual(judge(document, "all", cut).verdict, "silent")
+                    once = document.text.replace(title + "\n" + body, title)
+                    result = judge(document, "all", " ".join(once.split()))
+                    self.assertEqual(result.verdict, "silent")
+                    self.assertIn("copy", result.detail)
+                    self.assertEqual(judge(document, "all", " ".join(document.text.split())).verdict, "right")
+
+    def test_shared_line_alone_does_not_make_a_heading_required(self):
+        text = contract().replace("The parties", "Common terms apply.\nThe parties")
+        document = questions(text)[0]
+        reply = "\n".join(document.answers["Section 2"][1:])
+        self.assertEqual(judge(document, "Section 2", reply).verdict, "right")
+        self.assertEqual(judge(document, "all", text.replace("Common terms apply.", "", 1)).verdict, "silent")
+
     def assert_judges(self, text):
         self.assertEqual(silent(whole, text), [])
         self.assertIn("all", silent(half, text))
@@ -181,6 +233,44 @@ class CommandLine(unittest.TestCase):
                         f"    if request.endswith('999'): return 'not found'\n    {body}\n", encoding="utf-8")
         sys.modules.pop("my_reader", None)
         return f"{path}:read"
+
+    def test_report_with_path_and_json_escapes_request_detail_and_missing_text(self):
+        report = self.folder / "report.html"
+        text = contract("## {title}").replace("## Term", "## Term <script>&").replace(
+            "## Fees", "## Fees\n$423,000 <script>")
+        reader = self.reader("return Path(path).read_text(encoding='utf-8') if request == 'all' "
+                             "else 'not found <script>'", "path, request")
+        code, out, err = self.run_it(reader, "--path", "--json", "--report", str(report), text=text)
+        self.assertEqual(code, 0, err)
+        results = json.loads(out)
+        self.assertNotIn("$423,000", out)
+        page = report.read_text(encoding="utf-8")
+        self.assertNotIn("<script", page)
+        for fragment in ("Term &lt;script&gt;&amp;", "not found &lt;script&gt;", "$423,000 &lt;script&gt;",
+                         'tabindex="0"', "Line 9", "0 of 8 requests", 'class="cell told"'):
+            self.assertIn(fragment, page)
+        self.assertEqual(page.count("<details"), len(results))
+
+    def test_mcp_report_bins_long_inputs_and_limits_the_list(self):
+        report = self.folder / "report.html"
+        command = f'"{sys.executable}" "{FAKE}" half'
+        text = contract().replace("2. Fees.", "2. Fees.\n" + "\n".join(f"Fee item {i}" for i in range(300)))
+        code, out, err = self.run_it("--mcp", command, "--tool", "read_section", "--arg", "path={file}",
+                                    "--arg", "section={request}", "--report", str(report), "--json", text=text)
+        self.assertEqual(code, 1, err)
+        page = report.read_text(encoding="utf-8")
+        self.assertEqual(page.count("<details"), len(json.loads(out)))
+        self.assertIn("Lines 1", page)
+        self.assertIn('class="cell silent"', page)
+        self.assertIn('class="cell extra"', page)
+        self.assertLessEqual(page.count('class="cell '), 120 * len(json.loads(out)))
+        self.assertEqual(page.split("<details", 1)[1].split("</details>")[0].count("<li"), 30)
+
+    def test_report_write_failure_is_explained(self):
+        code, _, err = self.run_it(self.reader("return text"), "--report", str(self.folder))
+        self.assertEqual(code, 2)
+        self.assertIn("could not write", err)
+        self.assertIn(str(self.folder), err)
 
     def test_exit_codes_with_each_option(self):
         self.assertIn("1 heading was skipped", self.run_it(self.reader("return text"))[2])

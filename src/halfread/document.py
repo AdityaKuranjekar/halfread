@@ -42,7 +42,22 @@ class Document:
     # request -> each of the sections that share its number
     repeated: dict[str, tuple[tuple[str, ...], ...]]
     source: str = ""  # the text as it was read, when it is your own file
+    numbers: tuple[int, ...] = ()  # original line numbers after skipping page furniture
+    twins: tuple[tuple[int, int], ...] = ()  # spans of sections with identical bodies
 
+    def indices(self, request: str) -> tuple[int, ...]:
+        """Positions in lines, including separate occurrences of identical text."""
+        answer = self.answers[request]
+        if request == "all":
+            return tuple(range(len(self.lines)))
+        if self.source and answer:  # a contiguous section, possibly also named in the contents
+            start = self.lines.index(answer[0])
+            while self.lines[start:start + len(answer)] != answer:
+                start = self.lines.index(answer[0], start + 1)
+            return tuple(range(start, start + len(answer)))
+        # Built-in requests can span disjoint sections. Every line is unique.
+        wanted = set(answer)
+        return tuple(i for i, line in enumerate(self.lines) if line in wanted)
 
     @property
     def text(self) -> str:
