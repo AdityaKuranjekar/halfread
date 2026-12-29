@@ -79,7 +79,11 @@ ok      9.07 Governing Law       exactly what was asked for
 | **told** | It was not, and the reply says so. "Not found" and "characters 1 to 24000 of 89403" are both fine |
 | **SILENT** | The text is wrong or cut short, and nothing says so. The command fails, so it can stop a build |
 
-<!-- report -->
+Add `--report result.html` to get a picture of it. Each row is one request, and each mark is a line of the document. Pink lines were left out with no warning.
+
+[![The report for the original Swarms reader. For the request all, 2 of 27 lines came back and 25 are marked as missing.](docs/charts/report.png)](https://adityakuranjekar.github.io/halfread/report-before.html)
+
+See the full report [before](https://adityakuranjekar.github.io/halfread/report-before.html) and [after](https://adityakuranjekar.github.io/halfread/report-after.html) our fix.
 
 The [developer guide](GUIDE.md) covers [your own documents](GUIDE.md#check-with-your-own-document), [GitHub Actions](GUIDE.md#add-it-to-your-build) and [MCP servers](GUIDE.md#check-an-mcp-server).
 
@@ -94,9 +98,17 @@ On [510 public contracts](https://www.atticusprojectai.org/cuad) (CUAD, CC BY 4.
 | "ARTICLE IX" style | 458 of 875 | 0 |
 | A number that appears more than once, such as 2.1 in an agreement and in its appendix | 523 of 562 | 0 |
 
+<details>
+<summary><b>A harder set of contracts, and what we saw in real runs</b></summary>
+
 On 100 merger agreements, a harder set, "all" went from 87 silent faults to 0, but "Section N" requests only from 4,521 of 7,977 (57%) to 419 (5%). Mostly the fix returns a line of the contents page. We had set a mark of 1%, so [this test failed](evidence/README.md#10-a-second-set-of-contracts-merger-agreements-2-of-4-marks-passed).
 
 In the two full Swarms runs we logged, 41 of 45 requests were for "all". We chose both contracts because the fault affects them. We have not seen the "Section 9.07" fault in a real run.
+
+</details>
+
+<details>
+<summary><b>Does it change what the AI answers?</b></summary>
 
 **Does it change answers?** This is the first heat map in numbers. On 100 contracts picked at random, we gave a small local model the first 24,000 characters of what "all" returns and asked which of 10 clauses the contract has. We count only clauses that start inside those characters:
 
@@ -107,7 +119,12 @@ In the two full Swarms runs we logged, 41 of 45 requests were for "all". We chos
 
 This is the fix as it stands in pull request #60; the saved answers are in `evidence/r_results.json`. The first version of the fix gave almost the same result (`python evidence/score.py`).
 
-**Give your AI a third answer.** We showed the same model parts of 62 contracts, and asked about clauses that were not in those parts:
+</details>
+
+<details>
+<summary><b>What happens when the AI may say &quot;cannot tell&quot;?</b></summary>
+
+We showed the same model parts of 62 contracts, and asked about clauses that were not in those parts:
 
 | Allowed answers | Wrongly said "no" |
 |---|---|
@@ -115,6 +132,8 @@ This is the fix as it stands in pull request #60; the saved answers are in `evid
 | yes, no, cannot tell | 17 of 299 (6%) |
 
 It is not free: with a whole contract in front of it, the AI gave a correct "no" for 60% of absent clauses instead of 94%. Telling it how much of the contract it had been given did not help. [Marks, failures and limits](evidence/README.md#6-letting-the-ai-say-cannot-tell-2-of-3-marks-passed).
+
+</details>
 
 ### What we saw in AI tools
 

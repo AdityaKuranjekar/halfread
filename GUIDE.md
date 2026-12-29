@@ -40,6 +40,7 @@ If your function takes a file path, write `def read(path, request):` and add `--
 | `--path` | your function takes a file path instead of the text |
 | `--markdown` | your reader finds sections by `#` headings |
 | `--json` | another program will read the result |
+| `--report FILE.html` | you want a picture of which lines came back |
 | `--document FILE` | you want to check with your own .txt or .md file |
 
 Each request ends in one of three ways:
