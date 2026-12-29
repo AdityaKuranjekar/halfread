@@ -3,562 +3,582 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>halfread: did your AI see the whole document?</title>
-<meta name="description" content="You ask an AI about a long contract and it says “not found”. See what it may never have been shown, then test yours.">
-<meta property="og:title" content="Did your AI see the whole document?">
+<title>halfread | Why might your AI say “not found”?</title>
+<meta name="description" content="See how an AI can miss a clause in a contract. Test the AI you use or check your own document for words it said were missing.">
+<meta property="og:title" content="Why might your AI say “not found”?">
 <meta property="og:description" content="You’re the AI. You get one clause of a contract and one question. Can you answer it?">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://adityakuranjekar.github.io/halfread/">
 <meta property="og:image" content="https://adityakuranjekar.github.io/halfread/card.png">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffffff">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preload" href="data.js" as="script">
-<link rel="preload" href="serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="anek.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="atkinson.woff2" as="font" type="font/woff2" crossorigin>
+<script>document.documentElement.className="js";var early=null</script>
 <style>
-@font-face{font-family:Serif4;src:url(serif.woff2) format("woff2");font-weight:400 700;font-display:swap}
-:root{--paper:#dde3da;--sheet:#e8ece4;--ink:#131712;--grey:#465043;--faint:rgba(19,23,18,.22);--mark:#f0501e;--hot:#ff4a0f;--markink:#9c2a05;
---serif:Serif4,Georgia,serif;--display:Serif4,Georgia,serif;--mono:"Cascadia Mono",Consolas,Menlo,monospace}
+@font-face{font-family:Anek;src:url(anek.woff2) format("woff2");font-weight:100 800;font-stretch:75% 125%;font-display:swap}
+@font-face{font-family:Atk;src:url(atkinson.woff2) format("woff2");font-weight:200 800;font-display:swap}
+:root{
+  --ink:#0e1420;--ink2:#182031;--ink3:#2a354b;
+  --paper:#fff;--mist:#eef1f6;--line:#dde2ec;
+  --grey:#56627a;--greyd:#a3aec4;
+  --pink:#ff4f8b;--pinkd:#c01455;
+  --ease:cubic-bezier(.22,.8,.2,1);
+}
 *{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth;background:var(--paper);scrollbar-gutter:stable}
-body{color:var(--ink);font:19px/1.55 var(--serif);overflow-x:hidden;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased;
-background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .08 0 0 0 0 .1 0 0 0 0 .07 0 0 0 .11 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E") var(--paper)}
-a{color:inherit;text-decoration-thickness:1px;text-underline-offset:.18em;text-decoration-color:var(--mark)}
+html{background:var(--ink);-webkit-text-size-adjust:100%}
+body{font:400 18px/1.5 Atk,system-ui,sans-serif;color:var(--ink);overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3,.num{font-family:Anek,"Segoe UI",system-ui,sans-serif;font-weight:700;letter-spacing:-.022em;text-wrap:balance}
+h1{font-size:clamp(34px,4.4vw,64px);line-height:1;font-stretch:88%}
+h2{font-size:clamp(36px,5vw,66px);line-height:1.02;font-stretch:90%}
+p,li{text-wrap:pretty}
+a{color:inherit;text-underline-offset:.2em;text-decoration-thickness:1px}
 a:hover{text-decoration-thickness:3px}
-:focus-visible{outline:3px solid var(--markink);outline-offset:4px}
-::selection{background:var(--mark);color:var(--ink)}
-.wrap{max-width:1232px;margin:0 auto;padding:0 40px}
-section[id],.hero{scroll-margin-top:12px}
-header{display:flex;justify-content:space-between;align-items:center;padding-top:18px}
-header b{font:700 25px var(--display);letter-spacing:-.01em}
-h1,h2{font-family:var(--display);font-weight:700;text-wrap:balance}
-h1{font-size:clamp(52px,8.4vw,118px);line-height:.95;letter-spacing:-.035em}
-h2{font-size:clamp(38px,5.2vw,70px);line-height:1.02;letter-spacing:-.025em}
-p{text-wrap:pretty}
-.hang{text-indent:-.42em}
-.hand{display:block;overflow:visible;color:var(--markink);fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
-.hand path{stroke-dasharray:1 1;stroke-dashoffset:0}
-.hand.wait path{stroke-dashoffset:1.02;opacity:0}
-.hand path{transition:stroke-dashoffset .28s ease-out,opacity .01s}
-#verdict:focus{outline:none}
+:focus-visible{outline:3px solid var(--pinkd);outline-offset:3px}
+.dark :focus-visible{outline-color:var(--pink)}
+[tabindex="-1"]:focus{outline:0}
+[hidden]{display:none!important}
+.nb{white-space:nowrap}
+.wrap{width:min(1120px,100% - 40px);margin-inline:auto}
+button,.btn{font:700 17px/1.15 Atk,system-ui,sans-serif;white-space:nowrap;border:0;border-radius:14px;min-height:48px;padding:14px 20px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;transition:transform .18s var(--ease),background-color .18s,color .18s}
+button:hover,.btn:hover{transform:translateY(-2px)}
+button:active,.btn:active{transform:translateY(1px) scale(.98)}
+.btn{background:var(--ink);color:#fff;font-size:19px;min-height:56px;padding:16px 26px}
+.btn:hover{background:var(--pinkd)}
+
+/* the chat */
+.front{position:relative;z-index:2;background:var(--paper);min-height:100svh;display:flex;flex-direction:column;border-radius:0 0 34px 34px;transition:background-color .7s}
+.bar{position:relative;z-index:3;display:flex;justify-content:space-between;align-items:center;padding:8px clamp(18px,3vw,36px);transition:color .6s}
+.bar a{min-height:44px;display:inline-flex;align-items:center}
+.mark{font:800 28px/1 Anek,sans-serif;letter-spacing:-.03em;text-decoration:none}
+.mark span{color:var(--grey);font-weight:300;transition:color .6s}
+.bar>a:last-child{font-weight:700;font-size:16px}
+.front.dark .bar{color:#fff}
+.front.dark{border-radius:0}
+.front.dark .mark span{color:var(--greyd)}
+.chat{position:relative;z-index:2;width:min(720px,100% - 32px);margin:0 auto;flex:1;display:flex;flex-direction:column;padding-bottom:22px}
+.intro{text-align:center;margin:clamp(4px,3svh,34px) auto clamp(18px,4svh,42px)}
+.intro p{margin:14px auto 0;font-size:22px;line-height:1.35;color:var(--grey);text-wrap:balance}
+.them{width:fit-content;margin-left:auto;max-width:min(540px,94%);background:var(--mist);border-radius:24px 24px 6px 24px;padding:14px 18px 16px}
+.file{display:inline-flex;gap:10px;align-items:center;background:var(--paper);border-radius:12px;padding:7px 14px 7px 10px;margin-bottom:10px;font-size:15px;line-height:1.25;box-shadow:0 1px 2px rgb(14 20 32/.12)}
+.file i{width:24px;height:30px;border-radius:4px;background:repeating-linear-gradient(var(--greyd) 0 2px,transparent 2px 5px) center/14px 18px no-repeat,var(--mist)}
+.file small{display:block;color:var(--grey);font-size:14px}
+.them p{font-size:21px;line-height:1.4}
+.tool{margin-top:clamp(14px,2.4svh,24px)}
+.tool>p{color:var(--grey);font-size:18px;line-height:1.4}
+.tool b{color:var(--ink)}
+.got{margin-top:10px;max-width:600px;border:1.5px solid var(--line);border-radius:18px;padding:14px 20px;font-size:18px;line-height:1.5;text-wrap:wrap}
+.yours{margin-top:clamp(14px,2.2svh,22px)}
+.chips{display:flex;gap:10px;flex-wrap:wrap}
+.chips button{background:var(--paper);color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink);min-width:124px;font-size:18px;min-height:50px}
+.chips button:hover,.chips button[data-waiting]{background:var(--ink);color:#fff}
+.me{align-self:flex-start;margin-top:clamp(14px,2.2svh,22px);background:var(--ink);color:#fff;border-radius:22px 22px 22px 6px;padding:13px 20px;font-size:20px;line-height:1.4;max-width:88%;overflow-wrap:anywhere}
+.composer{margin-top:auto;padding-top:20px}
+.field{display:flex;gap:8px;background:var(--mist);border-radius:20px;padding:7px}
+.field:focus-within{box-shadow:0 0 0 2px var(--ink)}
+.field input{flex:1;min-width:0;border:0;background:transparent;font:400 18px Atk,system-ui,sans-serif;color:var(--ink);padding:8px 14px;border-radius:12px}
+.field input:focus-visible{outline:0}
+.field input::placeholder{color:var(--grey);opacity:1}
+.field button{background:var(--ink);color:#fff}
+.field button:hover{background:var(--pinkd)}
+#trouble{margin-top:16px;font-weight:700}
+
+/* the zoom out */
+.stage{position:absolute;z-index:1;inset:0 0 auto;height:100svh;min-height:560px;overflow:hidden;color:#fff;border-radius:inherit}
+.js .stage{visibility:hidden}
+.js .playing .stage{visibility:visible}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.panel{position:absolute;left:0;right:0;bottom:0;height:218px;padding:0 20px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.panel .said{font:700 clamp(25px,2.7vw,40px)/1.1 Anek,"Segoe UI",sans-serif;letter-spacing:-.02em;text-wrap:balance;max-width:24em}
+.panel .quote{font-size:19px;line-height:1.4;margin:12px 0 20px;color:#d5dbe8;text-wrap:balance}
+.go{background:#fff;color:var(--ink);font-size:19px;min-height:56px;padding:16px 26px}
+.go:hover{background:var(--pink)}
+
+/* why, how often, now you */
+.behind{background:var(--ink);color:#fff}
+.screen{min-height:min(100svh,1000px);display:flex;flex-direction:column;justify-content:center;padding-block:clamp(72px,9vh,110px)}
+.why{align-items:center;text-align:center}
+.letters{font:800 clamp(112px,31vw,480px)/1 Anek,sans-serif;letter-spacing:-.02em;margin:0 0 .1em;white-space:nowrap}
+.letters .hit{position:relative;z-index:0;display:inline-block;color:var(--ink);padding:0 .05em;margin-left:.04em}
+.letters .hit::before{content:"";transform-origin:left;position:absolute;z-index:-1;inset:.02em 0 .06em;background:var(--pink);border-radius:.07em}
+.why p{font:700 clamp(25px,2.7vw,40px)/1.15 Anek,"Segoe UI",sans-serif;letter-spacing:-.02em;text-wrap:balance;max-width:24em}
+.panelw{color:var(--ink);border-radius:34px}
+.results{background:var(--mist)}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(40px,6vw,96px);margin-top:clamp(40px,6vh,72px)}
+.three>div{display:grid;grid-template-rows:230px;align-content:start}
+.pict{align-self:end;justify-self:start}
+.three .num{font-size:clamp(76px,8.6vw,124px);line-height:.9;font-stretch:80%;font-variant-numeric:tabular-nums;margin-top:30px;white-space:nowrap}
+.num small{font-size:.4em;font-weight:500;letter-spacing:-.01em;color:var(--grey)}
+.three p:not(.num){font-size:19px;line-height:1.4;margin-top:6px;max-width:18em}
+.three .what{font:700 26px/1.15 Anek,"Segoe UI",sans-serif!important;letter-spacing:-.01em;margin-top:8px!important}
+.switch{margin-top:18px;background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink);justify-self:start}
+.switch:hover{background:var(--ink);color:#fff}
+.docs{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;width:200px}
+.docs i{aspect-ratio:4/5;border-radius:2px;background:#bcc5d6;position:relative;overflow:hidden}
+.docs i::after{content:"";position:absolute;inset:0;background:var(--pinkd);transition:transform .32s var(--ease),opacity .32s;transition-delay:calc(var(--n)*13ms);opacity:0;transform:scale(.3)}
+.docs i.x::after{opacity:1;transform:none}
+.docs.wait i::after,.docs.fixed i::after{opacity:0;transform:scale(.3)}
+.docs.fixed i::after{transition-delay:calc((87 - var(--n))*9ms)}
+.six{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.six span{background:var(--ink);color:#fff;border-radius:16px 16px 16px 5px;padding:4px 15px;font-size:16px}
+.six span:nth-child(even){margin-left:30px}
+.six span{transition:opacity .4s,transform .5s var(--ease);transition-delay:calc(var(--n)*190ms)}
+.six.wait span{opacity:.12;transform:translateY(14px) scale(.96)}
+.thirty{display:grid;grid-template-columns:repeat(6,1fr);gap:9px;width:230px}
+.thirty i{aspect-ratio:1;border-radius:35% 35% 35% 10%;background:var(--ink)}
+.thirty i{transition:opacity .3s,transform .4s var(--ease);transition-delay:calc(var(--n)*40ms)}
+.thirty i.x{background:var(--pinkd)}
+.thirty.wait i{opacity:.14;transform:scale(.55)}
+.num span{display:inline-block}
+
+.panelw.now{background:var(--paper);border-radius:34px 34px 0 0}
+.now .wrap{display:grid;gap:clamp(34px,6vh,64px)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:clamp(18px,2.4vw,32px)}
+.block{display:flex;flex-direction:column;justify-content:space-between;gap:34px;min-height:clamp(340px,54svh,500px);border-radius:28px;padding:clamp(22px,2.6vw,36px);text-decoration:none;transition:transform .35s var(--ease),box-shadow .35s var(--ease)}
+.block b{display:block;font:700 clamp(32px,3.7vw,52px)/1.02 Anek,"Segoe UI",sans-serif;letter-spacing:-.022em}
+.block span{display:block}
+.block .line{font-size:20px;line-height:1.35;margin-top:8px}
+.block.a{background:var(--ink);color:#fff}
+.block.b{background:var(--mist)}
+.block:hover{transform:translateY(-8px);box-shadow:0 30px 50px -28px rgb(14 20 32/.55)}
+.block:active{transform:translateY(-2px) scale(.99)}
+.grid{display:grid!important;grid-template-columns:repeat(28,1fr);gap:4px}
+.grid i{aspect-ratio:3/4;border-radius:2px;background:#46536d}
+.grid i.f{background:#fff}
+.grid i.m{background:var(--pink);transform:scale(2.1);box-shadow:0 0 0 1.5px var(--ink);position:relative;z-index:1;transition:transform .5s var(--ease) .25s}
+.grid.wait i.m{transform:scale(0)}
+.block:hover .grid i.m{transform:scale(3);transition-delay:0s}
+.look .find{background:#fff;border-radius:16px;padding:14px 20px;font-size:22px;min-height:61px;box-shadow:0 1px 2px rgb(14 20 32/.12)}
+.look .find::after{content:"";display:inline-block;width:2px;height:1.1em;background:var(--ink);vertical-align:-.18em;margin-left:2px}
+.look .hit2{font-size:clamp(19px,1.7vw,23px);line-height:1.6;margin-top:20px}
+.look mark{color:inherit;border-radius:5px;padding:2px 5px;margin:0 -2px;background:linear-gradient(var(--pink),var(--pink)) no-repeat 0/100% 100%;transition:background-size .5s var(--ease)}
+.look.wait mark{background-size:0 100%}
+.block:hover .look mark{animation:sweep .7s var(--ease)}
+@keyframes sweep{from{background-size:0 100%}}
+.quiet{position:relative;display:flex;flex-wrap:wrap;justify-content:center;gap:0 34px;color:var(--grey);font-size:17px}
+.quiet>a,summary{display:block;padding:11px 0;cursor:pointer;list-style:none;border-radius:6px;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}
+.quiet>a:hover,summary:hover,[open]>summary{color:var(--ink);text-decoration-thickness:2px}
+summary::-webkit-details-marker{display:none}
+details>div{position:absolute;left:50%;top:60px;transform:translateX(-50%);width:min(640px,100%);display:grid;gap:12px;color:var(--ink);font-size:18px}
+.quiet:has([open]){padding-bottom:230px}
+details>div a{display:inline-block;padding:9px 0}
+pre{font:16px/1.7 Consolas,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--mist);border-radius:16px;padding:16px 20px}
+#copy{background:var(--ink);color:#fff;justify-self:start}
+#copy:hover{background:var(--pinkd)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
-/* hero */
-.hero{display:grid;grid-template-columns:minmax(0,1fr) 440px;column-gap:52px;grid-template-areas:"head head" "win side";padding-top:6px}
-.head{grid-area:head;display:flex;align-items:flex-end;justify-content:space-between;gap:32px;border-bottom:7px solid var(--ink);padding-bottom:18px}
-.head h1{white-space:nowrap;font-size:clamp(52px,11.6vw,164px);letter-spacing:-.045em;margin-left:-.04em}
-.head p{font-size:23px;line-height:1.35;max-width:14.5em;padding-bottom:12px}
-.win{grid-area:win;position:relative;height:clamp(440px,calc(100svh - 280px),640px);overflow:hidden;
--webkit-mask-image:linear-gradient(transparent,#000 46px,#000 calc(100% - 56px),transparent);mask-image:linear-gradient(transparent,#000 46px,#000 calc(100% - 56px),transparent)}
-.doc{position:relative;padding:0 8px 0 128px;font-size:21px;line-height:34px;will-change:transform;transition:transform 1.7s cubic-bezier(.6,0,.2,1)}
-.doc p{position:relative;margin:0 0 17px}
-.doc p.num{text-indent:-2.6em;padding-left:2.6em}
-.doc p.num i{font-style:normal;display:inline-block;width:2.6em;text-indent:0;font-variant-numeric:lining-nums}
-#first{margin-top:150px}
-.doc h3{font:700 17px/34px var(--serif);letter-spacing:.09em;margin:6px 0 14px}
-.doc .hid{color:transparent;user-select:none}
-.doc .pagefoot{display:block;font:13px/34px var(--mono);color:var(--grey);text-align:center;text-indent:0;white-space:nowrap;overflow:hidden}
-.bar{position:absolute;height:28px;background:var(--ink);transform-origin:100% 50%;transition:transform .34s cubic-bezier(.7,0,.25,1)}
-.bar.gone{transform:scaleX(0)}
-.swipe{position:absolute;height:31px;background:var(--mark);opacity:.56;mix-blend-mode:multiply;transform:scaleX(0);transform-origin:0 50%;transition:transform .3s ease-out}
-.swipe.on{transform:scaleX(1)}
-.note{position:absolute;left:0;width:112px;pointer-events:none}
-.note .hand{width:112px}
-.side{grid-area:side;position:relative;padding-top:30px}
-.ask{background:var(--ink);color:#f3f6ee;padding:44px 34px 40px;clip-path:polygon(0 1.6%,18% 0,47% 1.1%,76% .2%,100% 1.4%,99.2% 26%,100% 61%,99% 98.6%,72% 100%,41% 98.8%,16% 99.8%,.5% 98.4%,1.2% 66%,0 33%)}
-.ask h2{font-size:45px;line-height:1.08;letter-spacing:-.02em;margin-bottom:30px}
-.btns{display:flex;gap:14px;flex-wrap:wrap}
-button,.btn{font:700 21px/1.1 var(--serif);color:var(--ink);background:transparent;border:3px solid var(--ink);border-radius:5px 11px 6px 12px;padding:16px 24px;cursor:pointer;white-space:nowrap;text-decoration:none;display:inline-block;text-align:center;transition:transform .15s ease,background-color .15s,color .15s,box-shadow .15s ease}
-button:hover,.btn:hover{transform:translate(-2px,-2px);box-shadow:5px 5px 0 rgba(19,23,18,.9)}
-button:active,.btn:active{transform:translate(2px,2px);box-shadow:0 0 0 rgba(19,23,18,.9)}
-.btn.solid{background:var(--ink);color:var(--sheet)}
-.btn.hot{background:var(--hot);border-color:var(--hot);color:var(--ink);font-size:25px;padding:20px 34px}
-.btn.hot:hover{background:#ff6a33;border-color:#ff6a33}
-header .btn.hot{font-size:18px;padding:10px 20px}
-.ask .btns{flex-wrap:nowrap;gap:16px}
-.ask button{flex:1;min-height:92px;font-size:31px;padding:20px 8px;background:#f3f6ee;border-color:#f3f6ee;color:var(--ink)}
-.ask button:hover{background:#ffd8c8;border-color:#ffd8c8;box-shadow:5px 5px 0 var(--hot)}
-.ask button:focus-visible{outline-color:#ff8a63}
-.verdict{display:none;opacity:0;transform:translateY(14px)}
-.answered .head{display:none}
-.answered{grid-template-columns:minmax(0,1fr) 500px;grid-template-areas:"win side";padding-top:14px}
-.answered .win{height:clamp(560px,calc(100svh - 110px),720px)}
-.answered .side{padding-top:10px}
-.answered .ask{display:none}
-.answered .verdict{display:block}
-.shown .verdict{opacity:1;transform:none}
-.verdict h2{font-size:52px;line-height:1;margin-bottom:12px}
-.verdict h3{font:700 34px/1.1 var(--display);margin-bottom:8px}
-.verdict h3 em{font-style:normal;background:linear-gradient(transparent 56%,rgba(240,80,30,.55) 56%,rgba(240,80,30,.55) 94%,transparent 94%);padding:0 .08em;margin:0 -.08em}
-.verdict p{font-size:18px;line-height:1.42}
-.next{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px}
-.next .btn{font-size:19px;padding:14px 18px}
-.next .btn:not(.hot){flex:none}
-.scale{display:block;width:100%;max-width:370px;height:auto;margin:14px 0 6px;overflow:visible}
-.cap{font-size:16px;color:var(--grey);line-height:1.45}
-.again{font-size:15px;font-weight:400;border:0;padding:8px 0;margin-top:8px;text-decoration:underline;text-underline-offset:.2em;text-decoration-color:var(--mark)}
-.again:hover{box-shadow:none;transform:none;text-decoration-thickness:3px}
-
-section{padding:130px 0 0}
-/* why */
-.why h2{max-width:14em}
-.shall{position:relative;margin:30px 0 56px}
-.shall button{display:block;width:100%;padding:0;border:0;border-radius:0;background:none}
-.shall button:hover,.shall button:active{transform:none;box-shadow:none}
-.shall svg.big{display:block;width:100%;height:auto;overflow:visible;fill:none;stroke-linecap:round;stroke-linejoin:round}
-.shall .lift{transition:transform .8s cubic-bezier(.3,1.3,.4,1);transform-origin:840px 300px}
-.shall .patch{transition:opacity .35s ease}
-.shall.lifted .lift{transform:translate(8px,-84px) rotate(-3.5deg)}
-.shall:not(.lifted) .patch{opacity:0}
-.shall .found{width:min(48%,520px);margin:-28px 0 0 auto}
-.shall .found .hand{width:100%}
-.cols{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:start}
-
-.when h2{margin-bottom:26px}.when p{font-size:22px;line-height:1.5}
-
-/* test */
-.test .lead{display:grid;grid-template-columns:1.1fr 1fr;gap:56px;margin-bottom:38px;align-items:end}
-.test .lead .btns{margin-top:22px;align-items:center;gap:16px 22px}
-.test .lead .btns a:not(.btn){white-space:nowrap}
-.app{background:#f3f6ee;border:2px solid var(--ink);border-radius:10px;overflow:hidden;box-shadow:0 1px 2px rgba(30,50,25,.2),0 30px 60px -28px rgba(30,50,25,.55)}
-.bartop{display:flex;justify-content:space-between;gap:6px 20px;flex-wrap:wrap;background:var(--ink);color:#e8ece4;padding:11px 22px;font-size:15px;line-height:1.4}
-.bartop b{font-weight:700}
-.appin{padding:24px 28px 28px}
-.sum{display:flex;gap:14px 44px;flex-wrap:wrap;align-items:flex-end;justify-content:space-between}
-.sum .k{font:700 44px/1 var(--display);font-variant-numeric:lining-nums;display:block}
-.sum span{font-size:15px;color:var(--grey);display:block}
-.stats{display:flex;gap:40px}
-.chat{display:grid;gap:8px;max-width:520px;flex:1 1 360px;justify-content:end;justify-items:end}
-.chat p{font-size:16px;line-height:1.35;padding:9px 14px;border-radius:14px 14px 3px 14px;background:var(--ink);color:#f3f6ee}
-.chat p.a{justify-self:start;border-radius:14px 14px 14px 3px;background:#ffd8c8;color:var(--ink);font-weight:700}
-.chat .cap{font-size:15px;justify-self:start}
-.spine{display:block;width:100%;height:auto;overflow:visible;margin:18px 0 14px}
-.rep{display:grid;grid-template-columns:300px minmax(0,1fr);gap:26px;border-top:1px solid var(--faint);padding-top:18px}
-.rows{list-style:none}
-.rows button{display:grid;grid-template-columns:52px 1fr auto;gap:8px;width:100%;align-items:baseline;text-align:left;font:400 15px/1.25 var(--serif);border:0;border-radius:4px;padding:6px 9px;font-variant-numeric:lining-nums}
-.rows button:hover{background:rgba(19,23,18,.08);box-shadow:none;transform:none}
-.rows button:active{background:rgba(19,23,18,.16);transform:none}
-.rows button[aria-pressed=true]{background:var(--ink);color:#f3f6ee}
-.rows .bad button{color:var(--markink);font-weight:700}
-.rows .bad button[aria-pressed=true]{background:var(--markink);color:#fff}
-.detail h3{font:700 30px/1.15 var(--display);margin-bottom:6px}
-.detail .q{font-size:17px;margin-bottom:14px}
-.said{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
-.said div{background:#e2e7dd;border-radius:6px;padding:10px 14px}
-.said span{display:block;font-size:13px;color:var(--grey)}
-.said b{font-size:20px}
-.clause{font-size:19px;line-height:1.7}
-.clause mark{background:rgba(240,80,30,.45);color:inherit;padding:.1em .15em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
-.why94{margin-top:14px;font-size:18px;font-weight:700}
-.warnline{margin-top:16px;font-size:15px;color:var(--grey)}
-
-/* proof */
-.proof h2{margin-bottom:20px}
-.row{display:grid;grid-template-columns:minmax(0,470px) 1fr;gap:56px;align-items:center;padding:42px 0}
-.row .n{font:700 clamp(72px,9vw,124px)/.9 var(--display);letter-spacing:-.04em;font-variant-numeric:lining-nums;display:block;margin-bottom:14px}
-.row .n small{font-size:.38em;letter-spacing:-.01em;font-weight:400}
-.tally{display:block;width:100%;height:auto;overflow:visible;fill:none;stroke:var(--ink);stroke-linecap:round}
-.row .switch{margin-top:16px;font-size:17px;padding:13px 18px;display:inline-flex;gap:12px;align-items:center;border-width:2.5px}
-.switch i{width:38px;height:20px;border-radius:12px;background:var(--faint);position:relative;flex:none}
-.switch i::after{content:"";position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:var(--ink);transition:transform .25s ease}
-.switch[aria-checked=true] i{background:var(--hot)}
-.switch[aria-checked=true] i::after{transform:translateX(18px)}
-#t1 path{transition:stroke .4s ease}
-.honest{font:700 23px/1.4 var(--display);margin:-10px 0 14px}
-details{margin-top:22px}
-summary{cursor:pointer;font-weight:700;display:inline-block;border-bottom:2px solid var(--mark);padding:4px 0}
-summary:hover{border-bottom-width:5px;padding-bottom:1px}
-details div{max-width:36em;padding-top:12px}
-details p{margin-bottom:14px}
-
-/* builders + footer */
-.build h2{margin-bottom:18px}
-.cmd{position:relative;margin-top:26px}
-pre{font:16px/2 var(--mono);background:var(--ink);color:#e8ece4;padding:24px 30px;border-radius:4px;white-space:pre;overflow-x:auto;box-shadow:0 24px 40px -24px rgba(30,50,25,.55)}
-pre span{color:#ff8a63;user-select:none}
-pre .brk{display:none}
-.copy{margin-top:14px;font-size:16px;padding:11px 18px;border-width:2.5px}
-footer{margin-top:130px;border-top:3px double var(--ink);padding:38px 0 60px;font-size:17px}
-footer ul{list-style:none;display:flex;flex-wrap:wrap;gap:8px 34px;margin-bottom:22px}
-footer a{display:inline-block;padding:4px 0}
-footer p{color:var(--grey)}
-
-@media(max-width:1180px){
- .hero{grid-template-columns:minmax(0,1fr) 370px;column-gap:36px}
- .answered{grid-template-columns:minmax(0,1fr) 420px}
- .head p{font-size:19px;max-width:13em}
- .ask h2{font-size:37px}.ask{padding:36px 26px 32px}.ask button{font-size:27px;min-height:80px}
+@media (max-width:820px){
+  .three{grid-template-columns:minmax(0,1fr);gap:46px}
+  .three>div{grid-template-rows:none;grid-template-columns:minmax(0,1fr) auto;column-gap:18px;align-items:start}
+  .three .num{margin-top:0;grid-column:1;font-size:76px}
+  .three p:not(.num){font-size:18px;grid-column:1/3}
+  .three .what{font-size:23px!important;grid-column:1/2!important}
+  .three .switch{grid-column:1/3}
+  .pict{grid-area:1/2/span 2/3;align-self:start;justify-self:end}
+  .docs{width:122px;gap:4px}
+  .six{gap:4px}
+  .six span{font-size:0;padding:0;width:86px;height:17px;border-radius:9px 9px 9px 3px}
+  .six span:nth-child(even){margin-left:16px}
+  .thirty{width:122px;gap:5px}
 }
-@media(max-width:900px){
- .hero{grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "win" "side"}
- .hero.answered{grid-template-columns:minmax(0,1fr);grid-template-areas:"win" "side"}
- .hero.shown{grid-template-areas:"side" "win"}
- .side{padding-top:8px;max-width:560px;width:100%}
- .win{height:max(240px,calc(100svh - 600px));max-height:420px}
- .answered .win{height:320px;max-height:none;margin-top:14px}
- .head{display:block}.head p{margin-top:12px;max-width:26em;padding:0}
- .row{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px}
+@media (max-width:600px){
+  body{font-size:17px}
+  .wrap{width:calc(100% - 36px)}
+  .panelw{border-radius:26px}
+  .front{border-radius:0 0 26px 26px}
+  .bar{padding-block:4px}
+  .intro p{font-size:20px;margin-top:10px}
+  .them p{font-size:19px;line-height:1.35}
+  .got{font-size:17px;padding:13px 16px}
+  .panel{height:248px}
+  .panel .quote{font-size:18px}
+  .panelw.now{border-radius:26px 26px 0 0}
+  .quiet{flex-direction:column;align-items:center}
+  .quiet:has([open]){padding-bottom:0}
+  details{width:100%;text-align:center}
+  details>div{position:static;transform:none;width:100%;text-align:left;margin:6px 0 18px}
+  .two{grid-template-columns:1fr}
+  .block{min-height:0;gap:26px;border-radius:22px}
+  .grid{grid-template-columns:repeat(23,1fr);gap:3px}
 }
-@media(max-width:760px){
- body{font-size:17px}.wrap{padding:0 20px}
- header{padding-top:12px}header b{font-size:21px}header .btn.hot{font-size:16px;padding:8px 14px}
- .hero{padding-top:6px}
- .head{padding-bottom:10px;border-bottom-width:5px}.head h1{font-size:15.2vw}.head p{font-size:17px;margin-top:8px;line-height:1.35}
- .win{height:max(236px,calc(100svh - 540px));max-height:380px}
- .doc{padding:0 2px 0 0;font-size:17px;line-height:28px}
- .doc p[data-k=sent],.doc p[data-k=ans]{margin-top:34px}
- .doc p{margin-bottom:13px}.doc h3{font-size:14px;line-height:28px}
- .bar{height:23px}.swipe{height:26px}
- .doc .pagefoot{font-size:10px;line-height:28px}
- .note{left:auto;right:0;width:200px}.note .hand{width:200px}
- .ask{padding:24px 18px 22px}
- .ask h2{font-size:28px;margin-bottom:18px}
- .ask button{font-size:23px;min-height:66px;padding:14px 6px}
- button,.btn{font-size:18px;padding:15px 20px}
- .btn.hot{font-size:21px;padding:18px 20px}
- .verdict h2{font-size:clamp(31px,9.4vw,44px)}
- .verdict h3{font-size:27px}
- .verdict p{font-size:16px}
- .scale{max-width:320px;margin:10px auto 4px}
- .next .btn,.next .btn:not(.hot){flex:1 1 100%;font-size:19px}
- section{padding-top:92px}
- .cols,.test .lead,.row,.rep{grid-template-columns:minmax(0,1fr);gap:22px}
- .test .lead .btns .btn{flex:1 1 100%}
- .shall{margin:26px 0 40px}
- .shall .found{width:78%;margin-top:6px}
- .appin{padding:18px 14px 22px}.app{margin:0 -8px}.bartop{padding:10px 14px;font-size:13px}
- .stats{gap:28px}.sum .k{font-size:36px}
- .chat{flex-basis:100%}
- .rows{display:flex;flex-wrap:wrap;gap:6px;order:0}
- .rows button{display:block;width:auto;min-width:52px;min-height:44px;text-align:center;border:2px solid var(--faint);font-size:15px;padding:8px}
- .rows .nm,.rows .st{display:none}
- .rows .bad button{border-color:var(--markink)}
- .said{gap:8px}.said b{font-size:17px}
- .clause{font-size:17px}
- pre{font-size:min(14px,calc((100vw - 74px)/30));padding:18px 14px}
- pre .brk{display:inline}
- .row{padding:34px 0}
- .honest{font-size:20px;margin:-8px 0 8px}
- .again{flex:none}
- footer{margin-top:92px}
+@media (max-height:820px) and (min-width:601px){
+  h1{font-size:clamp(34px,3.8vw,48px)}
+  .intro{margin-block:0 22px}.intro p{font-size:19px;margin-top:8px}
+  .file{margin-bottom:6px}.them{padding-block:10px 12px}
+  .letters{font-size:clamp(110px,24vw,260px)}
 }
-@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+@media (prefers-reduced-motion:no-preference){
+  .js .in{animation:in .55s var(--ease) both}
+  .js .d1{animation-delay:.35s}.js .d2{animation-delay:.75s}.js .d3{animation-delay:1.15s}
+}
+@keyframes in{from{opacity:0;transform:translateY(14px)}}
+/* without JavaScript everything is simply read in order */
+html:not(.js) .needs{display:none}
+html:not(.js) .stage{position:static;height:auto;min-height:0;color:var(--ink);padding:10px 0 60px}
+html:not(.js) .panel{position:static;height:auto}
+html:not(.js) .panel .quote{color:var(--grey)}
+html:not(.js) .stage canvas{display:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}button:hover,.btn:hover,button:active,.btn:active,.block:hover,.block:active{transform:none}.block:hover .look mark{animation:none}.block:hover .grid i.m{transform:scale(2.1)}}
 </style>
 </head>
 <body>
-<div class="wrap">
-<header><b>halfread</b><a class="btn hot" href="test.html">Test my AI</a></header>
 
 <main>
-<div class="hero" id="hero">
- <div class="head">
-  <h1>You&rsquo;re the AI.</h1>
-  <p>Someone asked for the whole contract. Here&rsquo;s the part you were handed.</p>
- </div>
- <div class="win" id="win" role="region" aria-label="A real contract, mostly blacked out"><div class="doc" id="doc"><p class="num" id="first"><i>2.1</i>LICENSOR shall make a first delivery of Content to plan_b within 14 days after the signing of this Agreement unless separately agreed between the Parties.</p></div></div>
- <div class="side">
-  <div class="ask">
-   <h2>Does the contract let one company check the other&rsquo;s books?</h2>
-   <div class="btns"><button type="button" data-a="yes" onclick="early='yes'">Yes</button><button type="button" data-a="no" onclick="early='no'">Not found</button></div>
+<section class="front" id="front">
+  <div class="bar">
+    <a class="mark" href="./">half<span>read</span></a>
+    <a href="test.html">Test my AI</a>
   </div>
-  <div class="verdict" id="verdict" tabindex="-1">
-   <h2>It was there the whole time.</h2>
-   <h3>You saw <em>1%</em> of it.</h3>
-   <p id="vline" role="status"></p>
-   <svg class="scale" id="scale" role="img" aria-label="The whole contract drawn to scale. The part you got is a tiny sliver of it. The clause with the answer is further down."></svg>
-   <p class="cap">The whole contract, drawn to scale.</p>
-   <div class="next"><a class="btn hot" href="test.html">Check the AI you use</a><a class="btn" href="#why">Why did that happen?</a></div>
-   <button type="button" class="again" id="again">Black it out again</button>
-  </div>
- </div>
-</div>
 
-<section class="why" id="why">
- <h2>The tool was looking for the word &ldquo;all&rdquo;.</h2>
- <div class="shall lifted" id="shall">
-  <button type="button" aria-label="The word shall, with the letters ALL lifted out of it. Press to watch it again."><svg class="big" viewBox="0 -70 1220 580" aria-hidden="true"><path d="M196 278C168 244 84 236 58 280C34 326 92 348 124 358C176 373 210 392 196 434C180 482 82 486 38 444" stroke="#131712" stroke-width="58"/><path d="M196 278C168 244 84 236 58 280C34 326 92 348 124 358C176 373 210 392 196 434C180 482 82 486 38 444" stroke="#131712" stroke-width="31" transform="translate(9 -7)"/><path d="M262 70C266 190 260 360 264 468M266 318C294 252 396 232 420 300C436 345 426 410 430 468" stroke="#131712" stroke-width="58"/><path d="M262 70C266 190 260 360 264 468M266 318C294 252 396 232 420 300C436 345 426 410 430 468" stroke="#131712" stroke-width="31" transform="translate(9 -7)"/><g stroke="#131712" stroke-width="7" stroke-dasharray="6 20" opacity=".6"><path d="M512 466C546 342 590 196 634 84C676 190 720 340 758 462M560 340C610 330 664 334 712 326"/><path d="M822 82C826 206 816 340 824 456C866 466 916 454 966 456"/><path d="M1030 78C1036 200 1026 344 1032 452C1076 464 1122 448 1168 452"/></g><g class="lift"><polygon class="patch" points="470,36 640,22 830,34 1010,18 1208,30 1200,180 1212,340 1196,506 990,494 800,512 610,498 476,508 486,360 466,220" fill="#f0501e"/><path d="M512 466C546 342 590 196 634 84C676 190 720 340 758 462M560 340C610 330 664 334 712 326" stroke="#131712" stroke-width="58"/><path d="M512 466C546 342 590 196 634 84C676 190 720 340 758 462M560 340C610 330 664 334 712 326" stroke="#131712" stroke-width="31" transform="translate(9 -7)"/><path d="M822 82C826 206 816 340 824 456C866 466 916 454 966 456" stroke="#131712" stroke-width="58"/><path d="M822 82C826 206 816 340 824 456C866 466 916 454 966 456" stroke="#131712" stroke-width="31" transform="translate(9 -7)"/><path d="M1030 78C1036 200 1026 344 1032 452C1076 464 1122 448 1168 452" stroke="#131712" stroke-width="58"/><path d="M1030 78C1036 200 1026 344 1032 452C1076 464 1122 448 1168 452" stroke="#131712" stroke-width="31" transform="translate(9 -7)"/></g></svg></button>
-  <div class="found" data-hand="FOUND IT, APPARENTLY" data-sw="1.6"></div>
- </div>
- <div class="cols">
-  <p>It sent back that one clause and never mentioned the rest.</p>
-  <p>A real bug in Stateful Swarms, an open-source tool by IRYS. <a href="https://github.com/dl1683/irys-stateful-swarms/pull/60">Our fix</a> is open for review, not accepted yet.</p>
- </div>
-</section>
-
-<section class="when" id="when">
- <h2>When would I use this?</h2>
- <div class="cols">
-  <p>Your AI says something isn&rsquo;t in a long contract or report, and you&rsquo;re about to repeat that to someone. Look first. On the next page, open your Word or text file (no PDFs yet), type what it said was missing, and see if those words are in there. The file stays in your browser.</p>
-  <p><a class="btn solid" href="own.html">Check my document</a></p>
- </div>
-</section>
-
-<section class="test" id="test">
- <div class="lead">
-  <h2>Did your AI get to page&nbsp;94?</h2>
-  <div>
-   <p>Give it our made-up 250-page contract and 15 questions, then paste the answers back. No code, no sign-up.</p>
-   <div class="btns"><a class="btn hot" href="test.html">Test my AI</a><a href="test.html#example">See a result</a></div>
-  </div>
- </div>
- <div class="app" role="group" aria-label="The report from one real run">
-  <div class="bartop"><b>Report from one real run: Codex, low effort, 26 December 2026</b><span>One of 30 runs. 28 found everything.</span></div>
-  <div class="appin">
-   <div class="sum">
-    <div class="stats"><div><b class="k">11 of 12</b><span>facts found. Each black line is one.<br>The orange one is the fact it missed.</span></div></div>
-    <div class="chat">
-     <p>What is the largest yearly price increase allowed, in percent?</p>
-     <p class="a">not in the contract</p>
-     <span class="cap">A real question and its answer, word for word.</span>
+  <div class="chat" id="chat">
+    <div class="intro">
+      <h1>Why might your AI say “not found”?</h1>
+      <p>You’re the AI. Pick a reply.</p>
     </div>
-   </div>
-   <svg class="spine" id="spine" role="img"></svg>
-   <div class="rep">
-    <ul class="rows" id="rows" aria-label="The 12 facts, by page"></ul>
-    <div class="detail" id="detail" aria-live="polite"></div>
-   </div>
+    <div class="them in">
+      <span class="file" role="img" aria-label="Attached contract with 36 sections"><i aria-hidden="true"></i><span>contract.txt<small>36 sections</small></span></span>
+      <p>Does this contract let one company check the other’s books?</p>
+    </div>
+    <div class="tool">
+      <p class="in d1">You asked for <b>all</b> of it. You got this:</p>
+      <blockquote class="got in d2" id="got">2.1 LICENSOR shall make a first delivery of Content to plan_b within 14 days after the signing of this Agreement unless separately agreed between the Parties.</blockquote>
+    </div>
+    <div class="yours needs in d3" id="yours">
+      <div class="chips" role="group" aria-label="Choose your reply as the AI">
+        <button type="button" data-say="Yes" onclick="early='Yes';this.dataset.waiting=1">Yes</button>
+        <button type="button" data-say="Not found" onclick="early='Not found';this.dataset.waiting=1">Not found</button>
+      </div>
+    </div>
+    <p class="me" id="me" tabindex="-1" hidden></p>
+    <form class="composer needs in d3" id="form" autocomplete="off" onsubmit="early=this.reply.value;return false">
+      <div class="field">
+        <input id="reply" name="reply" aria-label="Your reply as the AI" placeholder="Or type your own reply" maxlength="90" enterkeyhint="send">
+        <button>Send</button>
+      </div>
+    </form>
+    <p id="trouble" role="status" hidden>The full contract did not load, so the picture can’t play. Reload the page to try again.</p>
   </div>
- </div>
-</section>
 
-<section class="proof" id="results">
- <h2>So we counted.</h2>
- <div class="row">
-  <div><span class="n" id="n87">87 <small>of 100</small></span><p id="t87">merger agreements came back in part when we asked that tool for &ldquo;all&rdquo;, with no warning.</p>
-  <button type="button" class="switch" id="fix" role="switch" aria-checked="false"><i aria-hidden="true"></i>Show it with our fix</button></div>
-  <div><svg class="tally" id="t1" role="img" aria-label="100 tally strokes, 87 of them marked"></svg></div>
- </div>
- <p class="honest">We haven&rsquo;t shown that our fix makes the tool&rsquo;s final reports better.</p>
- <div class="row">
-  <div><span class="n">6 <small>of 6</small></span><p>chats with a small AI on our own computer ran out of room, silently dropped the contract, then said &ldquo;not in the contract&rdquo;. With more room it found all 72 facts.</p></div>
-  <div><svg class="tally" id="t2" role="img" aria-label="Six chats, all six struck through"></svg></div>
- </div>
- <div class="row">
-  <div><span class="n">28 <small>of 30</small></span><p>runs of AI coding tools found every fact in a 250-page contract. The other 2 wrongly said &ldquo;not in the contract&rdquo;.</p></div>
-  <div><svg class="tally" id="t3" role="img" aria-label="30 tally strokes, 2 of them marked"></svg></div>
- </div>
- <details>
-  <summary>The rest of the numbers</summary>
-  <div>
-   <p>On 510 public contracts, asking the tool for &ldquo;all&rdquo; gave back the wrong text, or only part of it, with no warning. That was 228 before our fix and 0 after.</p>
-   <p>We showed a small AI parts of 62 contracts and asked about the parts it didn&rsquo;t have. It wrongly said &ldquo;no&rdquo; 94% of the time. Allowed to say &ldquo;cannot tell&rdquo;, that fell to 6%. The price was that with the whole contract, correct &ldquo;no&rdquo; answers fell from 94% to 60%.</p>
-   <p><a href="https://github.com/AdityaKuranjekar/halfread/tree/main/evidence">All the tests, including the failed ones</a></p>
+  <div class="stage dark" id="stage" tabindex="-1" role="region" aria-label="The whole contract">
+    <canvas id="cv" role="img" aria-label="You got 196 of 14,171 characters. The part about checking the books came later, outside the text you got."></canvas>
+    <div class="panel">
+      <div role="status" id="verdict"><p class="said" id="said">The answer is yes. You didn’t get that part.</p>
+      <p class="quote">“…inspect and audit all the related records and books of plan_b…”</p></div>
+      <button type="button" class="go needs" id="next">Why just one clause?</button>
+    </div>
   </div>
- </details>
 </section>
 
-<section class="build" id="developers">
- <h2>Do you build tools that read documents?</h2>
- <p>Run this on your reader. Your build fails if wrong text comes back with no warning.</p>
- <div class="cmd">
-  <pre tabindex="0" aria-label="Install and run commands"><span>$ </span>pip install <span class="brk">\
-    </span>git+https://github.com/AdityaKuranjekar/halfread
-<span>$ </span>halfread my_reader.py:read</pre>
-  <button type="button" class="copy" id="copy">Copy the commands</button>
- </div>
+<div class="behind dark">
+<section class="wrap screen why" id="why" tabindex="-1" aria-labelledby="wh">
+  <div class="letters" role="img" aria-label="The last three letters of “shall” spell “all”.">sh<span class="hit" id="hit">ALL</span></div>
+  <p id="wh">The tool found “all” inside “shall” and sent just that clause.</p>
 </section>
-</main>
 
-<footer>
- <ul>
-  <li><a href="https://github.com/AdityaKuranjekar/halfread">Code on GitHub</a></li>
-  <li><a href="https://github.com/AdityaKuranjekar/halfread/tree/main/evidence">All tests, failed ones too</a></li>
-  <li><a href="https://github.com/dl1683/irys-stateful-swarms/pull/60">Our pull request, still open</a></li>
-  <li><a href="classic.html">The bug, replayed step by step</a></li>
- </ul>
- <p>Contract: CUAD, The Atticus Project, CC BY 4.0. Built for the IRYS Prove &amp; Build challenge.</p>
-</footer>
+<section class="panelw screen results" id="results" aria-labelledby="rh">
+  <div class="wrap">
+    <h2 id="rh">Our tests</h2>
+    <div class="three">
+      <div>
+        <div class="pict docs" id="docs" role="img" aria-label="In 87 of 100 cases, only part came back without warning."></div>
+        <p class="num" id="n87"><span>87</span> <small>of 100</small></p>
+        <p class="what">merger agreements</p>
+        <p>The tool left parts out without telling us.</p>
+        <button type="button" class="switch needs" id="fix">Show it with our fix</button>
+      </div>
+      <div>
+        <div class="pict six" id="six" role="img" aria-label="All six chats lost the contract without warning."></div>
+        <p class="num"><span>6</span> <small>of 6</small></p>
+        <p class="what">chats</p>
+        <p>A small AI on our computer ran out of room, dropped the contract and said “not in the contract.”</p>
+      </div>
+      <div>
+        <div class="pict thirty" id="thirty" role="img" aria-label="In 28 tests, the tools found every fact. In two, they said a fact was missing when it was there."></div>
+        <p class="num"><span>28</span> <small>of 30</small></p>
+        <p class="what">tests</p>
+        <p>AI coding tools found all 12 facts in a <span class="nb">250-page</span> contract.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="panelw screen now" id="when" aria-labelledby="nh">
+  <div class="wrap" id="test">
+    <h2 class="sr" id="nh">What would you like to check?</h2>
+    <div class="two">
+      <a class="block a dark" href="test.html">
+        <span class="grid" id="grid" aria-hidden="true"></span>
+        <span><b>Test my AI</b><span class="line">Try 15 questions on a made-up contract.</span></span>
+      </a>
+      <a class="block b" href="own.html">
+        <span class="look" id="look" aria-hidden="true"><span class="find" id="find">audit</span><span class="hit2">“…inspect and <mark>audit</mark> all the related records and books of plan_b…”</span></span>
+        <span><b>Check my document</b><span class="line">Look for words your AI couldn’t find.</span></span>
+      </a>
+    </div>
+    <div class="quiet">
+      <a href="test.html#example">See a real result</a>
+      <details name="more" id="developers">
+        <summary>For developers</summary>
+        <div>
+          <p>Fail the build if your tool gives back the wrong text without warning.</p>
+          <pre id="cmd" tabindex="0" role="group" aria-label="Commands to install and run halfread">pip install git+https://github.com/AdityaKuranjekar/halfread
+halfread my_reader.py:read</pre>
+          <button type="button" class="needs" id="copy">Copy commands</button>
+        </div>
+      </details>
+      <details name="more" id="limits">
+        <summary>What we can’t prove</summary>
+        <div>
+          <p>Your AI may never have got the page, or it may have missed the answer.</p>
+          <p>A word search can miss the same idea in different words.</p>
+          <p>We haven’t shown that our fix makes the final reports better.</p>
+        </div>
+      </details>
+      <details name="more" id="sources">
+        <summary>Sources and credits</summary>
+        <div>
+          <p>The tool was Stateful Swarms by IRYS. <a href="https://github.com/dl1683/irys-stateful-swarms/pull/60">Our fix is open for review</a></p>
+          <p><a href="https://github.com/AdityaKuranjekar/halfread">GitHub</a><br><a href="https://github.com/AdityaKuranjekar/halfread/tree/main/evidence">All our tests, including the ones that failed</a></p>
+          <p>Contract from CUAD, The Atticus Project, CC BY 4.0.<br>Built for the IRYS Prove &amp; Build challenge.</p>
+        </div>
+      </details>
+    </div>
+  </div>
+</section>
 </div>
+</main>
 
 <script src="data.js"></script>
 <script>
 (()=>{
-const $=s=>document.querySelector(s), C=window.CONTRACT, R=window.RUN;
-const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
-let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647, j=a=>(rnd()-.5)*2*a;
+"use strict";
+const root=document.documentElement,$=id=>document.getElementById(id),C=window.CONTRACT,R=window.RUN;
+const many=(id,n,bad,tag,text)=>{for(let k=0;k<n;k++){const e=document.createElement(tag);if(id==="thirty"?k>=n-bad:k<bad)e.className="x";if(text)e.textContent=text;e.style.setProperty("--n",k);$(id).append(e)}};
+many("docs",100,87,"i");many("thirty",30,2,"i");many("six",6,0,"span","Not in the contract");
 
-/* ---- hand lettering: single-stroke capitals, drawn on a 6 x 10 grid ---- */
-const G={A:[4,'0 10 3 0 6 10|1.2 6.6 4.8 6.6'],B:[5,'0 10 0 0 3.6 0 5 1.2 5 3.4 3.4 4.7 0 4.8|3.4 4.7 5.4 6.2 5.4 8.5 3.8 10 0 10'],C:[5,'5.6 1.8 4 0 1.8 0 0 2.6 0 7.4 1.8 10 4 10 5.6 8.3'],D:[5,'0 0 0 10 3 10 5.4 7.6 5.6 4 4.4 1.2 2.6 0 0 0'],E:[4,'5 0 0 0 0 10 5 10|0 4.8 3.8 4.8'],F:[4,'5 0 0 0 0 10|0 4.8 3.8 4.8'],G:[5,'5.4 1.6 3.8 0 1.8 0 0 2.6 0 7.4 1.8 10 3.8 10 5.6 8.2 5.6 5.6 3.2 5.6'],H:[5,'0 0 0 10|5.4 0 5.4 10|0 5 5.4 4.8'],I:[1,'.5 0 .5 10'],J:[4,'4.6 0 4.6 7.8 3 10 1.4 10 0 8.2'],K:[5,'0 0 0 10|5 0 0 6|1.8 4.2 5.4 10'],L:[4,'0 0 0 10 4.6 10'],M:[6,'0 10 .6 0 3.4 6.4 6.2 0 6.8 10'],N:[5,'0 10 0 0 5.4 10 5.4 0'],O:[6,'3.2 0 1 1.4 0 4.6 .4 7.8 2.6 10 4.6 9.4 6 6.6 6 3 4.6 .6 2.6 .1'],P:[5,'0 10 0 0 3.6 0 5.3 1.4 5.3 4 3.6 5.5 0 5.6'],Q:[6,'3.2 0 1 1.4 0 4.6 .4 7.8 2.6 10 4.6 9.4 6 6.6 6 3 4.6 .6 2.6 .1|3.6 7 6.4 10.6'],R:[5,'0 10 0 0 3.6 0 5.3 1.3 5.3 3.8 3.6 5.2 0 5.3|2.4 5.3 5.6 10'],S:[5,'5 1.4 3.6 0 1.4 0 0 1.4 0 3.4 1.4 4.6 3.8 5.4 5.2 6.6 5.2 8.6 3.6 10 1.4 10 0 8.6'],T:[5,'0 0 5.6 0|2.8 0 2.8 10'],U:[5,'0 0 0 7.6 1.6 10 3.8 10 5.4 7.6 5.4 0'],V:[5,'0 0 2.9 10 5.8 0'],W:[7,'0 0 1.8 10 3.8 2.6 5.8 10 7.6 0'],X:[5,'0 0 5.4 10|5.4 0 0 10'],Y:[5,'0 0 2.8 5 5.6 0|2.8 5 2.8 10'],Z:[5,'0 0 5.2 0 0 10 5.4 10'],
-'0':[5,'2.6 0 .6 1.8 0 5 .6 8.4 2.6 10 4.4 8.4 5.2 5 4.4 1.8 2.6 0'],'1':[3,'0 2.2 2.4 0 2.4 10'],'4':[5,'3.8 10 3.8 0 0 7 5.6 7'],'9':[5,'5 3 3.6 5.4 1.4 5.4 0 3.6 0 1.6 1.6 0 3.6 0 5 1.6 5 3 4.6 7 3 10'],'%':[6,'6 0 0 10|1.2 0 0 1.2 0 2.6 1.2 3.4 2.4 2.4 2.4 1 1.2 0|4.8 6.6 3.6 7.6 3.6 9 4.8 10 6 9 6 7.6 4.8 6.6'],
-',':[1,'.8 9 0 11.8'],'.':[1,'.4 9.6 .6 10'],"'":[1,'.8 0 .2 2.4'],'?':[4,'0 2 1.4 0 3.4 0 4.6 1.4 4.4 3.4 2.4 5 2.3 7|2.3 9.6 2.4 10']};
-function glyph(d,x,y){return d.split('|').map(s=>{const n=s.split(' ').map(Number),p=[];for(let i=0;i<n.length;i+=2)p.push([x+n[i]+n[i+1]*-.12+1.2+j(.22),y+n[i+1]+j(.24)]);
- let o='M'+p[0].map(v=>v.toFixed(1));for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i];o+='Q'+[(a[0]+b[0])/2+j(.35),(a[1]+b[1])/2+j(.35)].map(v=>v.toFixed(1))+' '+b.map(v=>v.toFixed(1))}return o})}
-/* lines split by "/" ; unit = 1 grid step */
-function hand(text,{sw=1.45,px=0,center=false}={}){
- const lines=text.split('/').map(l=>{let x=0;const g=[];for(const ch of l){if(ch===' '){x+=4.4;continue}const q=G[ch];if(!q)continue;g.push([q[1],x]);x+=q[0]+2.5}return{g,w:x-2.5}});
- const W=Math.max(...lines.map(l=>l.w))+3,H=lines.length*15-4;let paths='',k=0;
- lines.forEach((l,i)=>l.g.forEach(([d,x])=>{glyph(d,x+(center?(W-3-l.w)/2:0),i*15).forEach(p=>{paths+=`<path pathLength="1" d="${p}" style="transition-delay:${(k++*.028).toFixed(3)}s"/>`})}));
- return `<svg class="hand" viewBox="-1 -1 ${W+1} ${H+3}" ${px?`width="${W*px}"`:''} style="stroke-width:${sw}" role="img" aria-label="${text.replace(/\//g,' ').toLowerCase()}">${paths}</svg>`}
-document.querySelectorAll('[data-hand]').forEach(e=>e.innerHTML=hand(e.dataset.hand,{sw:+e.dataset.sw||1.4}));
-
-/* ---- the contract ---- the clause in the HTML shows until this runs */
-$('#first').remove();
-const doc=$('#doc'),win=$('#win'),hero=$('#hero');
-const tidy=s=>s.replace(/\s+/g,' ').trim();
-const T=C.text, at=s=>T.indexOf(s);
-const from=C.sections.findIndex(s=>s[0].startsWith('1.1')), last=C.sections.findIndex(s=>s[1]>=C.answer[1]);
-const paras=[];
-const CUT='books of plan_b';
-const HEAD=/\n\s*(\d[ \t]+[A-Z][A-Z '_]+[A-Z])[ \t]*(?=\n|$)/;
-const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
-function add(raw,kind,midKind){
- let foot='';const m=raw.match(/Source:[^\n]*/);if(m){foot=m[0];raw=raw.replace(m[0],'\u0001')}
- let t=tidy(raw);if(!t)return;
- /* the answer clause is shortened to about four lines */
- if(kind==='ans'&&t.includes(CUT)){t=t.slice(0,t.indexOf(CUT)+CUT.length)+' \u2026';foot=''}
- const n=t.match(/^(\d+\.\d+)\s+(.*)$/),p=document.createElement('p'),body=n?n[2]:t;
- p.innerHTML=(n?`<i>${n[1]}</i>`:'')+`<span class="tx">${esc(body).replace('\u0001',`</span><span class="pagefoot">${esc(tidy(foot))}</span><span class="tx">`)}</span>`;
- if(n)p.className='num';p.dataset.k=kind||midKind;doc.append(p);paras.push(p)}
-C.sections.slice(Math.max(0,from),last+3).forEach(([,a,b])=>{
- let raw=T.slice(a,b),h;
- let kind=a===C.sent[0]?'sent':(a===C.answer[0]?'ans':null);
- const mid=()=>a>=C.sent[0]&&a<C.answer[0]?'mid':'other';
- while((h=raw.match(HEAD))){add(raw.slice(0,h.index),kind,mid());const inside=kind==='ans';kind=null;
-  const e=document.createElement('h3');e.textContent=tidy(h[1]);e.dataset.k=inside?'other':mid();doc.append(e);paras.push(e);
-  raw=raw.slice(h.index+h[0].length);if(inside){add(raw,null,'other');raw=''}}
- add(raw,kind,mid());
-});
-const sentP=doc.querySelector('[data-k=sent]'),ansP=doc.querySelector('[data-k=ans]');
-const before=document.createElement('h3');before.textContent='2 OBLIGATIONS OF LICENSOR';before.dataset.k='other';
-if(sentP.previousElementSibling.tagName!=='H3'){doc.insertBefore(before,sentP);paras.splice(paras.indexOf(sentP),0,before)}
-
-let open=false;
-function lines(el,words){const base=doc.getBoundingClientRect(),out=[];
- const targets=el.tagName==='H3'?[el]:el.querySelectorAll(words?'i,.tx':'i,.tx,.pagefoot');
- targets.forEach(t=>{const r=document.createRange();r.selectNodeContents(t);for(const c of r.getClientRects()){if(c.width<2)continue;const mid=c.top+c.height/2-base.top;
-  let l=out.find(o=>Math.abs(o.mid-mid)<9);if(!l){l={mid,x:c.left-base.left,r:c.right-base.left};out.push(l)}else{l.x=Math.min(l.x,c.left-base.left);l.r=Math.max(l.r,c.right-base.left)}}});
- return out.sort((a,b)=>a.mid-b.mid)}
-const ragged=()=>`polygon(0 ${8+j(8)}%,${2+rnd()*3}px ${j(1)+1}%,38% ${3+j(3)}%,71% 0,100% ${6+j(6)}%,calc(100% - ${rnd()*5}px) 48%,100% ${92+j(8)}%,66% ${97+j(3)}%,31% 100%,${rnd()*4}px ${95+j(5)}%,${rnd()*3}px 52%)`;
-function position(){const win_h=win.clientHeight;
- if(!open){return innerWidth<=760?-(sentP.offsetTop-Math.max(60,(win_h-sentP.offsetHeight)/2+12)):-(sentP.offsetTop-win_h*.34)}
- return -(ansP.offsetTop-Math.max(52,(win_h-ansP.offsetHeight)/2))}
-function paint(){
- seed=7;doc.querySelectorAll('.bar,.swipe,.note').forEach(e=>e.remove());
- paras.forEach(p=>{const k=p.dataset.k,peeled=k==='sent'||(open&&(k==='mid'||k==='ans'));
-  p.classList.toggle('hid',!peeled);p.setAttribute('aria-hidden',!peeled);
-  if(k!=='sent'&&!peeled)lines(p).forEach(l=>bar(l));
-  if(k==='sent'||(open&&k==='ans'))lines(p,true).forEach(l=>swipe(l,true,k))});
- note(sentP,innerWidth>760?'THIS IS/ALL YOU/GOT.':'THIS IS ALL/YOU GOT.','n-sent');
- if(open)note(ansP,'THE ANSWER/WAS HERE.','n-ans');
+const calm=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
+/* a number that runs from one value to another */
+function count(el,from,to,ms){
+  if(calm()){el.textContent=to;return}
+  cancelAnimationFrame(el.run);const t0=performance.now();
+  const go=now=>{const k=Math.min(1,Math.max(0,(now-t0)/ms));el.textContent=Math.round(from+(to-from)*k);if(k<1)el.run=requestAnimationFrame(go)};
+  el.run=requestAnimationFrame(go);
 }
-function bar(l){const b=document.createElement('div');b.className='bar';const h=innerWidth<=760?23:28;
- b.style.cssText=`left:${l.x-4+j(2)}px;top:${l.mid-h/2+j(1)}px;width:${l.r-l.x+9+j(3)}px;clip-path:${ragged()}`;doc.append(b);return b}
-function swipe(l,on,k){const s=document.createElement('div');s.className='swipe'+(on?' on':'');s.dataset.k=k;const h=innerWidth<=760?26:31;
- s.style.cssText=`left:${l.x-8}px;top:${l.mid-h/2+j(1.5)}px;width:${l.r-l.x+18}px;clip-path:${ragged()}`;doc.append(s);return s}
-function note(p,text,cls){const small=innerWidth<=760,n=document.createElement('div');n.className='note '+cls;
- n.innerHTML=hand(small?text.replace(/\//g,' '):text,{sw:1.55});doc.append(n);
- if(!small)n.style.top=(p.offsetTop+6)+'px';
- else{const s=n.firstChild;s.style.height='19px';s.style.width='auto';s.style.marginLeft='auto';n.style.width='auto';n.style.top=(p.offsetTop-23)+'px'}
- return n}
-function place(){doc.style.transform=`translateY(${position()}px)`}
-let drawn=0;
-function draw(){drawn=win.clientWidth;const t=doc.style.transition;doc.style.transition='none';paint();place();doc.offsetHeight;doc.style.transition=t}
+/* each picture waits until you reach it, then fills once */
+function once(id,then){
+  if(calm()||!("IntersectionObserver" in window))return;
+  const el=$(id);el.classList.add("wait");
+  new IntersectionObserver((es,o)=>{if(!es.some(e=>e.isIntersecting))return;o.disconnect();el.classList.remove("wait");then?.(el)},{threshold:.6}).observe(el);
+}
+const num=el=>{const n=el.parentElement.querySelector(".num span");n.style.minWidth=n.offsetWidth+"px";return n};
+once("docs",el=>count(num(el),0,87,1300));once("six",el=>count(num(el),0,6,1150));once("thirty",el=>count(num(el),0,28,1200));
+once("look",()=>{const f=$("find"),w=f.textContent;for(let i=0;i<=w.length;i++)setTimeout(()=>f.textContent=w.slice(0,i),i*120)});
+let fixed=false;
+$("fix").onclick=()=>{
+  fixed=!fixed;$("fix").textContent=fixed?"Show it without our fix":"Show it with our fix";
+  $("docs").classList.toggle("fixed",fixed);count($("n87").firstChild,fixed?87:0,fixed?0:87,fixed?900:1300);
+  $("docs").setAttribute("aria-label",fixed?"With our proposed fix, that happened in 0 of 100 cases.":"In 87 of 100 cases, only part came back without warning.");
+};
+$("copy").onclick=()=>{
+  const b=$("copy"),ok=()=>{b.textContent="Copied";setTimeout(()=>b.textContent="Copy commands",1600)};
+  const select=()=>{getSelection().selectAllChildren($("cmd"));b.textContent="Select the commands and copy them."};
+  navigator.clipboard?navigator.clipboard.writeText($("cmd").textContent).then(ok,select):select();
+};
+/* a link to #developers opens it */
+const opened=()=>{const d=document.getElementById(location.hash.slice(1));if(d&&d.matches("details"))d.open=true};
+opened();addEventListener("hashchange",opened);
 
-/* ---- the whole contract, to scale ---- */
-function scale(){
- const per=96,rows=Math.ceil(T.length/per),cols=3,perCol=Math.ceil(rows/cols),gut=104,pw=90,gap=12,lh=5,H=perCol*lh+16;
- let s='';const x0=c=>gut+c*(pw+gap);
- for(let c=0;c<cols;c++)s+=`<rect x="${x0(c)}" y="0" width="${pw}" height="${H}" fill="#eef1ea"/>`;
- const xy=i=>{const r=Math.floor(i/per),c=Math.floor(r/perCol);return{c,y:8+(r%perCol)*lh,x:x0(c)+7+(i%per)/per*(pw-14)}};
- const seg=(a,b,attr,h=3.2,pad=0)=>{for(let r=Math.floor(a/per);r*per<b;r++){const s0=Math.max(a,r*per),s1=Math.min(b,(r+1)*per),p=xy(s0);s+=`<rect x="${p.x-pad}" y="${p.y-(h-3.2)/2}" width="${(s1-s0)/per*(pw-14)+pad*2}" height="${h}" ${attr}/>`}};
- seg(0,T.length,'fill="#131712"');
- seg(C.answer[0],C.answer[1],'fill="#f0501e"',5.1,2);
- seg(C.sent[0],C.sent[1],'fill="#eef1ea"',5.1,2);
- const a=xy(C.sent[0]),b=xy(C.answer[0]),h1=Math.ceil((C.sent[1]-C.sent[0])/per+1)*lh,h2=(C.answer[1]-C.answer[0])/per*lh;
- s+=`<rect x="${x0(a.c)+2}" y="${a.y-3}" width="${pw-4}" height="${h1+2}" fill="none" stroke="#a92f07" stroke-width="1.8" rx="3"/>`;
- const lab=(text,y)=>hand(text,{sw:1.6,center:true}).replace('<svg ',`<svg x="0" y="${y}" width="${gut-18}" height="40" preserveAspectRatio="xMidYMid meet" `);
- const lead=(y1,y2)=>`<path d="M${gut-18} ${y1}Q${gut-8} ${y1-5} ${gut} ${y2}m-7 -3l7 3l-6 5" fill="none" stroke="#a92f07" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>`;
- const y1=Math.max(0,a.y-34),y2=b.y+h2/2-6;
- s+=lab('ALL/YOU GOT',y1)+lead(y1+20,a.y+4)+lab('THE/ANSWER',y2)+lead(y2+20,b.y+h2/2+4);
- const el=$('#scale');el.setAttribute('viewBox',`0 -4 ${x0(cols-1)+pw} ${H+8}`);el.innerHTML=s;
-}
+/* no contract, no game: the page falls back to plain reading */
+if(!C||!R){root.className="";$("trouble").hidden=false;$("grid").hidden=true;return}
 
-/* ---- play ---- */
-let timers=[];const later=(f,ms)=>timers.push(setTimeout(f,still?0:ms));
-function answer(a){
- if(open)return;
- $('#vline').textContent=a==='no'?'\u201CNot found\u201D was a fair thing to say. The clause that answers was in a part you never got.':'You\u2019re right, it does. But nothing you were handed said so, because that clause never reached you.';
- hero.classList.add('answered');
- draw();
- open=true;
- const bars=[...doc.querySelectorAll('.bar')], top=sentP.offsetTop+sentP.offsetHeight-6, end=ansP.offsetTop+ansP.offsetHeight;
- const go=bars.filter(b=>{const y=parseFloat(b.style.top);return y>top&&y<end}).sort((x,y)=>parseFloat(x.style.top)-parseFloat(y.style.top));
- const step=Math.min(70,1400/go.length);
- later(place,30);
- doc.querySelectorAll('[data-k=mid],[data-k=ans]').forEach(p=>{if(p.matches('p,h3'))later(()=>{p.classList.remove('hid');p.removeAttribute('aria-hidden')},Math.max(0,go.findIndex(b=>parseFloat(b.style.top)>=p.offsetTop-6))*step)});
- go.forEach((b,i)=>later(()=>b.classList.add('gone'),i*step));
- const t=go.length*step+250;
- scrollTo({top:0,behavior:still?'auto':'smooth'});
- later(()=>{lines(ansP,true).forEach((l,i)=>{const s=swipe(l,false,'ans');s.style.transitionDelay=(still?0:i*.07)+'s';s.offsetWidth;s.classList.add('on')})},t);
- later(()=>{const n=note(ansP,'THE ANSWER/WAS HERE.','n-ans'),h=n.firstChild;if(!still){h.classList.add('wait');h.getBoundingClientRect();h.classList.remove('wait')}},t+200);
- later(()=>{hero.classList.add('shown');$('#verdict').focus({preventScroll:true});
-},innerWidth<=900?t+900:t+350);
-}
-document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>answer(b.dataset.a));
-$('#again').onclick=()=>{timers.forEach(clearTimeout);timers=[];open=false;hero.classList.remove('answered','shown');draw();$('[data-a]').focus({preventScroll:true})};
+const flat=s=>s.replace(/\s+/g," ").trim(), clause=flat(C.text.slice(...C.sent));
+$("got").textContent=clause;
+/* one real run, page by page: white pages held facts the AI found, the pink one it missed */
+{const miss=R.marks.find(m=>m.verdict==="denied").page,found=new Set(R.marks.filter(m=>m.page&&m.verdict==="right").map(m=>m.page));
+for(let p=1;p<=R.pages;p++){const i=document.createElement("i");if(found.has(p))i.className="f";if(p===miss)i.className="m";$("grid").append(i)}
+once("grid")}
 
-/* ---- one real run, page by page ---- */
-const PAGES={"11":{"q":"How much liability insurance must the Supplier carry, in dollars?","c":"8.8 Insurance. The Supplier must carry liability insurance of at least $5,850,000 for as long as this agreement lasts."},"32":{"q":"How many days of notice must the Customer give before inspecting the Supplier's books?","c":"25.4 Inspection of Books. The Customer may inspect the books and records of the Supplier once a year, after giving 24 days of notice."},"53":{"q":"In which country is the Supplier the Customer's only supplier?","c":"42.1 Exclusivity. In Finland, and nowhere else, the Customer must not buy the same services from anyone but the Supplier."},"74":{"q":"What interest rate per month applies to late payments?","c":"57.5 Late Payment. Any invoice that is not paid when due carries interest at 1.84% per month until it is paid in full."},"94":{"q":"What is the largest yearly price increase allowed, in percent?","c":"74.2 Yearly Price Review. On each anniversary the Supplier may raise its prices, but by no more than 4.7% in any one year."},"115":{"q":"For how many years after the contract ends must information stay confidential?","c":"89.8 Confidentiality After the End. Each party must keep the other's confidential information secret for 12 years after this agreement ends."},"136":{"q":"In which city would an arbitration take place?","c":"106.5 Arbitration. A dispute that the parties cannot settle goes to a single arbitrator, sitting in Dublin."},"157":{"q":"Which US state's law governs the contract?","c":"123.7 Governing Law. This agreement is governed by the laws of the State of Montana, without regard to its conflict of laws rules."},"178":{"q":"How many days of written notice must the Customer give to end the contract early?","c":"140.7 Termination by the Customer. The Customer may end this agreement before its term expires, for any reason, by giving 48 days of written notice."},"198":{"q":"For how many months does the warranty on repaired equipment last?","c":"157.1 Warranty on Repairs. The Supplier warrants all repaired equipment against defects for 13 months from the date of the repair."},"219":{"q":"What is the cap on the Supplier's total liability, in dollars?","c":"174.1 Limit of Liability. The total liability of the Supplier under this agreement, whatever the cause, will not exceed $423,000."},"240":{"q":"Who receives legal notices for the Supplier? Give the full name.","c":"191.2 Legal Notices. Every legal notice to the Supplier must be addressed to Farid Varga and sent by registered post."}};
-const facts=R.marks.filter(m=>m.page).sort((a,b)=>a.page-b.page);
-let sel=94;
-function spine(){
- const el=$('#spine'),W=Math.max(280,el.parentNode.clientWidth-(innerWidth<=760?28:56)),N=R.pages,small=W<600,top=34,h=small?50:60,x=p=>(p-.5)/N*W;
- seed=5;let s='';for(let p=1;p<=N;p++)s+=`<line x1="${x(p)}" x2="${x(p)}" y1="${top+j(1.6)}" y2="${top+h+j(1.6)}" stroke="#131712" stroke-opacity="${p%10?.2:.38}" stroke-width="${Math.min(1.4,W/N*.5)}"/>`;
- facts.forEach(m=>{const X=x(m.page),bad=m.verdict==='denied';
-  s+=`<rect x="${X-(bad?3:1.5)}" y="${top-(bad?5:0)}" width="${bad?6:3}" height="${h+(bad?10:0)}" fill="${bad?'#f0501e':'#131712'}"/>`;
-  if(bad){s+=hand('PAGE 94. IT SAID NO.',{sw:1.6}).replace('<svg ',`<svg x="${Math.max(0,X-90)}" y="0" width="220" height="24" preserveAspectRatio="xMinYMid meet" `)}
-  if(m.page===sel)s+=`<path d="M${X} ${top+h+8}l-7 11h14z" fill="#9c2a05"/>`});
- const lab=(t,cx,anchor)=>`<text x="${cx}" y="${top+h+26}" font-size="14" text-anchor="${anchor}" fill="#465043" style="font-variant-numeric:lining-nums">${t}</text>`;
- s+=lab('page 1',0,'start')+lab('page '+N,W,'end');
- el.setAttribute('viewBox',`0 0 ${W} ${top+h+32}`);el.setAttribute('aria-label','251 pages. Eleven facts found, on pages 11 to 240. The price rise on page 94 was missed: the AI said it was not in the contract.');el.innerHTML=s;
-}
-function detail(){
- const m=facts.find(f=>f.page===sel),d=PAGES[sel],bad=m.verdict==='denied';
- const e=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;'), i=d.c.indexOf('. ',d.c.indexOf(' ')+1)+2;
- /* the missed page's question and answer are already in the chat above */
- $('#detail').innerHTML=`<h3>Page ${sel}${bad?', missed':''}</h3>`+(bad?'':`<p class="q">${e(d.q)}</p>
- <div class="said"><div><span>The AI said</span><b>${e(m.said)}</b></div><div><span>The contract says</span><b>${e(m.answer)}</b></div></div>`)+`
- <p class="clause">${e(d.c.slice(0,i))}<mark>${e(d.c.slice(i))}</mark></p>`+
- (bad?`<p class="why94">Its search for &lsquo;price increase&rsquo; matches nothing, because the contract says &lsquo;raise its prices&rsquo;.</p><p class="warnline">A miss can mean the AI never got the page, or overlooked it. Your own test can&rsquo;t tell which.</p>`:'');
-}
-function report(){
- $('#rows').innerHTML=facts.map(m=>{const bad=m.verdict==='denied';return `<li class="${bad?'bad':''}"><button type="button" data-p="${m.page}" aria-pressed="${m.page===sel}" aria-label="Page ${m.page}, ${m.name}, ${bad?'missed':'found'}"><span>p. ${m.page}</span><span class="nm">${m.name}</span><span class="st">${bad?'Missed':'\u2713'}</span></button></li>`}).join('');
- detail();
-}
-$('#rows').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;sel=+b.dataset.p;$('#rows').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));detail();spine()};
+/* ---------- the contract, laid out as pages in a small world of its own ---------- */
+const INK="#0e1420",GREY="#66738c",PINK="#ff4f8b";
+/* U: one tenth of the chat's letter size, so the world begins at exactly the size of the chat */
+let U,FONT,LH,PAD,GAP;
+const clamp=(v,a=0,b=1)=>v<a?a:v>b?b:v,mix=(a,b,t)=>a+(b-a)*t;
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,soft=t=>t*t*(3-2*t),out=t=>1-Math.pow(1-t,3);
+const cv=$("cv"),stage=$("stage"),front=$("front"),chat=$("chat");
+let W,H,TOP,world,end,start,raf=0,done=false,over=false;
+const still=calm;
 
-/* ---- tallies ---- */
-const line=(x1,y1,x2,y2,c,w)=>`<path d="M${(x1+j(1)).toFixed(1)} ${(y1+j(1.2)).toFixed(1)}Q${((x1+x2)/2+j(1.6)).toFixed(1)} ${((y1+y2)/2+j(1.6)).toFixed(1)} ${(x2+j(1)).toFixed(1)} ${(y2+j(1.2)).toFixed(1)}" stroke="${c}" stroke-width="${w}"/>`;
-function tallies(){
- seed=11;let s='';
- /* 100 strokes in gates of five */
- const gate=(gx,gy,n,cols,w)=>{let o='';for(let i=0;i<4;i++)o+=line(gx+i*11,gy,gx+i*11-3,gy+44,cols[i],w);o+=line(gx-9,gy+33,gx+40,gy+10,cols[4],w);return o.replace(/stroke="#e0450f"/g,'data-hit $&')};
- for(let g=0;g<20;g++){const c=[0,1,2,3,4].map(i=>g*5+i<87?'#e0450f':'#131712');s+=gate(14+(g%5)*108,6+Math.floor(g/5)*68,5,c,g<18?3.6:3.6)}
- $('#t1').setAttribute('viewBox','0 0 500 272');$('#t1').innerHTML=s;
- s='';for(let i=0;i<6;i++){const x=10+i*82;s+=`<path d="M${x} 10q28 -3 56 0q3 40 0 78q-28 3 -56 0q-3 -40 0 -78" stroke="#131712" stroke-width="2.4"/>`;[28,42,56].forEach(y=>s+=line(x+10,y,x+46,y,'#131712',2));s+=line(x-4,80,x+62,18,'#e0450f',8)}
- $('#t2').setAttribute('viewBox','0 0 500 100');$('#t2').innerHTML=s;
- s='';for(let g=0;g<6;g++){const gx=14+(g%3)*108,gy=14+Math.floor(g/3)*72;s+=gate(gx,gy,5,[0,1,2,3,4].map(i=>g===5&&i>2?'#e0450f':'#131712'),3.6)}
- $('#t3').setAttribute('viewBox','0 0 500 136');$('#t3').innerHTML=s;
+function build(colW,reg){
+  const m=document.createElement("canvas").getContext("2d");m.font=FONT;
+  const lines=[];
+  for(const [,a,b] of C.sections){
+    const kind=a===C.sent[0]?1:a===C.answer[0]?2:0;let l="";
+    for(const w of flat(C.text.slice(a,b)).split(" ")){const s=l?l+" "+w:w;if(l&&m.measureText(s).width>colW+.5){lines.push({t:l,kind});l=w}else l=s}
+    lines.push({t:l,kind},null);
+  }
+  lines.pop();
+  /* the page shape and the number of columns that fill the picture best */
+  const PW=colW+PAD*2;let best;
+  for(let ratio=1.3;ratio<=1.72;ratio+=.04){
+    const per=Math.floor((PW*ratio-PAD*2)/LH),pages=Math.ceil(lines.length/per),PH=per*LH+PAD*2;
+    for(let cols=2;cols<=pages;cols++){
+      const rows=Math.ceil(pages/cols),w=cols*PW+(cols-1)*GAP,h=rows*PH+(rows-1)*GAP,k=Math.min(reg.w/w,reg.h/h);
+      const score=k*(1-.12*(rows*cols-pages)/(rows*cols));
+      if(!best||score>best.score)best={score,per,pages,PH,cols,w,h};
+    }
+  }
+  const {per,pages,PH,cols,w,h}=best;
+  lines.forEach((l,i)=>{if(!l)return;const p=Math.floor(i/per);l.page=p;l.x=p%cols*(PW+GAP)+PAD;l.y=Math.floor(p/cols)*(PH+GAP)+PAD+i%per*LH;l.w=m.measureText(l.t).width});
+  const L=lines.filter(Boolean);
+  const box=k=>{const all=L.filter(l=>l.kind===k),s=all.filter(l=>l.page===all[0].page);
+    return{x:s[0].x,y:s[0].y,w:Math.max(...s.map(l=>l.w)),h:s.length*LH,page:s[0].page}};
+  const f=m.measureText("x");
+  return{L,PW,PH,cols,pages,w,h,sent:box(1),ans:box(2),base:(LH-f.fontBoundingBoxAscent-f.fontBoundingBoxDescent)/2+f.fontBoundingBoxAscent};
 }
+/* smooth zoom and pan together (van Wijk and Nuij) */
+function fly(a,b,t){
+  const r=1.2,r2=r*r,w0=W/a.k,w1=W/b.k,dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);
+  if(d<1e-6)return{x:a.x,y:a.y,k:W/(w0*Math.pow(w1/w0,t))};
+  const b0=(w1*w1-w0*w0+r2*r2*d*d)/(2*w0*r2*d),b1=(w1*w1-w0*w0-r2*r2*d*d)/(2*w1*r2*d);
+  const q0=Math.log(Math.sqrt(b0*b0+1)-b0),q1=Math.log(Math.sqrt(b1*b1+1)-b1),s=t*(q1-q0)/r;
+  const u=w0/(r2*d)*(Math.cosh(q0)*Math.tanh(r*s+q0)-Math.sinh(q0));
+  return{x:a.x+u*dx,y:a.y+u*dy,k:W/(w0*Math.cosh(q0)/Math.cosh(r*s+q0))};
+}
+/* the drawing starts on top of the clause in the chat: same words, same size, same place */
+let spot;
+function measure(){
+  const g=$("got"),cs=getComputedStyle(g),r=g.getBoundingClientRect(),b=parseFloat(cs.borderLeftWidth),pl=parseFloat(cs.paddingLeft);
+  spot={fs:parseFloat(cs.fontSize),x:r.left+b+pl,y:r.top+b+parseFloat(cs.paddingTop),w:r.width-2*(b+pl)};
+}
+function layout(){
+  U=spot.fs/10;FONT=spot.fs+"px Atk, system-ui, sans-serif";LH=15*U;PAD=GAP=24*U;
+  W=root.clientWidth;H=stage.clientHeight;
+  const panel=stage.querySelector(".panel").offsetHeight,m=W<700?14:Math.max(36,W*.045);
+  const reg={x:m,y:W<700?70:92,w:W-2*m};reg.h=Math.max(150,H-panel-reg.y-48);
+  TOP=H-panel;
+  world=build(spot.w,reg);
+  const e=Math.min(reg.w/world.w,reg.h/world.h);
+  end={x:world.w/2,y:world.h/2,k:e,ax:W/2,ay:reg.y+reg.h/2};
+  const s=world.sent;
+  start={x:s.x+s.w/2,y:s.y+s.h/2,k:1,ax:spot.x+s.w/2,ay:spot.y+s.h/2};
+}
+/* o: bg 0 white to 1 ink; rest: the other clauses; lit: your clause; ans: the answer; tags: the labels */
+function draw(cam,o){
 
-$('#fix').onclick=e=>{const b=e.currentTarget,on=b.getAttribute('aria-checked')!=='true';b.setAttribute('aria-checked',on);
- $('#n87').innerHTML=(on?'0':'87')+' <small>of 100</small>';
- $('#t87').innerHTML=on?'merger agreements came back in part with our fix, which is open for review and not accepted yet.':'merger agreements came back in part when we asked that tool for &ldquo;all&rdquo;, with no warning.';
- marks87(on)};
-function marks87(on){$('#t1').querySelectorAll('[data-hit]').forEach(p=>p.setAttribute('stroke',on?'#131712':'#e0450f'))}
-$('#copy').onclick=e=>{const b=e.currentTarget,say=t=>{b.textContent=t;setTimeout(()=>b.textContent='Copy the commands',2000)};
- const txt='pip install git+https://github.com/AdityaKuranjekar/halfread\nhalfread my_reader.py:read';
- navigator.clipboard?navigator.clipboard.writeText(txt).then(()=>say('Copied'),()=>say('Select the text to copy')):say('Select the text to copy')};
-/* ALL lifts out of shALL */
-const shall=$('#shall'),lift=()=>shall.classList.add('lifted'),drop=()=>shall.classList.remove('lifted');
-shall.querySelector('button').onclick=()=>{drop();setTimeout(lift,still?0:850)};
-if(!still&&'IntersectionObserver'in window)new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){drop();o.disconnect();
- new IntersectionObserver((f,p)=>{if(f[0].isIntersecting){setTimeout(lift,450);p.disconnect()}},{threshold:.7}).observe(shall)}},{rootMargin:'0px 0px 120px 0px'}).observe(shall);
-const boot=()=>{draw();scale();spine();tallies();marks87($('#fix').getAttribute('aria-checked')==='true');document.querySelectorAll('[data-hand]').forEach(e=>e.innerHTML=hand(e.dataset.hand,{sw:+e.dataset.sw||1.4}))};
-/* redraw when the contract's column changes width (rotation, resize, a scrollbar appearing), re-centre when only its height does */
-let rt;new ResizeObserver(()=>{clearTimeout(rt);rt=setTimeout(()=>{win.clientWidth===drawn?place():boot()},120)}).observe(win);
-report();boot();document.fonts&&document.fonts.ready.then(draw);
-/* an answer given before this script had loaded */
-if(window.early)answer(window.early);
+  const d=Math.min(2,devicePixelRatio||1),cw=Math.round(W*d),ch=Math.round(H*d);
+  if(cv.width!==cw||cv.height!==ch){cv.width=cw;cv.height=ch}
+  const g=cv.getContext("2d"),{L,PW,PH,cols,pages,sent,ans,base}=world,k=cam.k;
+  g.setTransform(d,0,0,d,0,0);
+  const c=[255,255,255].map((v,i)=>Math.round(mix(v,[14,20,32][i],o.bg)));
+  g.fillStyle=`rgb(${c})`;g.fillRect(0,0,W,H);
+  g.save();g.translate(cam.ax,cam.ay);g.scale(k,k);g.translate(-cam.x,-cam.y);
+  const vx=cam.x-cam.ax/k,vy=cam.y-cam.ay/k,vw=W/k,vh=H/k,seen=(x,y,w,h)=>x<vx+vw&&x+w>vx&&y<vy+vh&&y+h>vy;
+  g.fillStyle="#fff";
+  for(let p=0;p<pages;p++){const x=p%cols*(PW+GAP),y=Math.floor(p/cols)*(PH+GAP);if(seen(x,y,PW,PH)){g.beginPath();g.roundRect(x,y,PW,PH,5*U);g.fill()}}
+  g.font=FONT;g.textBaseline="alphabetic";g.textAlign="left";
+  for(const l of L){
+    if(!seen(l.x-8*U,l.y,l.w+16*U,LH))continue;
+    const alpha=l.kind===1?1:o.rest;
+    if(alpha){g.globalAlpha=alpha;g.fillStyle=l.kind===1?INK:GREY;g.fillText(l.t,l.x,l.y+base)}
+    /* the light runs along each line, like a marker pen */
+    const lit=l.kind===1?o.lit:l.kind===2?o.ans:0;if(!lit)continue;
+    g.globalAlpha=1;g.save();g.beginPath();g.rect(l.x-7*U,l.y-U,(l.w+14*U)*lit,LH+.6*U);g.clip();
+    g.fillStyle=l.kind===1?INK:PINK;g.fillRect(l.x-7*U,l.y-U,l.w+14*U,LH+.6*U);
+    g.fillStyle=l.kind===1?"#fff":INK;g.fillText(l.t,l.x,l.y+base);g.restore();
+  }
+  g.restore();
+  /* the pages pass behind the logo and the captions */
+  const veil=(y0,y1,a0,a1)=>{const v=g.createLinearGradient(0,y0,0,y1);v.addColorStop(0,`rgba(14,20,32,${a0})`);v.addColorStop(1,`rgba(14,20,32,${a1})`);return v};
+  if(o.veil){g.globalAlpha=o.veil;g.fillStyle=veil(24,76,1,0);g.fillRect(0,0,W,76);g.globalAlpha=1;const top=mix(H,TOP-44,o.veil);g.fillStyle=veil(top,top+36,0,1);g.fillRect(0,top,W,H-top)}
+  if(o.pulse>0&&o.pulse<1){
+    const e=out(o.pulse)*22,x=(ans.x-7*U-cam.x)*k+cam.ax,y=(ans.y-U-cam.y)*k+cam.ay;
+    g.globalAlpha=1-o.pulse;g.strokeStyle=PINK;g.lineWidth=5;g.beginPath();g.roundRect(x-e,y-e,(ans.w+14*U)*k+2*e,ans.h*k+2*e,6+e/2);g.stroke();g.globalAlpha=1;
+  }
+  const first=tag(g,cam,sent,"You got about 1%",o.tag1,INK,"#fff");
+  tag(g,cam,ans,"The answer was here",o.tag2,PINK,INK,first);
+}
+/* a label sits on its clause and travels with it */
+function tag(g,cam,r,text,a,bg,fg,avoid){
+  if(!a)return;
+  const X=x=>(x-cam.x)*cam.k+cam.ax,Y=y=>(y-cam.y)*cam.k+cam.ay,room=world.PW*cam.k-20;let size=W>=700?28:19;const h=W>=700?46:34;
+  g.font=`700 ${size}px Anek, "Segoe UI", sans-serif`;
+  /* on a big screen the label shrinks a little to stay on its page */
+  const wide=g.measureText(text).width+32;if(W>=700&&wide>room){size=Math.max(21,size*room/wide);g.font=`700 ${size}px Anek, "Segoe UI", sans-serif`}
+  const w=g.measureText(text).width+(W>=700?32:22),x=clamp(X(r.x-7*U),8,W-w-8);
+  let y=Y(r.y-U)-h+1;
+  if(avoid&&x<avoid.x+avoid.w+6&&x+w>avoid.x-6&&y<avoid.b&&y+h>avoid.y)y=Y(r.y+r.h);
+  g.save();g.beginPath();g.rect(x-3,y-3,w+6,h+3);g.clip();
+  g.fillStyle=bg;g.beginPath();g.roundRect(x,y+(1-a)*h,w,h+8,8);if(bg===INK){g.strokeStyle="#fff";g.lineWidth=3;g.stroke()}g.fill();
+  g.fillStyle=fg;g.textBaseline="middle";g.textAlign="left";g.fillText(text,x+(W>=700?16:11),y+(1-a)*h+h/2+size*.06);g.restore();
+  return{x,y,w,b:Y(r.y+r.h)+4};
+}
+const LAST=()=>({cam:end,bg:1,veil:1,rest:1,lit:1,ans:1,tag1:1,tag2:1});
+
+function run(ms,paint,then){
+  cancelAnimationFrame(raf);const t0=performance.now();
+  const go=now=>{const t=Math.min(ms,Math.max(0,now-t0));paint(t);if(t<ms)raf=requestAnimationFrame(go);else then?.()};
+  raf=requestAnimationFrame(go);
+}
+const part=(t,a,b)=>clamp((t-a)/(b-a));
+/* one movement: the chat falls away, your clause lights up, and the camera pulls back to every page */
+const FULL=7000;
+function frame(t){
+  const z=ease(part(t,1000,5400)),lift=soft(part(t,80,1000)),c=fly(start,end,z);
+  c.ax=mix(start.ax,end.ax,lift);c.ay=mix(start.ay,end.ay,lift);
+  draw(c,{bg:soft(part(t,120,900)),veil:soft(part(t,300,950)),lit:soft(part(t,220,800)),rest:soft(part(t,1100,2300)),tag1:out(part(t,800,1150)),ans:soft(part(t,5700,6350)),tag2:out(part(t,6250,6650)),pulse:part(t,6250,7000)});
+}
+function finish(){
+  if(over)return;over=true;cancelAnimationFrame(raf);draw(end,LAST());
+  $("verdict").hidden=$("next").hidden=false;
+  if(!still())for(const [i,e] of [$("verdict"),$("next")].entries())e.animate([{opacity:0,transform:"translateY(12px)"},{opacity:1,transform:"none"}],{duration:480,delay:i*180,easing:"cubic-bezier(.22,.8,.2,1)",fill:"backwards"});
+}
+/* in a hurry: a press anywhere, or Enter, jumps to the end */
+stage.addEventListener("click",()=>{if(done)finish()});
+stage.addEventListener("keydown",e=>{if(done&&!over&&(e.key==="Enter"||e.key===" ")){e.preventDefault();finish()}});
+$("next").onclick=()=>{const w=$("why");w.scrollIntoView({behavior:still()?"instant":"smooth"});w.focus({preventScroll:true})};
+
+async function send(text){
+  text=text.trim();if(done||!text)return;done=true;
+  const no=/\b(no|not|can['’]?t|cannot|nothing|doesn['’]?t|nope|unsure|idk|know)\b/i.test(text),yes=!no&&/\b(y|yes|yeah|yep|does|sure|it can)\b/i.test(text);
+  $("said").textContent=yes?"You’re right. The part you got didn’t say so.":"The answer is yes. You didn’t get that part.";
+  /* your reply lands in the chat first */
+  chat.getAnimations({subtree:true}).forEach(a=>a.finish());
+  const me=$("me");me.textContent=text;me.hidden=false;$("yours").hidden=true;$("form").inert=true;me.focus({preventScroll:true});
+  if(!still()){me.animate([{opacity:0,transform:"translateY(16px) scale(.96)"},{opacity:1,transform:"none"}],{duration:320,easing:"cubic-bezier(.22,.8,.2,1)"});await new Promise(r=>setTimeout(r,900))}
+  measure();
+  const y=scrollY;
+  front.classList.add("playing");$("verdict").hidden=$("next").hidden=true;
+  scrollTo({top:0,behavior:"instant"});chat.style.transform=`translateY(${-y}px)`;chat.inert=true;$("got").style.color="transparent";
+  layout();front.classList.add("dark");
+  stage.focus({preventScroll:true});
+  if(still()){chat.hidden=true;finish();return}
+  frame(0);
+  chat.animate([{opacity:1},{opacity:0}],{duration:340,easing:"ease-out",fill:"forwards"}).onfinish=e=>{chat.hidden=true;e.target.cancel()};
+  run(FULL,frame,finish);
+}
+document.querySelectorAll("[data-say]").forEach(b=>b.onclick=()=>send(b.dataset.say));
+$("form").onsubmit=e=>{e.preventDefault();send($("reply").value)};
+
+
+let rt,lastW=innerWidth;
+addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{
+  if(!done){lastW=innerWidth;return}
+  if(root.clientWidth===W&&stage.clientHeight===H)return;
+  if(innerWidth!==lastW){lastW=innerWidth;const wide=innerWidth>600;spot={fs:wide?18:16,x:0,y:0,w:wide?Math.min(557,innerWidth-75):innerWidth-65};}
+  layout();over?draw(end,LAST()):finish();
+},150)});
+
+/* “all” drops into the word when you get there */
+new IntersectionObserver((es,o)=>{if(!es[0].isIntersecting)return;o.disconnect();if(still())return;
+  const ease="cubic-bezier(.65,0,.2,1)",hit=$("hit");
+  hit.animate([{transform:"translateY(-46%) scale(.5)",color:PINK},{transform:"translateY(-46%) scale(.5)",color:PINK,offset:.3},{transform:"none",color:PINK,offset:.84},{transform:"none",color:INK}],{duration:1500,easing:ease});
+  hit.animate([{opacity:0,transform:"scale(.9)"},{opacity:0,transform:"scale(.9)",offset:.76},{opacity:1,transform:"none",offset:.9},{opacity:1,transform:"none"}],{duration:1500,pseudoElement:"::before"});
+},{threshold:.7}).observe(document.querySelector(".letters"));
+
+const ready=Promise.race([Promise.all([document.fonts.load("18px Atk"),document.fonts.load("700 22px Anek")]).catch(()=>{}),new Promise(r=>setTimeout(r,1500))]);
+if(window.early)ready.then(()=>send(window.early));
 })();
 </script>
 </body>

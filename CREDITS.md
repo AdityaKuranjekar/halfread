@@ -7,4 +7,5 @@
 - The merger agreements tested in `evidence/` are from [MAUD v1](https://huggingface.co/datasets/theatticusproject/maud), The Atticus Project, CC BY 4.0. They are not in this repo.
 - `docs/serif.woff2` is a smaller cut of [Source Serif 4](https://github.com/adobe-fonts/source-serif), (c) 2014 The Source Serif 4 Project Authors, SIL Open Font License 1.1 (`docs/serif-OFL.txt`).
 - `docs/atkinson.woff2` is [Atkinson Hyperlegible Next](https://github.com/googlefonts/atkinson-hyperlegible-next), (c) 2020-2024 The Atkinson Hyperlegible Next Project Authors, SIL Open Font License 1.1 (`docs/atkinson-OFL.txt`).
+- `docs/anek.woff2` is a smaller cut of [Anek Latin](https://github.com/EkType/Anek), Copyright 2021 The Anek Project Authors, SIL Open Font License 1.1.
 - The page follows design rules from [unslop](https://github.com/heydamir/unslop) by Damir Sokolovsky, CC BY 4.0.
