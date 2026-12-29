@@ -211,6 +211,84 @@ test("find: 2 MB is quick", () => {
   assert.ok(performance.now() - start < 1500);
 });
 
+test("find: variants are counted separately and only offered after a miss", () => {
+  const text = "Prices rose. PRICES fell. Priced for termination. Overpriced.";
+  const result = find(text, "price and terminate");
+  assert.equal(result.total, 0);
+  assert.deepEqual(result.variants, { prices: 2, priced: 1, termination: 1 });
+  assert.deepEqual(find("Price. Terminate.", "termination prices").variants, { terminate: 1, price: 1 });
+  assert.deepEqual(find(text, "prices").variants, {});
+});
+
+// Tiny ASCII PDFs. Each argument is a page of text drawing commands.
+function pdf(...pages) {
+  const kids = pages.map((_, i) => `${4 + 2 * i} 0 R`).join(" ");
+  const objects = [
+    "<< /Type /Catalog /Pages 2 0 R >>",
+    `<< /Type /Pages /Count ${pages.length} /Kids [${kids}] /MediaBox [0 0 612 792] /Resources << /Font << /F 3 0 R >> >> >>`,
+    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+  ];
+  for (const commands of pages) {
+    const stream = `BT /F 12 Tf 40 740 Td ${commands} ET`;
+    objects.push(`<< /Type /Page /Parent 2 0 R /Contents ${objects.length + 2} 0 R >>`,
+      `<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`);
+  }
+  let data = "%PDF-1.4\n", entries = "0000000000 65535 f \n";
+  objects.forEach((object, i) => {
+    entries += String(data.length).padStart(10, "0") + " 00000 n \n";
+    data += `${i + 1} 0 obj\n${object}\nendobj\n`;
+  });
+  const size = objects.length + 1;
+  data += `xref\n0 ${size}\n${entries}trailer\n<< /Size ${size} /Root 1 0 R >>\nstartxref\n${data.length}\n%%EOF\n`;
+  return new TextEncoder().encode(data).buffer;
+}
+
+test("PDF: lines, split words, page offsets and progress", async () => {
+  const { fromPdf } = await import("../docs/pdf.js");
+  const progress = [];
+  const { text, pages } = await fromPdf(pdf("(Pri) Tj (ces) Tj 60 0 Td (apply.) Tj 0 -16 Td (Termi-) Tj 0 -16 Td (nation) Tj", "(Notice) Tj"),
+    (n, total) => progress.push([n, total]));
+  assert.deepEqual(progress, [[1, 2], [2, 2]]);
+  assert.deepEqual(pages, [0, text.indexOf("Notice")]);
+  assert.equal(text.slice(0, pages[1]).trim(), "Prices apply.\nTermination");
+  assert.equal(find(text, "notice", pages).places[0].page, 2);
+});
+
+test("PDF: blank pages keep their numbers for searches and missed marks", async () => {
+  const { fromPdf } = await import("../docs/pdf.js");
+  const body = Array(15).fill(`(${sentence.trim()}) Tj 0 -16 Td`).join(" ");
+  const { text, pages } = await fromPdf(pdf(body, "", "(Notice.) Tj 0 -16 Td " + body));
+  assert.equal(text.slice(pages[1], pages[2]).trim(), "");
+  assert.equal(find(text, "notice", pages).places[0].page, 3);
+  const p = plant(text, 7, pages);
+  assert.deepEqual(check(p, "").missed.map(m => m.page), [1, 3, 3]);
+});
+
+test("PDF: no text and damaged files have distinct errors", async () => {
+  const { fromPdf } = await import("../docs/pdf.js");
+  await assert.rejects(fromPdf(pdf("")), /This PDF is a picture of the pages\. We can't read words in it\./);
+  await assert.rejects(fromPdf(new ArrayBuffer(0)), /damaged/);
+});
+
+test("PDF: a long extraction yields to timers and can be superseded", async () => {
+  const { fromPdf } = await import("../docs/pdf.js");
+  let yielded = false;
+  const file = pdf(...Array(300).fill("(Notice.) Tj"));
+  const { text, pages } = await fromPdf(file, (n) => {
+    if (n === 1) setTimeout(() => { yielded = true; }, 0);
+  });
+  assert.ok(yielded);
+  assert.equal(find(text, "notice", pages).places.at(-1).page, 300);
+
+  const reading = new AbortController();
+  const seen = [];
+  await assert.rejects(fromPdf(pdf("(Old) Tj", "(More) Tj"), n => {
+    seen.push(n);
+    reading.abort();
+  }, reading.signal), { name: "AbortError" });
+  assert.deepEqual(seen, [1]);
+});
+
 // ---- Word files
 
 const W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";

@@ -1,6 +1,7 @@
 import { plant, ask, check, find, mainWords } from "./own.js";
 import { toDocx, fromDocx } from "./docx.js";
 import { mascot } from "./mascot.js";
+import { fromPdf } from "./pdf.js";
 
 const $ = (id) => document.getElementById(id);
 let planted = null, original = "", name = "document";
@@ -17,23 +18,44 @@ function save(data, type, ending) {
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
 }
-function use(text, title) {
+let reading, pages;
+function reset() {
+  reading?.abort();
+  reading = new AbortController();
+  pages = planted = unlisted = null;
+  loaded = original = "";
+  say("progress", "");
+  say("skipped", "");
+  say("trouble2", "");
   say("trouble", "");
-  loaded = text.trim() ? text : "";
-  unlisted = null;
-  $("find").hidden = !loaded;
-  $("wait").hidden = !!loaded;
+  $("find").hidden = $("ready").hidden = $("layout").hidden = true;
+  $("copy").disabled = $("mark").disabled = true;
+  $("which").textContent = $("prompt").textContent = $("copied").textContent = "";
   $("find").reset();
   clearSearch();
   $("outcome").hidden = true;
+  return reading.signal;
+}
+function use(text, title, starts) {
+  pages = starts;
+  if (pages) {
+    const skipped = [];
+    pages.forEach((start, i) => {
+      if (!text.slice(start, pages[i + 1]).trim()) skipped.push(i + 1);
+    });
+    if (skipped.length) say("skipped", `We couldn't search ${skipped.length === 1 ? "page" : "pages"} ${skipped.join(", ")}. Please check the PDF yourself.`);
+  }
+  loaded = text.trim() ? text : "";
+  $("find").hidden = !loaded;
+  $("wait").hidden = !!loaded;
   try {
-    planted = plant(text, crypto.getRandomValues(new Uint32Array(1))[0]);
+    planted = plant(text, crypto.getRandomValues(new Uint32Array(1))[0], pages);
     [original, name] = [text, title];
-    $("which").textContent = `${planted.marks.length} marks added, about ${Math.ceil(text.length / 3000)} pages. Attach the marked copy in a new chat.`;
+    $("layout").hidden = !pages;
+    const length = pages ? "" : ` The document is about ${Math.ceil(text.length / 3000)} pages long.`;
+    $("which").textContent = `We added ${planted.marks.length} marks.${length} Attach the marked copy in a new chat.`;
     $("prompt").textContent = ask(planted);
   } catch (error) {
-    planted = null;
-    $("which").textContent = $("prompt").textContent = "";
     say("trouble", error.message);
   }
   $("ready").hidden = !planted;
@@ -42,16 +64,34 @@ function use(text, title) {
 $("file").addEventListener("change", async () => {
   const file = $("file").files[0];
   if (!file) return;
+  const signal = reset();
+  $("wait").hidden = true;
+  say("progress", "We are opening your document.");
   try {
-    if (/\.(pdf|doc|rtf|odt|pages)$/i.test(file.name)) throw new Error("This page reads .docx and plain text. Open the file in its own app and save it as .docx or .txt, then choose that copy.");
-    const text = /\.docx$/i.test(file.name) ? await fromDocx(await file.arrayBuffer()) : await file.text();
-    use(text, file.name.replace(/\.\w+$/, ""));
+    if (/\.(doc|rtf|odt|pages)$/i.test(file.name)) throw new Error("This page reads PDF, Word (.docx) and plain text files. Save a copy in one of those formats and choose it here.");
+    const title = file.name.replace(/\.\w+$/, "");
+    if (/\.pdf$/i.test(file.name) || file.type === "application/pdf") {
+      const result = await fromPdf(await file.arrayBuffer(), (n, total) => {
+        say("progress", `We are reading page ${n} of ${total}.`);
+      }, signal);
+      if (!signal.aborted) use(result.text, title, result.pages);
+    } else {
+      const text = /\.docx$/i.test(file.name) ? await fromDocx(await file.arrayBuffer()) : await file.text();
+      if (!signal.aborted) use(text, title);
+    }
   } catch (error) {
-    use("", "document");
+    if (signal.aborted) return;
+    $("wait").hidden = false;
     say("trouble", error.message);
+  } finally {
+    if (!signal.aborted) say("progress", "");
   }
 });
-$("use").addEventListener("click", () => use($("source").value, "document"));
+$("use").addEventListener("click", () => {
+  reset();
+  $("file").value = "";
+  use($("source").value, "document");
+});
 $("word").addEventListener("click", () => save(toDocx(planted.text), "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "docx"));
 $("txt").addEventListener("click", () => save(planted.text, "text/plain", "txt"));
 $("copy").addEventListener("click", async () => {
@@ -82,19 +122,19 @@ function showPlaces(count) {
     const li = document.createElement("li"), where = document.createElement("span"), words = document.createElement("mark");
     const percent = Math.round(p.at * 100);
     where.className = "note";
-    where.textContent = (percent < 1 ? "At the very start." : `About ${percent}% of the way through.`) + markNote(p.at);
+    where.textContent = (p.page ? `Page ${p.page}.` : percent < 1 ? "At the very start." : `About ${percent}% of the way through.`) + markNote(p.at);
     words.textContent = p.match;
     li.append(where, document.createElement("br"), `…${p.before}`, words, `${p.after}…`);
     return li;
   }));
   $("more").hidden = $("hits").children.length >= places.length;
 }
-function suggest(intro, words) {
+function suggest(intro, words, counts) {
   if (!words.length) return;
   $("others").replaceChildren(intro, ...words.map((word) => {
     const button = document.createElement("button");
     button.type = "button";
-    button.textContent = word;
+    button.textContent = Object.hasOwn(counts, word) ? `${word} (${counts[word]})` : word;
     button.addEventListener("click", () => {
       $("missing").value = word;
       search();
@@ -107,7 +147,7 @@ function search() {
   clearSearch();
   const query = $("missing").value.trim();
   if (!query) return void ($("found").textContent = "Type a word or a short phrase first.");
-  const r = find(loaded, query);
+  const r = find(loaded, query, pages);
   if (r.total) {
     places = r.places;
     $("found").textContent = `“${query}” is in your document ${r.total === 1 ? "once" : `${r.total.toLocaleString("en-US")} times`}. Read around each place yourself.`;
@@ -115,9 +155,9 @@ function search() {
   }
   $("found").textContent = `${/\s/.test(query) ? "The words" : "The word"} “${query}” ${/\s/.test(query) ? "are" : "is"} not in the text read from your document. The idea may be written in different words.`
     + (r.inside.length ? " These letters occur only inside other words." : "")
-    + " Headers and footnotes of a Word file are not searched.";
-  if (r.inside.length) suggest("Search for:", r.inside);
-  else suggest("One word at a time:", mainWords(query));
+    + (pages ? "" : " Headers and footnotes of a Word file are not searched.");
+  const suggestions = new Set([...Object.keys(r.variants), ...r.inside, ...mainWords(query)]);
+  suggest("Try searching for one of these words.", [...suggestions], r.variants);
 }
 $("find").addEventListener("submit", (event) => {
   event.preventDefault();
@@ -142,7 +182,7 @@ $("mark").addEventListener("click", () => {
   mascot($("half"), mood);
   $("headline").textContent = title;
   $("meaning").textContent = meaning;
-  $("last").textContent = `About page ${Math.ceil(original.length / 3000)}`;
+  $("last").textContent = pages ? `Page ${pages.length}` : `About page ${Math.ceil(original.length / 3000)}`;
   $("track").setAttribute("aria-label", planted.marks.map((m) => `Page ${m.page}: ${missed.has(m.code) ? "not listed" : "listed"}`).join(". "));
   $("track").replaceChildren(...planted.marks.map((m) => {
     const i = document.createElement("i");
@@ -155,7 +195,8 @@ $("mark").addEventListener("click", () => {
     const line = planted.marks.find((x) => x.code === m.code).line;
     const after = planted.text.slice(planted.text.indexOf(line) + line.length).trim().replace(/\s+/g, " ").slice(0, 90);
     const li = document.createElement("li");
-    li.textContent = after ? `About page ${m.page}: “${after}…”` : `The very end of the document, about page ${m.page}`;
+    const location = pages ? `Page ${m.page}` : `About page ${m.page}`;
+    li.textContent = after ? `${location}: “${after}…”` : pages ? `${location}. This is the end of the extracted text.` : `The very end of the document, about page ${m.page}`;
     return li;
   }));
   $("look").hidden = !r.missed.length || r.missed.length === all;

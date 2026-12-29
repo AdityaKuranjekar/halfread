@@ -94,7 +94,7 @@ function spread(places, want, length) {
 }
 
 /** Returns { text, marks: [{ code, line, at, page }], id }. `at` is the place in the original, from 0 to 1. */
-export function plant(text, seed) {
+export function plant(text, seed, starts) {
   if (text.trim().length < MIN) throw new Error(`This document is too short to test. Use one with at least ${MIN.toLocaleString("en-US")} characters, about half a page.`);
   if (new RegExp(MARK).test(text)) throw new Error("This document already has reading marks in it. Use the original copy.");
 
@@ -133,7 +133,9 @@ export function plant(text, seed) {
     else added = /[\r\n]$/.test(text) ? line + eol : gap + line;
     out += text.slice(done, place.at) + added;
     done = place.at;
-    return { code, line, at: place.at / text.length, page: Math.min(pages, Math.floor(place.at / PAGE) + 1) };
+    const page = starts ? pageAt(starts, place.kind === "end" ? text.trimEnd().length - 1 : place.at)
+      : Math.min(pages, Math.floor(place.at / PAGE) + 1);
+    return { code, line, at: place.at / text.length, page };
   });
   return { text: out + text.slice(done), marks, id: `own-${marks[0].code.split("-")[2]}${marks.at(-1).code.split("-")[2]}` };
 }
@@ -189,13 +191,44 @@ export function mainWords(query) {
   return trim(query).split(/\s+/).length > 1 ? [...new Set(words)] : [];
 }
 
+function pageAt(starts, offset) {
+  return starts.findLastIndex(start => start <= offset) + 1;
+}
+
+// Try regular plurals, past tenses and -ate/-ation pairs. Count only whole words.
+function variants(text, query) {
+  const candidates = new Set();
+  const words = /\s/.test(query) ? mainWords(query.toLowerCase()) : [query.toLowerCase()];
+  for (const word of words) {
+    if (!/^[a-z]{3,}$/.test(word) || SMALL.has(word)) continue;
+    const base = word.replace(/(?<!s)s$/, "").replace(/ation$/, "ate");
+    const forms = base.endsWith("ed") ? [base.slice(0, -1), base.slice(0, -2)] : [base];
+    for (const form of forms) {
+      candidates.add(form);
+      candidates.add(form + "s");
+      candidates.add(form + (form.endsWith("e") ? "d" : "ed"));
+      if (form.endsWith("ate")) candidates.add(form.slice(0, -1) + "ion");
+    }
+  }
+  for (const word of words) candidates.delete(word);
+  const counts = new Map();
+  if (candidates.size) {
+    const pattern = new RegExp(`(?<!${WORD})(?:${[...candidates].join("|")})(?!${WORD})`, "giu");
+    for (const [match] of text.matchAll(pattern)) {
+      const word = match.toLowerCase();
+      counts.set(word, (counts.get(word) ?? 0) + 1);
+    }
+  }
+  return Object.fromEntries(counts);
+}
+
 /**
- * Where the words are: { total, places: [{ before, match, after, at }], inside }. `at` is from 0 to 1.
+ * Where the words are: { total, places: [{ before, match, after, at }], inside, variants }. `at` is from 0 to 1.
  * Whole words only. When there are none, `inside` names the longer words that hold the same letters.
  */
-export function find(text, query) {
+export function find(text, query, starts) {
   const words = trim(query);
-  if (!words) return { total: 0, places: [], inside: [] };
+  if (!words) return { total: 0, places: [], inside: [], variants: {} };
   text = text.normalize("NFC");
   const body = words.replace(/[\\^$.*+?()[\]{}|]/g, "\\$&")
     .replace(/['‘’‚‛′]/g, "['‘’‚‛′]")
@@ -215,7 +248,9 @@ export function find(text, query) {
     // no half words at the cut ends
     if (m.index > AROUND) before = before.replace(/^\S* /, "");
     if (end + AROUND < text.length) after = after.replace(/ \S*$/, "");
-    return { before: before.trimStart(), match: m[0].replace(/\s+/g, " "), after: after.trimEnd(), at: m.index / text.length };
+    const place = { before: before.trimStart(), match: m[0].replace(/\s+/g, " "), after: after.trimEnd(), at: m.index / text.length };
+    if (starts) place.page = pageAt(starts, m.index);
+    return place;
   });
 
   const inside = new Set();
@@ -228,5 +263,5 @@ export function find(text, query) {
       if (inside.size === 6) break;
     }
   }
-  return { total: places.length, places, inside: [...inside] };
+  return { total: places.length, places, inside: [...inside], variants: places.length ? {} : variants(text, words) };
 }
