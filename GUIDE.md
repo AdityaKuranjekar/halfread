@@ -113,7 +113,7 @@ It only works with servers that run on your computer and talk over stdio, not on
 
 ```
 python -m unittest discover -s tests
-node --test tests/test_page.mjs tests/test_own_page.mjs
+node --test tests/test_page.mjs tests/test_own_page.mjs tests/test_home_page.mjs
 ```
 
 The checker is tested too. `tests/test_fuzz.py` damages or restyles correct replies in 4,000 random ways where the right verdict is known. If one fails, it prints the seed so you can replay it. A full check must also finish within 2 seconds.

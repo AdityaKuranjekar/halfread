@@ -5,7 +5,7 @@ export function states(total, at, opened = -1) {
 
 // ids name the step elements; each has a title button with the id "<step>-head".
 // With a key, the current step is kept, so a page the phone reloaded comes back to it.
-export function stepper($, ids, { key, at: first = 0, changed, wait = 1100 } = {}) {
+export function stepper($, ids, { key, at: first = 0, changed, wait = 450 } = {}) {
   let at = first, opened = -1, timer;
   if (key) {
     try {
