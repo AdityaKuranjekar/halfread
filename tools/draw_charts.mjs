@@ -3,10 +3,10 @@ import { readFileSync, readdirSync, writeFileSync, mkdirSync } from "node:fs";
 import { build, mark } from "../docs/contract.js";
 
 const at = (path) => new URL(`../${path}`, import.meta.url);
-const [PAPER, INK, SOFT, FAINT, HOT] = ["#eef1ea", "#131712", "#465043", "#d3dacf", "#ff4a0f"];
+const [PAPER, INK, SOFT, FAINT, HOT] = ["#eef1f6", "#0e1420", "#4c5870", "#d0d7e4", "#c01455"];
 const text = (x, y, words, { size = 14, weight = 400, fill = INK, anchor = "start" } = {}) =>
   `<text x="${x}" y="${y}" font-size="${size}" font-weight="${weight}" fill="${fill}" text-anchor="${anchor}">${words}</text>`;
-const page = (w, h, title, body) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" font-family="Georgia,'Times New Roman',serif">
+const page = (w, h, title, body) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" font-family="'Segoe UI',system-ui,Helvetica,Arial,sans-serif">
 <title>${title}</title><rect width="${w}" height="${h}" rx="10" fill="${PAPER}"/>${body}</svg>\n`;
 // what a square looks like: shape differs as well as colour
 const square = (x, y, s, kind, h = s) => ({
