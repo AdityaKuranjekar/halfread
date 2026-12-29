@@ -4,6 +4,7 @@ import asyncio
 import inspect
 import json
 import re
+from collections import Counter
 from dataclasses import dataclass
 from functools import lru_cache
 from typing import Any, Callable
@@ -11,6 +12,7 @@ from typing import Any, Callable
 from .document import Document, build
 
 RIGHT, TOLD, SILENT = "right", "told", "silent"
+FILLER = 1500
 
 # Words a reader uses when it tells the caller that something is missing or was cut
 NOTICE = re.compile(
@@ -61,6 +63,7 @@ class Result:
     wanted: int       # characters a correct answer holds
     detail: str
     long_document: bool = False
+    handed_lines: tuple[int, ...] = ()  # indices only, never the document text
 
 
 def _squash(text: str) -> str:
@@ -82,14 +85,36 @@ def _plain(line: str) -> str:
     return _squash(_unmarked(line).lstrip("# ")).casefold()
 
 
-def judge(document: Document, request: str, reply: str, long_document: bool = False,
-          boilerplate: frozenset[str] = frozenset()) -> Result:
-    """``boilerplate`` holds the lines (see _template) this reader adds to every reply, which therefore warn of nothing."""
-    wanted = document.answers[request]
-    flat = _squash(_unmarked(reply))
-    folded = flat.casefold()
-    plain = {line: _plain(line) for line in document.lines}
-    whole_lines = {_plain(line) for line in reply.splitlines()}
+def _continues(text: str, i: int, step: int) -> bool:
+    """Does the word or number at i continue one step beyond the match?"""
+    edge = text[i]
+    if not (edge.isalnum() or edge == "_") or not 0 <= i + step < len(text):
+        return False
+    adjacent = text[i + step]
+    if adjacent.isalnum() or adjacent == "_":
+        return True
+    return (edge.isdigit() and adjacent in ".," and 0 <= i + 2 * step < len(text)
+            and text[i + 2 * step].isdigit())
+
+
+def _count(text: str, line: str, limit: int) -> int:
+    found = start = 0
+    while line and found < limit:
+        at = text.find(line, start)
+        if at < 0:
+            break
+        end = at + len(line)
+        if _continues(text, at, -1) or _continues(text, end - 1, 1):
+            start = at + 1
+        else:
+            found += 1
+            start = end
+    return found
+
+
+def _matches(document: Document, asked: set[int], reply: str, folded: str) -> set[int]:
+    plain = list(map(_plain, document.lines))
+    whole_lines = Counter(map(_plain, reply.splitlines()))
     versions = [folded]
     # A page break can split a word or replace a space. Keep the original for literal page references.
     if "\f" in reply or "page" in folded:
@@ -98,10 +123,47 @@ def judge(document: Document, request: str, reply: str, long_document: bool = Fa
         if len(parts) > 1:
             versions.append(_squash(" ".join(parts)))
             versions.append(_squash("".join(part.strip() for part in parts)))
-    handed = [line for line in document.lines if plain[line] in whole_lines
-              or any(plain[line] in version for version in versions)]
-    found = set(handed)
-    missing = [line for line in wanted if line not in found]
+    # The page-break variants describe the same reply, so never add their counts.
+    available = Counter(plain)
+    for line, count in available.items():
+        if whole_lines[line] < count:
+            available[line] = max(_count(version, line, count) for version in versions)
+    # Give shared lines to the requested section first, except when another
+    # copy is identified by its heading and this one is not.
+    order = list(range(len(plain)))
+    if len(asked) < len(plain):
+        order.sort(key=lambda i: i not in asked)
+    unlabelled = set()
+    for start, stop in document.twins:
+        title = plain[start]
+        if available[title] and not whole_lines[title]:
+            # "Term" in "for the whole term" cannot also supply a heading.
+            candidates = versions
+            for line in available:
+                if title != line and title in line:
+                    candidates = [v.replace(line, "\n") for v in candidates]
+            available[title] = max(_count(v, title, available[title]) for v in candidates)
+        if not available[title]:
+            unlabelled.update(range(start + 1, stop))
+    if unlabelled:
+        order.sort(key=unlabelled.__contains__)
+    found = set()
+    for i in order:
+        if available[plain[i]]:
+            found.add(i)
+            available[plain[i]] -= 1
+    return found
+
+
+def judge(document: Document, request: str, reply: str, long_document: bool = False,
+          boilerplate: frozenset[str] = frozenset()) -> Result:
+    """``boilerplate`` holds the lines (see _template) this reader adds to every reply, which therefore warn of nothing."""
+    wanted = document.answers[request]
+    flat = _squash(_unmarked(reply))
+    asked = set(document.indices(request))
+    found = _matches(document, asked, reply, flat.casefold())
+    handed = [line for i, line in enumerate(document.lines) if i in found]
+    missing = [document.lines[i] for i in sorted(asked - found)]
     size = lambda lines: sum(len(line) for line in lines)
 
     ignored = ""
@@ -109,11 +171,10 @@ def judge(document: Document, request: str, reply: str, long_document: bool = Fa
     def result(verdict: str, detail: str) -> Result:
         if ignored:
             detail += f". Ignored {ignored[:110]!r} because it also appears on complete replies."
-        return Result(request, verdict, size(handed), size(wanted), detail, long_document)
+        return Result(request, verdict, size(handed), size(wanted), detail, long_document, tuple(sorted(found)))
 
     if wanted and all(line in document.headings for line in missing):
-        asked = set(wanted)
-        extra = sum(line not in asked for line in handed)
+        extra = len(found - asked)
         if extra:
             return result(RIGHT, f"all of it, plus {extra} other lines")
         return result(RIGHT, "all the text, without its heading" if missing else "exactly what was asked for")
@@ -122,7 +183,7 @@ def judge(document: Document, request: str, reply: str, long_document: bool = Fa
 
     copies = document.repeated.get(request, ())
     notices = _notices(document, request, reply, repeated=bool(copies))
-    if request != "all" and not found.intersection(wanted):
+    if request != "all" and not found.intersection(asked):
         notices = [line for line in notices if _is_notice(line, bool(copies), position=False)]
     notice = next((line for line in notices if _template(line, request) not in boilerplate), None)
     if notice:
@@ -133,6 +194,14 @@ def judge(document: Document, request: str, reply: str, long_document: bool = Fa
         return result(SILENT, "returned nothing, and does not say why")
     if not wanted:
         return result(SILENT, f"no such section, but it returned other text: {flat[:60]!r}")
+    for start, _ in document.twins:
+        if start in asked and start not in found:
+            title = document.lines[start].lstrip("# ")
+            return result(SILENT, f"missing the heading {title!r} that tells the sections apart")
+    counts = Counter(map(_plain, wanted))
+    for line in missing:
+        if counts[_plain(line)] > 1:
+            return result(SILENT, f"missing a copy of {line[:60]!r}")
     if not handed:
         return result(SILENT, f"no full line of the document: {flat[:60]!r}")
     left_out = [copy[0] for copy in copies if not set(copy[1:]) <= set(handed)]
@@ -231,7 +300,7 @@ def _call(reader: Callable[[str, str], Any], source: str, request: str) -> tuple
         return "", type(error).__name__
 
 
-def check(reader: Callable[[str, str], Any], markdown: bool = False, filler: int = 1500,
+def check(reader: Callable[[str, str], Any], markdown: bool = False, filler: int = FILLER,
           document: Document | None = None) -> list[Result]:
     """Ask ``reader(text, request)`` for known sections and compare every reply with the right answer.
 

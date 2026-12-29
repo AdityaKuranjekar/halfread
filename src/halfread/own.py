@@ -7,9 +7,12 @@ A "#" section ends at the next heading of its level or above. Anything else is s
 from __future__ import annotations
 
 import re
+from bisect import bisect_right
+from collections import defaultdict
 from dataclasses import dataclass
 from pathlib import Path
 
+from .check import _plain
 from .document import Document
 
 MOST = 10                  # sections asked for, besides "all" and one that does not exist
@@ -25,6 +28,8 @@ NUMBERED = re.compile(r"(?:(SECTION|Section)[ \t]+(\d{1,3}(?:\.\d{1,3})*)(?:[.):
 # A line that may end a section without being numbered
 BREAK = re.compile(r"(EXHIBIT|Exhibit|SCHEDULE|Schedule|APPENDIX|Appendix|ANNEX|Annex|ATTACHMENT|Attachment|PART|Part"
                    r"|IN WITNESS|ARTICLE|Article)\b")
+PAGE = re.compile(r"\d{1,3}\.?|(?:page\s+)?\d+\s+of\s+\d+|page\s+\d+"
+                  r"|[-\u2013\u2014]+\s*(?:page\s+)?\d+(?:\s+of\s+\d+)?\s*[-\u2013\u2014]+", re.I)
 
 
 class Unclear(Exception):
@@ -149,15 +154,28 @@ def questions(text: str) -> tuple[Document, int, int]:
     if len(found) < 2:
         found = _numbered(lines)
 
-    kept = [line for line in lines if _words(line)]  # a bare page number cannot be told apart from other digits
-    sections, headings = [], set()
-    for heading, end in _ends(lines, found):
+    numbers = tuple(i for i, line in enumerate(lines, 1)
+                    if any(c.isalnum() for c in line) and not PAGE.fullmatch(line))
+    kept = tuple(lines[i - 1] for i in numbers)
+    total = sum(map(len, kept))
+    ends = dict(_ends(lines, found))
+    # Compare even with sections outside the sample, including the last numbered one.
+    bodies = defaultdict(list)
+    sections = []
+    for n, heading in enumerate(found):
+        end = ends.get(heading, found[n + 1].line if n + 1 < len(found) else len(lines))
+        start, stop = bisect_right(numbers, heading.line), bisect_right(numbers, end)
+        section = kept[start:stop]
+        body = " ".join(map(_plain, section[1:]))
+        if body:
+            bodies[body].append((start, stop))
+        if heading not in ends or not section:
+            continue
         if heading.request.casefold() == "all":  # that already means the whole file
             continue
-        section = [line for line in lines[heading.line:end] if _words(line)]
         size = sum(map(len, section))
-        if size >= SHORTEST and size < 0.9 * sum(map(len, kept)):
-            sections.append((heading.request, tuple(section)))
+        if size >= SHORTEST and size < 0.9 * total:
+            sections.append((heading.request, section))
     skipped = len(found) - len(sections)
     if len(sections) < FEWEST:
         raise Unclear(f"found {len(found)} headings but only {len(sections)} sections whose start and end are certain, "
@@ -165,10 +183,12 @@ def questions(text: str) -> tuple[Document, int, int]:
 
     step = max(1, (len(sections) - 1) / (MOST - 1))
     chosen = [sections[round(i * step)] for i in range(min(MOST, len(sections)))]
-    answers = {"all": tuple(kept), **dict(chosen)}
+    answers = {"all": kept, **dict(chosen)}
     absent = 999
     while str(absent) in text:
         absent += 1000
     answers[f"Section {absent}"] = ()
-    headings.update(section[0] for _, section in chosen if len(section) > 1 and len(section[0]) <= HEADING)
-    return Document(tuple(kept), frozenset(headings), answers, {}, text), len(sections), skipped
+    headings = frozenset(s[0] for _, s in chosen if len(s) > 1 and len(s[0]) <= HEADING)
+    twins = tuple(span for group in bodies.values() if len(group) > 1 for span in group)
+    required = {kept[start] for start, _ in twins}
+    return Document(kept, headings - required, answers, {}, text, numbers, twins), len(sections), skipped

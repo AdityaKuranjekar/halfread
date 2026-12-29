@@ -244,6 +244,20 @@ class Swarms(unittest.TestCase):
 
 
 class CommandLine(unittest.TestCase):
+    def test_report_accounts_for_every_line_of_both_contracts(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder, "report.html")
+            run = self.run_it("examples/swarms_before.py:read", "--report", str(path))
+            self.assertEqual(run.returncode, 1, run.stderr)
+            page = path.read_text(encoding="utf-8")
+        self.assertIn("<h1>8 of 11 requests got wrong or partial text with no warning.</h1>", page)
+        self.assertEqual(page.count("<details"), 11)
+        first = page.split("</article>")[0]
+        self.assertEqual(first.count('class="cell got"'), 2)
+        self.assertEqual(first.count('class="cell silent"'), len(build().lines) - 2)
+        self.assertEqual(first.count("<li>"), len(build().lines) - 2)
+        self.assertIn("Lines 1522 to 1527", page)
+
     def test_init_and_summary(self):
         with tempfile.TemporaryDirectory() as folder:
             summary = Path(folder, "summary")
