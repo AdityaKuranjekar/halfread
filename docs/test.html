@@ -21,48 +21,70 @@
 <main id="test">
   <header>
     <h1>Does your AI read to the end?</h1>
-    <p class="lede">Made for any AI that takes a file, such as ChatGPT, Claude, Gemini, Copilot or your firm’s own tool. So far we have run it on Codex, Antigravity, Claude Code and one small local model. The contract is made up, so nothing private leaves your hands.</p>
+    <p class="lede">Made for ChatGPT, Claude, Gemini or any AI that takes a file. The contract is made up and there is no sign-up.</p>
   </header>
-  <p>Rather use a document of your own? <a href="own.html">Try it with your own</a>.</p>
+  <ol class="glance" aria-label="The three steps">
+    <li><a href="#give">Give your AI a contract</a></li>
+    <li><a href="#ask">Ask it our questions</a></li>
+    <li><a href="#paste">Paste its answer here</a></li>
+  </ol>
   <noscript><p>This test needs JavaScript. It makes the contract and marks the answers inside your browser.</p></noscript>
   <ol class="steps">
-    <li>
-      <h2>Give it the contract</h2>
+    <li id="give">
+      <h2>Give your AI a contract</h2>
       <fieldset><legend>How long?</legend>
         <label><input type="radio" name="size" value="S"> 10 pages</label>
         <label><input type="radio" name="size" value="L" checked> 100 pages</label>
         <label><input type="radio" name="size" value="X"> 250 pages</label>
       </fieldset>
-      <p class="row"><button type="button" class="main" id="download">Download as Word</button><button type="button" id="text">As plain text</button><span class="note" id="which" role="status"></span></p>
-      <p class="note">Attach the file in a new chat. Twelve facts are spread evenly from the first page to the last. To test a long chat, talk about something else first, then send the questions: some tools drop what you gave them earlier.</p>
+      <p class="note">Start with 100 pages. If your AI will not take a file that long, pick 10, though a short file is easier to read to the end.</p>
+      <p class="row"><button type="button" class="main" id="download">Download as Word</button><button type="button" id="text">As plain text</button><button type="button" id="file" hidden>Send the file to an app</button><span class="note" id="which" role="status"></span></p>
+      <p>Open a new chat in your AI and attach the file. On a phone, tap the + or paperclip button there and pick the file from Downloads or Files.</p>
+      <details><summary>Want a harder test?</summary><p>Talk to your AI about something else for a while before you send the questions. Some tools drop what you gave them earlier.</p></details>
     </li>
-    <li>
-      <h2>Ask the questions</h2>
+    <li id="ask">
+      <h2>Ask it our questions</h2>
+      <p>Paste them into the same chat, after the file, and send.</p>
       <p class="row"><button type="button" class="main" id="copy">Copy the 15 questions</button><span class="note" id="copied" role="status"></span></p>
       <details><summary>Read them first</summary><pre id="prompt" tabindex="0" aria-label="The questions"></pre></details>
     </li>
-    <li>
-      <h2>Paste what it said</h2>
-      <label for="reply">Its whole answer</label>
-      <textarea id="reply" rows="7" placeholder="HR-48213-L&#10;1. 4.2%&#10;2. not in the contract&#10;…"></textarea>
-      <p class="row"><button type="button" class="main" id="mark">Mark it</button><button type="button" id="example">Show an example instead</button></p>
+    <li id="paste">
+      <h2>Paste its answer here</h2>
+      <label for="reply">Copy its whole reply, then paste it in this box</label>
+      <textarea id="reply" rows="6" aria-describedby="trouble" placeholder="HR-48213-L&#10;1. 4.2%&#10;2. not in the contract&#10;…"></textarea>
       <p id="trouble" role="alert" hidden></p>
+      <p class="row"><button type="button" id="clip" hidden>Paste</button><button type="button" class="main" id="mark">Mark it</button><button type="button" id="example">Show an example instead</button></p>
     </li>
   </ol>
+  <p class="own">Rather use a document of your own? <a href="own.html">Try it with your own</a>.</p>
   <section id="outcome" tabindex="-1" aria-labelledby="headline" hidden>
     <p id="from" class="note" hidden></p>
-    <div class="headline"><div id="half"></div><div><h2 id="headline"></h2><p id="meaning"></p></div></div>
+    <div class="headline"><div><h2 id="headline"></h2><p id="meaning"></p></div><div id="half"></div></div>
     <p id="why" hidden></p>
     <figure class="pages">
       <div id="track" role="img"></div>
       <figcaption><span>Page 1</span><span id="last"></span></figcaption>
     </figure>
     <p class="legend"><span class="key right">Right</span><span class="key denied">Said it isn’t there</span><span class="key wrong">Wrong answer</span><span class="key unsure">Said it can’t tell, or left blank</span></p>
-    <div class="scroll"><table><thead><tr><th scope="col">Page</th><th scope="col">Fact</th><th scope="col">In the contract</th><th scope="col">Your AI said</th></tr></thead><tbody id="rows"></tbody></table></div>
+    <div id="next"><h3>What to do next</h3><ol id="advice"></ol></div>
     <p class="limit"><b>What this can’t tell you.</b> A miss can mean the AI was never shown that page, or that it was shown it and overlooked it. You have a reason to ask, not a proof. One good result on one document isn’t a guarantee either.</p>
-    <div id="next" hidden><h3>What to do now</h3><ol><li>Before you rely on a “not found”, open the document and search for the clause yourself, in more than one wording.</li><li>Ask the AI again about one section at a time, and ask it to quote the words it relied on.</li><li>Ask whoever sells or runs the tool: “Does it read the whole file? If not, does it say so?”</li></ol></div>
-    <p class="row"><button type="button" class="main" id="share">Copy my result</button><button type="button" id="again">Test another AI</button><span class="note" id="shared" role="status"></span></p>
+    <div id="sharing">
+      <h3>Share what happened</h3>
+      <label for="ai">Which AI did you test? (optional)</label>
+      <input id="ai" type="text" maxlength="40" autocomplete="off" placeholder="ChatGPT, Claude, Gemini…">
+      <pre id="preview" tabindex="0" aria-label="The text you will share"></pre>
+      <p class="row"><button type="button" class="main" id="share">Copy my result</button><button type="button" id="send" hidden>Share my result</button><span class="note" id="shared" role="status"></span></p>
+    </div>
+    <p class="row"><button type="button" id="again">Test another AI</button></p>
+    <div class="scroll"><table><thead><tr><th scope="col">Page</th><th scope="col">Fact</th><th scope="col">In the contract</th><th scope="col">Your AI said</th></tr></thead><tbody id="rows"></tbody></table></div>
   </section>
+  <details id="feedback">
+    <summary>Did anything confuse you? Tell us</summary>
+    <label for="confused">One line is enough (optional)</label>
+    <input id="confused" type="text" maxlength="300">
+    <p class="row"><button type="button" id="note">Copy it</button><a id="issue" href="https://github.com/AdityaKuranjekar/halfread/issues/new" target="_blank" rel="noopener">Open it as a GitHub issue</a><span class="note" id="noted" role="status"></span></p>
+    <p class="note">Send the copied line to whoever gave you this link. GitHub needs a free account, and the issue is public.</p>
+  </details>
 </main>
 <footer><p>The contract is made and marked in your browser. Nothing you paste is sent anywhere.</p></footer>
 <script type="module" src="test.js"></script>

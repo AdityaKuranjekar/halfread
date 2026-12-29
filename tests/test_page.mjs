@@ -1,5 +1,6 @@
 // The no-code test on the page: is every contract fair, and are messy answers marked rightly? Run: node --test tests/test_page.mjs
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 import { PAGE, SIZES, build, identify, mark, prompt, summary, gone } from "../docs/contract.js";
 
@@ -116,4 +117,102 @@ test("an amount may be written with k or thousand", () => {
   const c = build(48213, "S"), q = real(c).find((x) => /^\$\d+,000$/.test(x.answer)), k = q.answer.slice(1, -4);
   for (const said of [`$${k}k`, `USD ${k}K`, `${k} thousand dollars`]) assert.equal(mark(c, `${q.n}. ${said}`).find((m) => m.n === q.n).verdict, "right", said);
   assert.equal(mark(c, `${q.n}. $${k}9k`).find((m) => m.n === q.n).verdict, "wrong");
+});
+
+// The page itself, run against a small stand-in for the browser
+const html = readFileSync(new URL("../docs/test.html", import.meta.url), "utf8");
+
+async function open({ store = new Map(), navigator = {} } = {}) {
+  const el = () => ({
+    textContent: "", value: "", hidden: false, checked: false, href: "", style: {}, dataset: {}, children: [], on: {},
+    classList: { add() {} },
+    addEventListener(type, fn) { this.on[type] = fn; },
+    setAttribute() {}, removeAttribute() {}, focus() {}, scrollIntoView() {}, click() {},
+    append(...c) { this.children.push(...c); this.lastChild = c.at(-1); },
+    replaceChildren(...c) { this.children = c; },
+  });
+  const byId = Object.fromEntries([...html.matchAll(/<[^>]*\bid="([\w-]+)"[^>]*>/g)].map(([tag, id]) => [id, Object.assign(el(), { hidden: /\shidden[\s>]/.test(tag) })]));
+  const radios = ["S", "L", "X"].map((value) => Object.assign(el(), { value, checked: value === "L" }));
+  for (const [key, value] of Object.entries({
+    document: { getElementById: (id) => byId[id], createElement: el, querySelectorAll: () => radios },
+    localStorage: { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) },
+    location: { hash: "" }, navigator, scrollTo() {},
+  })) Object.defineProperty(globalThis, key, { value, configurable: true, writable: true });
+  await import(`../docs/test.js?${Math.random()}`);
+  const click = (id) => byId[id].on.click();
+  const paste = (say) => {
+    const [, number, size] = byId.which.textContent.match(/HR-(\d+)-([SLX])/);
+    const c = build(Number(number), size);
+    byId.reply.value = `${c.id}\n${c.questions.map((q) => `${q.n}. ${say(q)}`).join("\n")}`;
+    click("mark");
+  };
+  return { $: byId, radios, store, click, paste };
+}
+
+test("the contract number is kept over a reload", async () => {
+  const first = await open();
+  first.radios[0].on.change();
+  const again = await open({ store: first.store });
+  assert.equal(again.$.which.textContent, first.$.which.textContent);
+  assert.equal(again.$.prompt.textContent, first.$.prompt.textContent);
+  assert.deepEqual(again.radios.map((r) => r.checked), [true, false, false]);
+});
+
+test("a browser that refuses storage still works", async () => {
+  const page = await open({ store: { get() { throw new Error("blocked"); }, set() { throw new Error("blocked"); } } });
+  assert.match(page.$.which.textContent, /HR-\d{5}-L/);
+});
+
+test("missed facts and invented answers are both said", async () => {
+  const page = await open();
+  page.paste((q) => (q.answer ? (q.at < 0.5 ? q.answer : "not in the contract") : q.name === "Royalty" ? "7%" : "not in the contract"));
+  assert.match(page.$.headline.textContent, /nothing after page/i);
+  assert.match(page.$.meaning.textContent, /6 of 12/);
+  assert.match(page.$.meaning.textContent, /1 question the contract does not answer/);
+});
+
+test("the shared text has the name, twelve squares, the score and the link", async () => {
+  let sent = "";
+  const page = await open({ navigator: { clipboard: { writeText: async (t) => { sent = t; } } } });
+  assert.equal(page.$.send.hidden, true);
+  page.paste((q) => (q.answer && q.at < 0.5 ? q.answer : "not in the contract"));
+  page.$.ai.value = "  Gemini\n free ";
+  page.$.ai.on.input();
+  await page.click("share");
+  assert.match(sent, /I tested Gemini free/);
+  assert.match(sent, /^■{6}□{6}$/m);
+  assert.match(sent, /found 6 of 12/);
+  assert.match(sent, /https:\/\/adityakuranjekar\.github\.io\/halfread\/test\.html/);
+  assert.equal(page.$.preview.textContent, sent);
+});
+
+test("the share sheet is used where there is one, and copying is the fallback", async () => {
+  const got = [], copied = [];
+  let fail = null;
+  const page = await open({ navigator: { share: async (d) => { if (fail) throw fail; got.push(d); }, clipboard: { writeText: async (t) => copied.push(t) } } });
+  page.paste((q) => q.answer ?? "not in the contract");
+  assert.equal(page.$.send.hidden, false);
+  await page.click("send");
+  assert.match(got[0].text, /■{12}/);
+  fail = Object.assign(new Error("closed"), { name: "AbortError" });
+  await page.click("send");
+  assert.equal(copied.length, 0);
+  fail = new Error("not allowed");
+  await page.click("send");
+  assert.equal(copied.length, 1);
+});
+
+test("the note about confusion goes into the GitHub draft", async () => {
+  const page = await open();
+  page.$.confused.value = "step 2 & the file";
+  page.$.confused.on.input();
+  const url = new URL(page.$.issue.href);
+  assert.equal(url.pathname, "/AdityaKuranjekar/halfread/issues/new");
+  assert.equal(url.searchParams.get("body"), "step 2 & the file");
+});
+
+test("the result reads in order: sentence, page strip, what to do next, sharing, table", () => {
+  const at = ['id="headline"', 'id="track"', 'id="next"', 'id="share"', 'id="rows"'].map((s) => html.indexOf(s));
+  assert.ok(at.every((x, i) => x > 0 && (!i || x > at[i - 1])), String(at));
+  assert.ok(html.indexOf('class="glance"') > 0 && html.indexOf('class="glance"') < html.indexOf('class="steps"'));
 });
