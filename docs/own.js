@@ -191,6 +191,9 @@ export function mainWords(query) {
   return trim(query).split(/\s+/).length > 1 ? [...new Set(words)] : [];
 }
 
+// a word split at the end of a line: "termi-" and then "nation"
+const SPLIT = String.raw`(?:[-‐\u00ad][ \t]*\r?\n\s*)?`;
+
 function pageAt(starts, offset) {
   return starts.findLastIndex(start => start <= offset) + 1;
 }
@@ -201,6 +204,7 @@ function variants(text, query) {
   const words = /\s/.test(query) ? mainWords(query.toLowerCase()) : [query.toLowerCase()];
   for (const word of words) {
     if (!/^[a-z]{3,}$/.test(word) || SMALL.has(word)) continue;
+    if (!word.endsWith("s")) candidates.add(word + "s");
     const base = word.replace(/(?<!s)s$/, "").replace(/ation$/, "ate");
     const forms = base.endsWith("ed") ? [base.slice(0, -1), base.slice(0, -2)] : [base];
     for (const form of forms) {
@@ -211,6 +215,7 @@ function variants(text, query) {
     }
   }
   for (const word of words) candidates.delete(word);
+  text = text.replace(new RegExp(`(?<=\\p{L})${SPLIT}(?=\\p{Ll})`, "gu"), "");
   const counts = new Map();
   if (candidates.size) {
     const pattern = new RegExp(`(?<!${WORD})(?:${[...candidates].join("|")})(?!${WORD})`, "giu");
@@ -230,11 +235,13 @@ export function find(text, query, starts) {
   const words = trim(query);
   if (!words) return { total: 0, places: [], inside: [], variants: {} };
   text = text.normalize("NFC");
-  const body = words.replace(/[\\^$.*+?()[\]{}|]/g, "\\$&")
-    .replace(/['‘’‚‛′]/g, "['‘’‚‛′]")
-    .replace(/["“”„‟″]/g, '["“”„‟″]')
-    .replace(/[-‐‑]/g, "[-‐‑]")
-    .replace(/\s+/g, "\\s+");
+  const body = words.replace(/\s+|['‘’‚‛′]|["“”„‟″]|(?<=\p{L})[-‐‑](?=\p{L})|[-‐‑]|(?<=\p{L}\p{M}*)(?=\p{L})|[\\^$.*+?()[\]{}|]/gu, (c, at) =>
+    c === "" ? SPLIT
+      : /^\s/.test(c) ? "\\s+"
+        : /['‘’‚‛′]/.test(c) ? "['‘’‚‛′]"
+          : /["“”„‟″]/.test(c) ? '["“”„‟″]'
+            : /[-‐‑]/.test(c) ? (/\p{L}/u.test(words[at + 1] ?? "") ? "[-‐‑]\\s*" : "[-‐‑]")
+              : `\\${c}`);
   const edge = (c) => new RegExp(WORD, "u").test(c) && !UNSPACED.test(c);
   const first = words[0], last = words.at(-1);
   const whole = (edge(first) ? `(?<!${WORD})` : "") + (/\p{N}/u.test(first) ? String.raw`(?<!\p{N}[.,])` : "")

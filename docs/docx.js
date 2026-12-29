@@ -162,11 +162,12 @@ function read(xml) {
   const lines = [];
   const tables = []; // the open tables, each { cells, cell }
   const paragraphs = []; // a text box puts a paragraph inside a paragraph
+  const runs = []; // the open runs, each { paragraph, length }: a hidden run is cut out again when it is found to be hidden
   let skip = 0, tabStops = 0, inText = false, closed = false;
   // inside a table a line belongs to the current cell
   const emit = (line) => (tables.length ? tables.at(-1).cell.push(line) : lines.push(line));
   const add = (s) => { if (!skip && paragraphs.length) paragraphs[paragraphs.length - 1] += s; };
-  for (const [, cdata, close, tag, , empty, chars] of xml.matchAll(TOKEN)) {
+  for (const [, cdata, close, tag, attributes, empty, chars] of xml.matchAll(TOKEN)) {
     if (chars !== undefined || cdata !== undefined) {
       if (inText) add(cdata ?? unescape(chars));
       continue;
@@ -178,7 +179,14 @@ function read(xml) {
     if (name === "moveFrom") { if (!empty) skip += close ? -1 : 1; }
     else if (name === "tabs") { if (!empty) tabStops += close ? -1 : 1; }
     else if (name === "t") inText = !close && !empty;
-    else if (close) {
+    else if (name === "r") {
+      if (close) {
+        const run = runs.pop();
+        if (run?.hidden && paragraphs.length === run.paragraph) paragraphs[run.paragraph - 1] = paragraphs[run.paragraph - 1].slice(0, run.length);
+      } else if (!empty) runs.push({ paragraph: paragraphs.length, length: paragraphs.at(-1)?.length ?? 0 });
+    } else if (name === "vanish" && !close) {
+      if (runs.length && !/val=["'](?:0|false|off)["']/.test(attributes)) runs.at(-1).hidden = true;
+    } else if (close) {
       const table = tables.at(-1);
       if (name === "p") {
         const line = paragraphs.pop() ?? "";

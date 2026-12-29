@@ -250,7 +250,8 @@ test("PDF: lines, split words, page offsets and progress", async () => {
     (n, total) => progress.push([n, total]));
   assert.deepEqual(progress, [[1, 2], [2, 2]]);
   assert.deepEqual(pages, [0, text.indexOf("Notice")]);
-  assert.equal(text.slice(0, pages[1]).trim(), "Prices apply.\nTermination");
+  assert.equal(text.slice(0, pages[1]).trim(), "Prices apply.\nTermi-\nnation");
+  assert.equal(find(text, "termination", pages).total, 1);
   assert.equal(find(text, "notice", pages).places[0].page, 2);
 });
 
@@ -435,4 +436,18 @@ else:
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test("find: words split at the end of a line are still found", () => {
+  assert.equal(find("The non-\ncompete runs for the termi-\nnation period.", "non-compete").total, 1);
+  assert.equal(find("The non-\ncompete runs for the termi-\r\n  nation period.", "Termination period").total, 1);
+  assert.deepEqual(find("Two termi-\nnations.", "termination").variants, { terminations: 1 });
+  assert.equal(find("A self-funded plan (50%) at $5.", "(50%)").total, 1);
+  assert.equal(find("Pay 10-20 days", "10-20").total, 1);
+});
+
+test("Word: hidden text is left out", async () => {
+  const run = (props, words) => `<w:r><w:rPr>${props}</w:rPr><w:t xml:space="preserve">${words}</w:t></w:r>`;
+  const got = await fromDocx(word(`<w:p>${run("", "Seen ")}${run("<w:vanish/>", "SECRET ")}${run('<w:vanish w:val="0"/>', "too")}</w:p>`));
+  assert.equal(got, "Seen too");
 });

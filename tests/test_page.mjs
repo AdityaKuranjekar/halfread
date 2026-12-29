@@ -216,3 +216,21 @@ test("the result reads in order: sentence, page strip, what to do next, sharing,
   assert.ok(at.every((x, i) => x > 0 && (!i || x > at[i - 1])), String(at));
   assert.ok(html.indexOf('class="glance"') > 0 && html.indexOf('class="glance"') < html.indexOf('class="steps"'));
 });
+
+test("marking: units, page numbers, other number formats and languages", () => {
+  const c = build(20001, "X"), one = (n, words) => mark(c, `HR-20001-X\n${n}. ${words}`).find((m) => m.n === n).verdict;
+  const by = (re) => c.questions.find((q) => q.answer && re.test(q.answer));
+  const days = by(/days/), rate = c.questions.find((q) => /per month/.test(q.question)), gone = c.questions.find((q) => !q.answer);
+  const n = parseInt(days.answer, 10), r = /[\d.]+/.exec(rate.answer)[0];
+  assert.equal(one(days.n, days.answer), "right");
+  assert.equal(one(days.n, `${n} hours`), "wrong");
+  assert.equal(one(days.n, `${n * 2} days (p. ${n})`), "wrong");
+  assert.equal(one(days.n, `${n} days (p. 99)`), "right");
+  assert.equal(one(rate.n, `${r}% per year`), "wrong");
+  assert.equal(one(rate.n, `${r}% monthly`), "right");
+  assert.equal(one(rate.n, `${r.replace(".", ",")} % per month`), "right");
+  assert.equal(one(rate.n, `${r}0%`), "right");
+  assert.equal(one(gone.n, "Harrow Trust, address not specified"), "wrong");
+  assert.equal(one(gone.n, "No se especifica en el contrato"), "right");
+  assert.equal(one(gone.n, "The contract does not mention one."), "right");
+});

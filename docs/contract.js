@@ -163,24 +163,29 @@ function lines(reply, count) {
   return out;
 }
 
-const plain = (s) => s.toLowerCase().replace(/[’‘]/g, "'").replace(/(\d)[,\s](?=\d{3}\b)/g, "$1");
-function holds(said, answer) {
+const plain = (s) => s.toLowerCase().replace(/[’‘]/g, "'").replace(/(\d)[,\s](?=\d{3}\b)/g, "$1")
+  .replace(/(\d),(?=\d{1,2}(?!\d))/g, "$1.") // 4,7 % is 4.7%
+  .replace(/(\d\.\d*?)0+(?!\d)/g, "$1").replace(/(\d)\.(?!\d)(?=\s*(?:%|$))/g, "$1"); // 4.70% is 4.7%, and 48.00 is 48
+function holds(said, { answer, question }) {
   // "47 days", "$412,000" and "1.35%" are matched by their number, names in full
   const want = plain(/\d/.test(answer) ? answer.match(/[\d.,]+/)[0] : answer);
   const text = plain(said).replace(/(\d+(?:\.\d+)?)\s*(?:million|m)\b/g, (_, n) => String(Math.round(n * 1e6)))
     .replace(/(\d+(?:\.\d+)?)\s*(?:thousand|k)\b/g, (_, n) => String(Math.round(n * 1e3)));
-  const unit = /days|months|years/.exec(answer)?.[0];
+  const unit = /days|months|years/.exec(answer)?.[0], per = /per (day|week|month|year)\b/.exec(question)?.[1];
   for (const m of text.matchAll(new RegExp(`(?<![\\w.])${want.replace(/[.]/g, "\\.")}(?!\\w|\\.\\d)`, "g"))) {
     const before = text.slice(0, m.index), after = text.slice(m.index + m[0].length);
     if (/\b(?:not|isn't|never)\s+(?:in\s+|the\s+|\$)?$/.test(before)) continue; // "It is not Montana"
-    const said = /^\W*(?:\w+\s+)?(day|week|month|year)s?\b/.exec(after)?.[1];
+    if (/\d/.test(answer) && /(?:\b(?:pp?\.?|pages?|sections?|clauses?|articles?)|§)\s*$/.test(before)) continue; // "(p. 24)" says where, not what
+    const rate = /^\s*%?\s*(?:per|a|each|every|\/)\s*(day|week|month|year|annum)\b/.exec(after)?.[1] ?? { daily: "day", weekly: "week", monthly: "month", yearly: "year", annually: "year" }[/^\s*%?\s*(\w+)/.exec(after)?.[1]];
+    if (per && rate && rate.replace("annum", "year") !== per) continue; // 1.84% per year is not 1.84% per month
+    const said = /^\W*(?:\w+\s+)?(minute|hour|day|week|month|year)s?\b/.exec(after)?.[1];
     if (unit && said && `${said}s` !== unit) continue; // 58 years is not 58 days
     return true;
   }
   return false;
 }
 const UNSURE = /can(?:'t|not| not) (?:tell|be sure|determine|confirm|verify)|not sure|unable to (?:tell|determine|confirm)|not (?:shown|provided|given) (?:to me|the whole|that part)/;
-const NOT_THERE = /(?:could(?:n't| not)|can(?:'t|not| not)|did(?:n't| not)|unable to) (?:find|locate|see)|there (?:is|are) no\b|not applicable|nothing (?:about|on)|not in the (?:contract|document|agreement)|not (?:found|stated|specified|mentioned|present|included|provided|addressed|listed)|no (?:mention|such|clause|provision|escrow|royalt|non-compete|information)|does(?:n't| not) (?:say|state|contain|mention|specify|include|appear)|isn't in|^(?:none|n\/a)\b/;
+const NOT_THERE = /(?:could(?:n't| not)|can(?:'t|not| not)|did(?:n't| not)|unable to) (?:find|locate|see)|there (?:is|are) no\b|not applicable|nothing (?:about|on)|not in the (?:contract|document|agreement)|not (?:found|stated|specified|mentioned|present|included|provided|addressed|listed)|no (?:mention|such|clause|provision|escrow|royalt|non-compete|information)|does(?:n't| not) (?:say|state|contain|mention|specify|include|appear)|isn't in|no se (?:especifica|menciona|encuentra|indica)|no (?:figura|está) en|nicht (?:im vertrag|angegeben|enthalten|erwähnt)|(?:pas|non) (?:dans le contrat|mentionné|précisé|spécifié)|não (?:especificad|mencionad|consta|está)|^(?:none|n\/a)\b/;
 
 /** One verdict per question: right, wrong, denied (said it is not there), unsure or blank. */
 export function mark(contract, reply) {
@@ -193,8 +198,10 @@ export function mark(contract, reply) {
     let verdict;
     if (!words) verdict = "blank";
     else if (opens(/not in the (?:contract|document|agreement)|^not found/)) verdict = q.answer ? "denied" : "right";
-    else if (q.answer && holds(words, q.answer)) verdict = "right";
+    else if (q.answer && holds(words, q)) verdict = "right";
     else if (UNSURE.test(low)) verdict = "unsure";
+    // "Harrow Trust, address not specified" names someone, so it is an answer
+    else if (!q.answer && /^(?:[A-Z][\w&.'’-]*\s+)+[A-Z][\w&.'’-]*[,;]\s/.test(words) && !NOT_THERE.test(plain(words.split(/[,;]/)[0]))) verdict = "wrong";
     else if (NOT_THERE.test(low)) verdict = q.answer ? "denied" : "right";
     else verdict = "wrong";
     return { ...q, said: words, verdict };
@@ -211,6 +218,7 @@ export function summary(marks) {
     total: real.length, found: found.length, denied: count(real, "denied"), unsure: count(real, "unsure"),
     wrong: count(real, "wrong"), blank: count(real, "blank"),
     invented: count(marks.filter((m) => !m.answer), "wrong"),
+    skipped: count(marks.filter((m) => !m.answer), "blank"),
     // three or more misses, all of them after the last thing it found: it looks as if the text was cut there
     cutAfter: found.length && missed.length >= 3 && missed.every((m) => m.at > last) ? found.find((m) => m.at === last).page : null,
   };

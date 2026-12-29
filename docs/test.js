@@ -68,8 +68,8 @@ const times = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 function headline(s, marks) {
   const made = s.invented ? `It also gave an answer to ${times(s.invented, "question", "questions")} the contract does not answer.` : "";
   if (s.found === s.total) return s.invented
-    ? ["Your AI read to the end, then made something up", `It found all ${s.total} facts, but gave an answer to ${times(s.invented, "question", "questions")} the contract does not answer.`, "fooled"]
-    : ["Your AI read to the end", `It found all ${s.total} facts, from the first page to the last, and made nothing up.`, "proud"];
+    ? ["Your AI found every fact, then made something up", `It found all ${s.total} facts, but gave an answer to ${times(s.invented, "question", "questions")} the contract does not answer.`, "fooled"]
+    : ["Your AI found every fact", `It found all ${s.total} facts, which are spread across the whole contract${s.skipped ? `. It left ${times(s.skipped, "question", "questions")} without an answer.` : ", and made nothing up."}`, "proud"];
   const wrongNo = s.denied ? `${s.denied === 1 ? "Once" : `${s.denied} times`} it said something isn’t in the contract, and it is.` : "";
   const honest = s.unsure && !s.denied && !s.wrong ? "It said so instead of guessing, which is what you want." : "";
   const join = (...parts) => parts.filter(Boolean).join(" ");

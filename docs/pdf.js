@@ -14,14 +14,14 @@ function pageText(items) {
     }
     if (item.hasEOL) text += "\n";
   }
-  return text.trim().normalize("NFC").replace(/(\p{L})[-‐\u00ad][ \t]*\n[ \t]*(?=\p{Ll})/gu, "$1");
+  return text.trim().normalize("NFC");
 }
 
 export async function fromPdf(arrayBuffer, progress = () => {}, signal) {
   const { getDocument, GlobalWorkerOptions } = await import("./pdfjs/pdf.min.mjs");
   GlobalWorkerOptions.workerSrc = new URL("./pdfjs/pdf.worker.min.mjs", import.meta.url).href;
   signal?.throwIfAborted();
-  const task = getDocument({ data: arrayBuffer, isEvalSupported: false, stopAtErrors: true });
+  const task = getDocument({ data: arrayBuffer, isEvalSupported: false });
   const pages = [];
   let text = "";
   try {
@@ -29,12 +29,13 @@ export async function fromPdf(arrayBuffer, progress = () => {}, signal) {
     for (let n = 1; n <= doc.numPages; n++) {
       signal?.throwIfAborted();
       progress(n, doc.numPages);
-      const page = await doc.getPage(n);
-      const { items } = await page.getTextContent();
       if (n > 1) text += "\n\n";
       pages.push(text.length);
-      text += pageText(items);
-      page.cleanup();
+      try {
+        const page = await doc.getPage(n);
+        text += pageText((await page.getTextContent()).items);
+        page.cleanup();
+      } catch { /* one bad page stays empty, and the reader is told it could not be searched */ }
       if (n % 10 === 0) await new Promise(resolve => setTimeout(resolve, 0));
     }
   } catch (error) {
