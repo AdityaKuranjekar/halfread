@@ -10,18 +10,20 @@
 <meta property="og:image" content="https://adityakuranjekar.github.io/halfread/card.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="preload" href="serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="anek.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="atkinson.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <nav>
-  <a class="logo" href="./">halfread</a>
+  <a class="mark" href="index.html">half<span>read</span></a>
   <a href="./">Be the AI</a><a href="./#developers">For developers</a><a href="./#results">Results</a>
 </nav>
 <main id="test">
   <header>
     <h1>Does your AI read to the end?</h1>
-    <p class="lede">Made for ChatGPT, Claude, Gemini or any AI that takes a file. The contract is made up and there is no sign-up.</p>
+    <p class="lede">Give your AI a made-up contract and 15 questions, then paste its answers here to see which facts it found and which it missed.</p>
+    <p>You need an AI chat that takes files, such as ChatGPT, Claude or Gemini. You do not need to sign up here.</p>
   </header>
   <ol class="glance" aria-label="The three steps">
     <li><a href="#give">Give your AI a contract</a></li>
@@ -32,6 +34,7 @@
   <ol class="steps">
     <li id="give">
       <h2>Give your AI a contract</h2>
+      <p>Choose a length and download the contract. We wrote 12 facts into it, spread across the pages.</p>
       <fieldset><legend>How long?</legend>
         <label><input type="radio" name="size" value="S"> 10 pages</label>
         <label><input type="radio" name="size" value="L" checked> 100 pages</label>
@@ -39,17 +42,18 @@
       </fieldset>
       <p class="note">Start with 100 pages. If your AI will not take a file that long, pick 10, though a short file is easier to read to the end.</p>
       <p class="row"><button type="button" class="main" id="download">Download as Word</button><button type="button" id="text">As plain text</button><button type="button" id="file" hidden>Send the file to an app</button><span class="note" id="which" role="status"></span></p>
-      <p>Open a new chat in your AI and attach the file. On a phone, tap the + or paperclip button there and pick the file from Downloads or Files.</p>
+      <p>Open a new chat in your AI and attach the file. On a phone, tap the + or paperclip button there and pick the file from Downloads or Files. Do not send anything yet, because the questions come in the next step.</p>
       <details><summary>Want a harder test?</summary><p>Talk to your AI about something else for a while before you send the questions. Some tools drop what you gave them earlier.</p></details>
     </li>
     <li id="ask">
       <h2>Ask it our questions</h2>
-      <p>Paste them into the same chat, after the file, and send.</p>
+      <p>Paste them into the same chat, after the file, and send. There are 15 questions, and some ask about things the contract does not contain, so a good AI says so. It will reply with a numbered list.</p>
       <p class="row"><button type="button" class="main" id="copy">Copy the 15 questions</button><span class="note" id="copied" role="status"></span></p>
       <details><summary>Read them first</summary><pre id="prompt" tabindex="0" aria-label="The questions"></pre></details>
     </li>
     <li id="paste">
       <h2>Paste its answer here</h2>
+      <p>When you press Mark it, we compare the reply with the contract and show the result just below.</p>
       <label for="reply">Copy its whole reply, then paste it in this box</label>
       <textarea id="reply" rows="6" aria-describedby="trouble" placeholder="HR-48213-L&#10;1. 4.2%&#10;2. not in the contract&#10;…"></textarea>
       <p id="trouble" role="alert" hidden></p>
@@ -59,13 +63,15 @@
   <p class="own">Rather use a document of your own? <a href="own.html">Try it with your own</a>.</p>
   <section id="outcome" tabindex="-1" aria-labelledby="headline" hidden>
     <p id="from" class="note" hidden></p>
+    <div class="result">
     <div class="headline"><div><h2 id="headline"></h2><p id="meaning"></p></div><div id="half"></div></div>
     <p id="why" hidden></p>
     <figure class="pages">
       <div id="track" role="img"></div>
       <figcaption><span>Page 1</span><span id="last"></span></figcaption>
     </figure>
-    <p class="legend"><span class="key right">Right</span><span class="key denied">Said it isn’t there</span><span class="key wrong">Wrong answer</span><span class="key unsure">Said it can’t tell, or left blank</span></p>
+    <p class="legend"><span class="key right">Right</span><span class="key denied">Said it isn’t there</span><span class="key wrong">Wrong answer</span><span class="key unsure">Said it can’t tell, or left blank</span><span class="key none">Plain squares are pages with no question</span></p>
+    </div>
     <div id="next"><h3>What to do next</h3><ol id="advice"></ol></div>
     <p class="limit"><b>What this can’t tell you.</b> A miss can mean the AI was never shown that page, or that it was shown it and overlooked it. You have a reason to ask, not a proof. One good result on one document isn’t a guarantee either.</p>
     <div id="sharing">
