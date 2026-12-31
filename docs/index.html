@@ -158,6 +158,11 @@ button:active,.btn:active{transform:translateY(1px) scale(.98)}
 .look.wait mark{background-size:0 100%}
 .block:hover .look mark{animation:sweep .7s var(--ease)}
 @keyframes sweep{from{background-size:0 100%}}
+.add{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;margin:18px 0;padding:20px 26px;border-radius:26px;background:var(--mist);text-decoration:none;transition:background-color .2s}
+.add:hover{background:var(--line)}
+.add b{font:700 24px/1.1 Anek,sans-serif}
+.kinds{display:flex;flex-wrap:wrap;gap:6px}
+.kinds span{padding:5px 12px;border-radius:12px 12px 12px 4px;background:var(--paper);font-size:15px}
 .quiet{position:relative;display:flex;flex-wrap:wrap;justify-content:center;gap:0 34px;color:var(--grey);font-size:17px}
 .quiet>a,summary{display:block;padding:11px 0;cursor:pointer;list-style:none;border-radius:6px;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}
 .quiet>a:hover,summary:hover,[open]>summary{color:var(--ink);text-decoration-thickness:2px}
@@ -326,7 +331,12 @@ html:not(.js) .stage canvas{display:none}
         <span><b>Check my document</b><span class="line">Look for words your AI couldn’t find.</span></span>
       </a>
     </div>
+    <a class="add" href="tools.html">
+      <b>Add halfread to your AI</b>
+      <span class="kinds"><span>Chrome extension</span><span>AI skill</span><span>MCP server</span><span>LangChain</span><span>LlamaIndex</span></span>
+    </a>
     <div class="quiet">
+      <a href="results.html">See our results</a>
       <a href="test.html#example">See a real result</a>
       <details name="more" id="developers">
         <summary>For developers</summary>

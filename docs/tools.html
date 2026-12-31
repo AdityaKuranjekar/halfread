@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Add halfread to your AI | halfread</title>
+<meta name="description" content="Make your AI look again before it says “not found”. An AI skill, an MCP server, a Chrome extension, and connectors for LangChain and LlamaIndex.">
+<meta property="og:title" content="Make your AI look again">
+<meta property="og:description" content="An AI skill, an MCP server, a Chrome extension, and connectors for LangChain and LlamaIndex.">
+<meta property="og:image" content="https://adityakuranjekar.github.io/halfread/card.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="anek.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="atkinson.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<style>
+  .chat { display: grid; gap: 12px; margin: 0 0 56px; padding: 0; list-style: none; }
+  .chat li { max-width: 34ch; padding: 12px 18px; border-radius: 20px 20px 20px 6px; background: var(--mist); }
+  .chat .no { text-decoration: line-through; text-decoration-color: var(--pinkd); text-decoration-thickness: 2px; }
+  .chat .again { justify-self: end; background: var(--ink); color: #fff; border-radius: 20px 20px 6px 20px; }
+  .chat small { display: block; color: var(--grey); font-size: 15px; margin-top: 4px; }
+  .tool { border-top: 1px solid var(--line); padding: 32px 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .tool .for { color: var(--grey); font-size: 16px; }
+  .tool ol { margin: 0; padding-left: 1.3em; display: grid; gap: 6px; }
+  .tool button { justify-self: start; }
+  code { font: .9em Consolas, "Cascadia Mono", Menlo, monospace; overflow-wrap: anywhere; }
+</style>
+<script>document.documentElement.classList.add("js")</script>
+</head>
+<body>
+<nav>
+  <a class="mark" href="index.html">half<span>read</span></a>
+</nav>
+<main>
+  <header>
+    <h1>Make your AI look again</h1>
+    <p class="lede">Before it says “not found”, it should try other words.</p>
+  </header>
+
+  <ul class="chat" aria-label="An invented example">
+    <li><span class="no">There’s no exclusive territory in this contract.</span></li>
+    <li class="again">Look again, in other words.</li>
+    <li>I tried “nowhere else”. Line 212 says: “In Kenya, and nowhere else…”<small>Made-up example</small></li>
+  </ul>
+
+  <section class="tool" id="extension">
+    <p class="for">ChatGPT, Claude and Gemini in Chrome</p>
+    <h2>Chrome extension</h2>
+    <p>Adds a “Check this” button beside “not found”. It never sends a message for you.</p>
+    <ol>
+      <li><a href="https://github.com/AdityaKuranjekar/halfread/archive/refs/heads/main.zip">Download halfread</a> and unzip it.</li>
+      <li>Open <code>chrome://extensions</code> and turn on Developer mode.</li>
+      <li>Choose “Load unpacked” and pick the <code>extension</code> folder.</li>
+    </ol>
+    <p class="note">It isn’t in the Chrome Web Store yet.</p>
+  </section>
+
+  <section class="tool" id="skill">
+    <p class="for">Claude Code and other tools that use skills</p>
+    <h2>AI skill</h2>
+    <p>Your AI searches again in other words, then tells you what it checked.</p>
+    <pre id="c-skill" tabindex="0" aria-label="Commands to add the skill">git clone https://github.com/AdityaKuranjekar/halfread
+mkdir -p ~/.claude/skills
+cp -r halfread/skills/halfread ~/.claude/skills/</pre>
+    <button type="button" data-copy="c-skill">Copy commands</button>
+  </section>
+
+  <section class="tool" id="mcp">
+    <p class="for">Any AI app that uses MCP</p>
+    <h2>MCP server</h2>
+    <p>Gives your AI a search that also tries related words. It only reads files in the folder you choose.</p>
+    <pre id="c-mcp" tabindex="0" aria-label="Commands to add the MCP server">pip install "halfread[pdf] @ git+https://github.com/AdityaKuranjekar/halfread"
+claude mcp add halfread -- halfread --serve --root .</pre>
+    <button type="button" data-copy="c-mcp">Copy commands</button>
+  </section>
+
+  <section class="tool" id="connectors">
+    <p class="for">People who build with LangChain or LlamaIndex</p>
+    <h2>Connectors</h2>
+    <p>See what your retriever leaves out, without writing a test yourself.</p>
+    <pre id="c-con" tabindex="0" aria-label="Example for LangChain">from halfread.connect import langchain
+
+read = langchain(make_retriever)  # make_retriever(text) returns yours</pre>
+    <button type="button" data-copy="c-con">Copy code</button>
+    <p><a href="https://github.com/AdityaKuranjekar/halfread/tree/main/examples">See both examples</a></p>
+  </section>
+
+  <section class="tool">
+    <p>These tools can still miss things. “No match” never proves something isn’t there.</p>
+    <p><a href="own.html">Search a document yourself</a></p>
+  </section>
+</main>
+<script>
+document.querySelectorAll("[data-copy]").forEach((button) => {
+  const label = button.textContent, pre = document.getElementById(button.dataset.copy);
+  button.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(pre.textContent);
+      button.textContent = "Copied";
+    } catch {
+      getSelection().selectAllChildren(pre);
+      button.textContent = "Selected. Now copy it";
+    }
+    setTimeout(() => { button.textContent = label; }, 1800);
+  });
+});
+</script>
+</body>
+</html>
