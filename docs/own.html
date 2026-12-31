@@ -17,10 +17,7 @@
 <meta name="theme-color" content="#ffffff">
 <style>
 #file { left: 0; } /* the hidden file input must not widen a narrow screen */
-#settings summary { display: inline-grid; place-items: center; width: 48px; height: 48px; list-style: none; }
-#settings summary::-webkit-details-marker { display: none; }
-#settings label { display: flex; align-items: center; gap: 12px; min-height: 48px; }
-#settings input { flex: none; width: 24px; height: 24px; min-height: 0; accent-color: var(--ink); }
+.loaded #sampling, #drop:has(#pasting[open]) #sampling { display: none; }
 #related h2 { font-size: 1.25rem; }
 #related > * + * { margin-top: 12px; }
 #related-words button { white-space: normal; }
@@ -55,6 +52,7 @@
     <p id="trouble" role="alert" hidden></p>
     <p class="note" id="wait">Your file stays in your browser.</p>
     <details id="pasting"><summary>Paste text instead</summary><label for="source">Paste your document here</label><textarea id="source" rows="7"></textarea><p class="row"><button type="button" class="main" id="use">Use this text</button><button type="button" class="link" id="unpaste">Choose a file instead</button></p></details>
+    <p id="sampling"><button type="button" class="link" id="sample">Try a sample</button></p>
     <p class="note" id="waiting-words" role="status" hidden></p>
     <p class="sr" id="said" role="status"></p>
   </div>
@@ -62,11 +60,6 @@
   <form id="find" hidden>
     <label for="missing">What words did your AI miss?</label>
     <p class="row"><input type="search" id="missing" maxlength="100" placeholder="Try “price increase”" autocomplete="off" enterkeyhint="search"><button type="submit" class="main" aria-label="Search this document"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button></p>
-    <details id="settings">
-      <summary aria-label="Search settings" title="Search settings"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" ><circle cx="12" cy="12" r="8.5" stroke-width="3.5" stroke-dasharray="3.34 3.34"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2.2"/></svg></summary>
-      <label><input type="checkbox" role="switch" id="opt-related" checked> Also try related words</label>
-      <label><input type="checkbox" role="switch" id="opt-whole" checked> Match whole words only</label>
-    </details>
     <p id="found" role="status"></p>
     <p class="row" id="others"></p>
     <ol id="hits" aria-label="Places where these words appear"></ol>

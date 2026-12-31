@@ -1,4 +1,4 @@
-// Tests for docs/own.js and docs/docx.js. Run: node --test tests/test_own_page.mjs
+// Tests for docs/own.js, docs/docx.js, docs/sample.js and docs/own-page.js. Run: node --test tests/test_own_page.mjs
 import test from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -10,6 +10,7 @@ import { build } from "../docs/contract.js";
 import { plant, ask, check, clean, find, mainWords, PAGE, related, hashWords, loadOptions, saveOptions } from "../docs/own.js";
 import { WORDS } from "../docs/words.js";
 import { toDocx, fromDocx, LIMITS } from "../docs/docx.js";
+import { SAMPLE, SAMPLE_NAME, SAMPLE_WORDS } from "../docs/sample.js";
 
 const sentence = "The depot manager records each pallet before the morning shift begins. ";
 const paragraphs = (n, eol = "\n") => Array.from({ length: n }, (_, i) => `Clause ${i + 1}. ${sentence.repeat(3).trim()}`).join(eol + eol);
@@ -495,4 +496,81 @@ test("link words: decoded, limited to 100 characters, and bad input ignored", ()
   assert.equal(hashWords("#words=%3Cb%3E"), "<b>");
   assert.equal(hashWords(`#words=${"a".repeat(300)}`).length, 100);
   for (const hash of ["", "#", "#other=1", "#words=", "#words=%E0%A4%A", undefined]) assert.equal(hashWords(hash), "");
+});
+
+// ---- the sample contract and the settings from the top bar
+
+test("sample: 40 to 60 clauses, with a hit and related hits for the first word", () => {
+  const clauses = SAMPLE.match(/^\d+\. /gm).length;
+  assert.ok(clauses >= 40 && clauses <= 60, `${clauses}`);
+  const exact = find(SAMPLE, SAMPLE_WORDS);
+  assert.equal(exact.total, 1);
+  const near = related(SAMPLE, SAMPLE_WORDS, WORDS, undefined, exact.places);
+  assert.deepEqual(near.places.map((p) => p.match), ["nowhere else", "anyone but"]);
+  assert.ok(plant(SAMPLE, 1).marks.length >= 3);
+});
+
+// Just enough of a page for own-page.js: every id is an element that remembers what was put in it.
+function element() {
+  const listeners = {}, classes = new Set();
+  return {
+    children: [], dataset: {}, textContent: "", value: "", hidden: false, open: false, checked: false, disabled: false,
+    classList: { add: (c) => classes.add(c), remove: (c) => classes.delete(c), toggle: (c, on) => (on ? classes.add(c) : classes.delete(c)), contains: (c) => classes.has(c) },
+    addEventListener: (type, run) => (listeners[type] ??= []).push(run),
+    fire(type, more) { return Promise.all((listeners[type] ?? []).map((run) => run({ preventDefault() {}, ...more }))); },
+    append(...items) { this.children.push(...items); },
+    replaceChildren(...items) { this.children = items; },
+    querySelector() { return this.inner ??= element(); },
+    setAttribute() {}, focus() {}, scrollIntoView() {}, reset() {},
+  };
+}
+let loads = 0;
+async function page(hash = "") {
+  const ids = new Map(), doc = element();
+  const $ = (id) => ids.get(id) ?? ids.set(id, element()).get(id);
+  $("find").reset = () => { $("missing").value = ""; };
+  globalThis.document = { getElementById: $, createElement: element, addEventListener: doc.addEventListener };
+  globalThis.location = { hash };
+  globalThis.addEventListener = () => {};
+  await import(`../docs/own-page.js?${++loads}`);
+  return { $, settings: (detail) => doc.fire("halfread-settings", { detail }) };
+}
+
+test("sample button: loads by name, fills the box and searches", async () => {
+  const { $ } = await page();
+  assert.equal($("name").textContent, "");
+  await $("sample").fire("click");
+  assert.equal($("name").textContent, SAMPLE_NAME);
+  assert.equal($("missing").value, SAMPLE_WORDS);
+  assert.equal($("found").textContent, "We found “exclusive” once.");
+  assert.equal($("hits").children.length, 1);
+  assert.equal($("related").hidden, false);
+  assert.equal($("related-hits").children.length, 2);
+});
+
+test("sample button: words from the link are searched instead, on every click", async () => {
+  const { $ } = await page("#words=price%20increase");
+  for (let click = 0; click < 2; click++) {
+    await $("sample").fire("click");
+    assert.equal($("missing").value, "price increase");
+    assert.equal($("found").textContent, "We found “price increase” once.");
+  }
+});
+
+test("settings event: the search runs again with the new choices", async () => {
+  const { $, settings } = await page("#words=ship");
+  await settings({ related: true, whole: false });
+  assert.equal($("found").textContent, ""); // nothing searched yet
+  await settings({ related: true, whole: true });
+  await $("sample").fire("click");
+  assert.match($("found").textContent, /couldn’t find “ship”/);
+  await settings({ related: true, whole: false });
+  assert.match($("found").textContent, /found “ship” /);
+
+  $("missing").value = SAMPLE_WORDS;
+  await settings({ related: false, whole: true });
+  assert.equal($("related").hidden, true);
+  assert.equal($("hits").children.length, 1);
+  await settings({ related: true, whole: true });
+  assert.equal($("related").hidden, false);
 });
