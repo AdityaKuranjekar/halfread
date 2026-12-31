@@ -1,4 +1,4 @@
-import { plant, ask, check, find, mainWords, related, hashWords, loadOptions, saveOptions } from "./own.js";
+import { plant, ask, check, find, mainWords, related, hashWords, loadOptions } from "./own.js";
 import { WORDS } from "./words.js";
 import { toDocx, fromDocx } from "./docx.js";
 import { mascot } from "./mascot.js";
@@ -10,15 +10,11 @@ let planted = null, name = "document";
 let loaded = "", unlisted = null, places = []; // for the search box, which needs no test first
 
 const options = loadOptions();
-for (const key of ["related", "whole"]) {
-  const box = $(`opt-${key}`);
-  box.defaultChecked = box.checked = options[key]; // the default too, so a form reset keeps the choice
-  box.addEventListener("change", () => {
-    box.defaultChecked = options[key] = box.checked;
-    saveOptions(options);
-    if ($("found").textContent) search();
-  });
-}
+// the settings are changed from the top bar, which also keeps them
+document.addEventListener("halfread-settings", ({ detail }) => {
+  Object.assign(options, detail);
+  if ($("found").textContent) search();
+});
 let wanted = ""; // words from the link, looked for once a document is ready
 function fromLink() {
   wanted = hashWords(location.hash);
@@ -163,6 +159,19 @@ $("use").addEventListener("click", () => {
   $("test").classList.remove("busy");
   $("file").value = "";
   use($("source").value, "document");
+});
+$("sample").addEventListener("click", async () => {
+  const signal = reset();
+  $("test").classList.remove("busy");
+  $("file").value = "";
+  try {
+    const { SAMPLE, SAMPLE_NAME, SAMPLE_WORDS } = await import("./sample.js");
+    if (signal.aborted) return; // another document was chosen meanwhile
+    wanted = hashWords(location.hash) || SAMPLE_WORDS; // use() searches for them
+    use(SAMPLE, SAMPLE_NAME);
+  } catch {
+    if (!signal.aborted) say("trouble", "We couldn’t load the sample. Try again.");
+  }
 });
 $("word").addEventListener("click", () => {
   save(toDocx(planted.text), "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "docx");
