@@ -17,6 +17,8 @@
 <link rel="preload" href="anek.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="atkinson.woff2" as="font" type="font/woff2" crossorigin>
 <script>document.documentElement.className="js";var early=null</script>
+<link rel="stylesheet" href="bar.css">
+<script src="bar.js"></script>
 <style>
 @font-face{font-family:Anek;src:url(anek.woff2) format("woff2");font-weight:100 800;font-stretch:75% 125%;font-display:swap}
 @font-face{font-family:Atk;src:url(atkinson.woff2) format("woff2");font-weight:200 800;font-display:swap}
@@ -28,7 +30,7 @@
   --ease:cubic-bezier(.22,.8,.2,1);
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html{background:var(--ink);-webkit-text-size-adjust:100%}
+html{background:#0e1420;-webkit-text-size-adjust:100%}
 body{font:400 18px/1.5 Atk,system-ui,sans-serif;color:var(--ink);overflow-x:clip;-webkit-font-smoothing:antialiased}
 h1,h2,h3,.num{font-family:Anek,"Segoe UI",system-ui,sans-serif;font-weight:700;letter-spacing:-.022em;text-wrap:balance}
 h1{font-size:clamp(34px,4.4vw,64px);line-height:1;font-stretch:88%}
@@ -45,17 +47,14 @@ a:hover{text-decoration-thickness:3px}
 button,.btn{font:700 17px/1.15 Atk,system-ui,sans-serif;white-space:nowrap;border:0;border-radius:14px;min-height:48px;padding:14px 20px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;transition:transform .18s var(--ease),background-color .18s,color .18s}
 button:hover,.btn:hover{transform:translateY(-2px)}
 button:active,.btn:active{transform:translateY(1px) scale(.98)}
-.btn{background:var(--ink);color:#fff;font-size:19px;min-height:56px;padding:16px 26px}
+.btn{background:var(--ink);color:var(--paper);font-size:19px;min-height:56px;padding:16px 26px}
 .btn:hover{background:var(--pinkd)}
 
 /* the chat */
 .front{position:relative;z-index:2;background:var(--paper);min-height:100svh;display:flex;flex-direction:column;border-radius:0 0 34px 34px;transition:background-color .7s}
-.bar{position:relative;z-index:3;display:flex;justify-content:space-between;align-items:center;padding:8px clamp(18px,3vw,36px);transition:color .6s}
-.bar a{min-height:44px;display:inline-flex;align-items:center}
+.top{padding:8px clamp(18px,3vw,36px)}
 .mark{font:800 28px/1 Anek,sans-serif;letter-spacing:-.03em;text-decoration:none}
 .mark span{color:var(--grey);font-weight:300;transition:color .6s}
-.bar>a:last-child{font-weight:700;font-size:16px}
-.front.dark .bar{color:#fff}
 .front.dark{border-radius:0}
 .front.dark .mark span{color:var(--greyd)}
 .chat{position:relative;z-index:2;width:min(720px,100% - 32px);margin:0 auto;flex:1;display:flex;flex-direction:column;padding-bottom:22px}
@@ -74,15 +73,15 @@ button:active,.btn:active{transform:translateY(1px) scale(.98)}
 .yours{margin-top:clamp(14px,2.2svh,22px)}
 .chips{display:flex;gap:10px;flex-wrap:wrap}
 .chips button{background:var(--paper);color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink);min-width:124px;font-size:18px;min-height:50px}
-.chips button:hover,.chips button[data-waiting]{background:var(--ink);color:#fff}
-.me{align-self:flex-start;margin-top:clamp(14px,2.2svh,22px);background:var(--ink);color:#fff;border-radius:22px 22px 22px 6px;padding:13px 20px;font-size:20px;line-height:1.4;max-width:88%;overflow-wrap:anywhere}
+.chips button:hover,.chips button[data-waiting]{background:var(--ink);color:var(--paper)}
+.me{align-self:flex-start;margin-top:clamp(14px,2.2svh,22px);background:var(--ink);color:var(--paper);border-radius:22px 22px 22px 6px;padding:13px 20px;font-size:20px;line-height:1.4;max-width:88%;overflow-wrap:anywhere}
 .composer{margin-top:auto;padding-top:20px}
 .field{display:flex;gap:8px;background:var(--mist);border-radius:20px;padding:7px}
 .field:focus-within{box-shadow:0 0 0 2px var(--ink)}
 .field input{flex:1;min-width:0;border:0;background:transparent;font:400 18px Atk,system-ui,sans-serif;color:var(--ink);padding:8px 14px;border-radius:12px}
 .field input:focus-visible{outline:0}
 .field input::placeholder{color:var(--grey);opacity:1}
-.field button{background:var(--ink);color:#fff}
+.field button{background:var(--ink);color:var(--paper)}
 .field button:hover{background:var(--pinkd)}
 #trouble{margin-top:16px;font-weight:700}
 
@@ -115,7 +114,7 @@ button:active,.btn:active{transform:translateY(1px) scale(.98)}
 .three p:not(.num){font-size:19px;line-height:1.4;margin-top:6px;max-width:18em}
 .three .what{font:700 26px/1.15 Anek,"Segoe UI",sans-serif!important;letter-spacing:-.01em;margin-top:8px!important}
 .switch{margin-top:18px;background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink);justify-self:start}
-.switch:hover{background:var(--ink);color:#fff}
+.switch:hover{background:var(--ink);color:var(--paper)}
 .docs{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;width:200px}
 .docs i{aspect-ratio:4/5;border-radius:2px;background:#bcc5d6;position:relative;overflow:hidden}
 .docs i::after{content:"";position:absolute;inset:0;background:var(--pinkd);transition:transform .32s var(--ease),opacity .32s;transition-delay:calc(var(--n)*13ms);opacity:0;transform:scale(.3)}
@@ -123,7 +122,7 @@ button:active,.btn:active{transform:translateY(1px) scale(.98)}
 .docs.wait i::after,.docs.fixed i::after{opacity:0;transform:scale(.3)}
 .docs.fixed i::after{transition-delay:calc((87 - var(--n))*9ms)}
 .six{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
-.six span{background:var(--ink);color:#fff;border-radius:16px 16px 16px 5px;padding:4px 15px;font-size:16px}
+.six span{background:var(--ink);color:var(--paper);border-radius:16px 16px 16px 5px;padding:4px 15px;font-size:16px}
 .six span:nth-child(even){margin-left:30px}
 .six span{transition:opacity .4s,transform .5s var(--ease);transition-delay:calc(var(--n)*190ms)}
 .six.wait span{opacity:.12;transform:translateY(14px) scale(.96)}
@@ -141,7 +140,7 @@ button:active,.btn:active{transform:translateY(1px) scale(.98)}
 .block b{display:block;font:700 clamp(32px,3.7vw,52px)/1.02 Anek,"Segoe UI",sans-serif;letter-spacing:-.022em}
 .block span{display:block}
 .block .line{font-size:20px;line-height:1.35;margin-top:8px}
-.block.a{background:var(--ink);color:#fff}
+.block.a{background:var(--ink);color:var(--paper)}
 .block.b{background:var(--mist)}
 .block:hover{transform:translateY(-8px);box-shadow:0 30px 50px -28px rgb(14 20 32/.55)}
 .block:active{transform:translateY(-2px) scale(.99)}
@@ -151,10 +150,10 @@ button:active,.btn:active{transform:translateY(1px) scale(.98)}
 .grid i.m{background:var(--pink);transform:scale(2.1);box-shadow:0 0 0 1.5px var(--ink);position:relative;z-index:1;transition:transform .5s var(--ease) .25s}
 .grid.wait i.m{transform:scale(0)}
 .block:hover .grid i.m{transform:scale(3);transition-delay:0s}
-.look .find{background:#fff;border-radius:16px;padding:14px 20px;font-size:22px;min-height:61px;box-shadow:0 1px 2px rgb(14 20 32/.12)}
+.look .find{background:var(--paper);border-radius:16px;padding:14px 20px;font-size:22px;min-height:61px;box-shadow:0 1px 2px rgb(14 20 32/.12)}
 .look .find::after{content:"";display:inline-block;width:2px;height:1.1em;background:var(--ink);vertical-align:-.18em;margin-left:2px}
 .look .hit2{font-size:clamp(19px,1.7vw,23px);line-height:1.6;margin-top:20px}
-.look mark{color:inherit;border-radius:5px;padding:2px 5px;margin:0 -2px;background:linear-gradient(var(--pink),var(--pink)) no-repeat 0/100% 100%;transition:background-size .5s var(--ease)}
+.look mark{color:#0e1420;border-radius:5px;padding:2px 5px;margin:0 -2px;background:linear-gradient(var(--pink),var(--pink)) no-repeat 0/100% 100%;transition:background-size .5s var(--ease)}
 .look.wait mark{background-size:0 100%}
 .block:hover .look mark{animation:sweep .7s var(--ease)}
 @keyframes sweep{from{background-size:0 100%}}
@@ -163,6 +162,16 @@ button:active,.btn:active{transform:translateY(1px) scale(.98)}
 .add b{font:700 24px/1.1 Anek,sans-serif}
 .kinds{display:flex;flex-wrap:wrap;gap:6px}
 .kinds span{padding:5px 12px;border-radius:12px 12px 12px 4px;background:var(--paper);font-size:15px}
+.faq{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:20px clamp(24px,5vw,72px)}
+.faq h2{font-size:clamp(32px,3.7vw,52px)}
+.faq details{width:auto;text-align:left;border-top:1px solid var(--line)}
+.faq details:last-child{border-bottom:1px solid var(--line)}
+.faq summary{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:60px;font-weight:700;font-size:19px;text-decoration:none}
+.faq summary::after{content:"+";font:400 30px/1 Anek,sans-serif;color:var(--grey)}
+.faq [open]>summary::after{content:"\2212"}
+.faq summary:hover{color:var(--pinkd)}
+.faq details p{padding:0 40px 20px 0;max-width:36em}
+.foot{margin-top:0}
 .quiet{position:relative;display:flex;flex-wrap:wrap;justify-content:center;gap:0 34px;color:var(--grey);font-size:17px}
 .quiet>a,summary{display:block;padding:11px 0;cursor:pointer;list-style:none;border-radius:6px;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}
 .quiet>a:hover,summary:hover,[open]>summary{color:var(--ink);text-decoration-thickness:2px}
@@ -171,7 +180,7 @@ details>div{position:absolute;left:50%;top:60px;transform:translateX(-50%);width
 .quiet:has([open]){padding-bottom:230px}
 details>div a{display:inline-block;padding:9px 0}
 pre{font:16px/1.7 Consolas,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--mist);border-radius:16px;padding:16px 20px}
-#copy{background:var(--ink);color:#fff;justify-self:start}
+#copy{background:var(--ink);color:var(--paper);justify-self:start}
 #copy:hover{background:var(--pinkd)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
@@ -194,7 +203,7 @@ pre{font:16px/1.7 Consolas,Menlo,monospace;white-space:pre-wrap;overflow-wrap:an
   .wrap{width:calc(100% - 36px)}
   .panelw{border-radius:26px}
   .front{border-radius:0 0 26px 26px}
-  .bar{padding-block:4px}
+  .top{padding-block:4px}
   .intro p{font-size:20px;margin-top:10px}
   .them p{font-size:19px;line-height:1.35}
   .got{font-size:17px;padding:13px 16px}
@@ -205,7 +214,7 @@ pre{font:16px/1.7 Consolas,Menlo,monospace;white-space:pre-wrap;overflow-wrap:an
   .quiet:has([open]){padding-bottom:0}
   details{width:100%;text-align:center}
   details>div{position:static;transform:none;width:100%;text-align:left;margin:6px 0 18px}
-  .two{grid-template-columns:1fr}
+  .two,.faq{grid-template-columns:minmax(0,1fr)}
   .block{min-height:0;gap:26px;border-radius:22px}
   .grid{grid-template-columns:repeat(23,1fr);gap:3px}
 }
@@ -240,10 +249,15 @@ html:not(.js) .stage canvas{display:none}
 
 <main>
 <section class="front" id="front">
-  <div class="bar">
+  <nav class="top" aria-label="Main">
     <a class="mark" href="./">half<span>read</span></a>
-    <a href="test.html">Test my AI</a>
-  </div>
+    <div class="links"><a href="test.html">Test my AI</a><a href="own.html">Check a document</a><a href="results.html">Results</a><a href="https://github.com/AdityaKuranjekar/halfread">GitHub</a></div>
+    <details>
+      <summary><span class="sr">Menu and settings</span><svg class="gear" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9m5 0h2M4 17h2m5 0h9"/><circle cx="15.5" cy="7" r="2.5"/><circle cx="8.5" cy="17" r="2.5"/></svg><svg class="burger" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>
+      <div class="sheet"><div class="links"><a href="test.html">Test my AI</a><a href="own.html">Check a document</a><a href="results.html">Results</a><a href="https://github.com/AdityaKuranjekar/halfread">GitHub</a></div><div id="top-settings"></div></div>
+    </details>
+    <a class="get" href="tools.html#extension">Add<span>&nbsp;to Chrome</span></a>
+  </nav>
 
   <div class="chat" id="chat">
     <div class="intro">
@@ -335,8 +349,17 @@ html:not(.js) .stage canvas{display:none}
       <b>Add halfread to your AI</b>
       <span class="kinds"><span>Chrome extension</span><span>AI skill</span><span>MCP server</span><span>LangChain</span><span>LlamaIndex</span></span>
     </a>
+    <section class="faq" id="questions" aria-labelledby="qh">
+      <h2 id="qh">Questions</h2>
+      <div>
+        <details name="faq"><summary>Is my file uploaded?</summary><p>No. It’s read in your browser and never sent to us.</p></details>
+        <details name="faq"><summary>Do I need an account?</summary><p>No. It’s free, and the code is open.</p></details>
+        <details name="faq"><summary>No match. Is it really not there?</summary><p>Not always. It may use other words, or be in a picture or a footnote.</p></details>
+        <details name="faq"><summary>Does the Chrome extension read my chats?</summary><p>It looks for “not found” in replies on ChatGPT, Claude and Gemini. That happens on your computer. It never sends a message for you.</p></details>
+        <details name="faq"><summary>Did IRYS make this?</summary><p>No. We sent them one fix and they merged it. They don’t run or endorse halfread.</p></details>
+      </div>
+    </section>
     <div class="quiet">
-      <a href="results.html">See our results</a>
       <a href="test.html#example">See a real result</a>
       <details name="more" id="developers">
         <summary>For developers</summary>
@@ -365,6 +388,10 @@ halfread my_reader.py:read</pre>
         </div>
       </details>
     </div>
+    <footer class="foot">
+      <p>Free and open source.</p>
+      <div><a href="tools.html">Add to your AI</a><a href="#questions">Questions</a><a href="https://github.com/AdityaKuranjekar/halfread/tree/main/evidence">All our tests</a><a href="https://github.com/AdityaKuranjekar/halfread/issues">Report a problem</a></div>
+    </footer>
   </div>
 </section>
 </div>
@@ -429,7 +456,7 @@ const clamp=(v,a=0,b=1)=>v<a?a:v>b?b:v,mix=(a,b,t)=>a+(b-a)*t;
 const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,soft=t=>t*t*(3-2*t),out=t=>1-Math.pow(1-t,3);
 const cv=$("cv"),stage=$("stage"),front=$("front"),chat=$("chat");
 let W,H,TOP,world,end,start,raf=0,done=false,over=false;
-const still=calm;
+const still=calm,night=()=>root.dataset.theme==="dark";
 
 function build(colW,reg){
   const m=document.createElement("canvas").getContext("2d");m.font=FONT;
@@ -492,17 +519,18 @@ function draw(cam,o){
   if(cv.width!==cw||cv.height!==ch){cv.width=cw;cv.height=ch}
   const g=cv.getContext("2d"),{L,PW,PH,cols,pages,sent,ans,base}=world,k=cam.k;
   g.setTransform(d,0,0,d,0,0);
-  const c=[255,255,255].map((v,i)=>Math.round(mix(v,[14,20,32][i],o.bg)));
+  const c=(night()?[18,26,41]:[255,255,255]).map((v,i)=>Math.round(mix(v,[14,20,32][i],o.bg)));
   g.fillStyle=`rgb(${c})`;g.fillRect(0,0,W,H);
   g.save();g.translate(cam.ax,cam.ay);g.scale(k,k);g.translate(-cam.x,-cam.y);
   const vx=cam.x-cam.ax/k,vy=cam.y-cam.ay/k,vw=W/k,vh=H/k,seen=(x,y,w,h)=>x<vx+vw&&x+w>vx&&y<vy+vh&&y+h>vy;
-  g.fillStyle="#fff";
+  const sheet=night()?o.bg:1,lerp=(a,b)=>`rgb(${a.map((v,i)=>Math.round(mix(v,b[i],sheet)))})`;
+  g.fillStyle=lerp([18,26,41],[255,255,255]);
   for(let p=0;p<pages;p++){const x=p%cols*(PW+GAP),y=Math.floor(p/cols)*(PH+GAP);if(seen(x,y,PW,PH)){g.beginPath();g.roundRect(x,y,PW,PH,5*U);g.fill()}}
   g.font=FONT;g.textBaseline="alphabetic";g.textAlign="left";
   for(const l of L){
     if(!seen(l.x-8*U,l.y,l.w+16*U,LH))continue;
     const alpha=l.kind===1?1:o.rest;
-    if(alpha){g.globalAlpha=alpha;g.fillStyle=l.kind===1?INK:GREY;g.fillText(l.t,l.x,l.y+base)}
+    if(alpha){g.globalAlpha=alpha;g.fillStyle=l.kind===1?lerp([241,244,249],[14,20,32]):GREY;g.fillText(l.t,l.x,l.y+base)}
     /* the light runs along each line, like a marker pen */
     const lit=l.kind===1?o.lit:l.kind===2?o.ans:0;if(!lit)continue;
     g.globalAlpha=1;g.save();g.beginPath();g.rect(l.x-7*U,l.y-U,(l.w+14*U)*lit,LH+.6*U);g.clip();

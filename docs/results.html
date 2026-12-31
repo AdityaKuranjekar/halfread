@@ -13,6 +13,8 @@
 <link rel="preload" href="anek.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="atkinson.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="bar.css">
+<meta name="theme-color" content="#ffffff">
 <style>
   body { max-width: 1184px; }
   .results { max-width: none; }
@@ -20,7 +22,7 @@
   .path { list-style: none; margin: 20px 0 12px; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
   .path li { padding: 16px 18px; border-radius: 20px 20px 20px 6px; background: var(--mist); display: grid; gap: 8px; align-content: start; }
   .path b { font: 700 1.15rem/1.1 var(--head); }
-  .path .bad { background: var(--ink); color: #fff; }
+  .path .bad { background: var(--ink); color: var(--paper); }
   .path .bad b { color: var(--pink); }
   @media (max-width: 760px) { .path { grid-template-columns: minmax(0, 1fr); } }
   .controls { display: flex; flex-wrap: wrap; gap: 12px 24px; margin: 28px 0 16px; }
@@ -38,7 +40,7 @@
   .notes > * + * { margin-top: 10px; }
   .add { margin-top: 40px; }
   .add .row { margin-top: 16px; }
-  .add a.button { display: inline-flex; align-items: center; min-height: 48px; padding: 15px 20px; border-radius: 14px; background: var(--ink); color: #fff; font-weight: 700; text-decoration: none; }
+  .add a.button { display: inline-flex; align-items: center; min-height: 48px; padding: 15px 20px; border-radius: 14px; background: var(--ink); color: var(--paper); font-weight: 700; text-decoration: none; }
   .add a.button:hover { background: var(--pinkd); }
   .add a.button.quiet { background: var(--paper); color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); }
   .add a.button.quiet:hover { background: var(--mist); }
@@ -62,10 +64,17 @@
   @media (prefers-reduced-motion: reduce) { :root { scroll-behavior: auto; } *, *::before, *::after { transition: none !important; animation: none !important; } }
 </style>
 <script>document.documentElement.classList.add("js")</script>
+<script src="bar.js"></script>
 </head>
 <body>
-<nav>
+<nav class="top" aria-label="Main">
   <a class="mark" href="index.html">half<span>read</span></a>
+  <div class="links"><a href="test.html">Test my AI</a><a href="own.html">Check a document</a><a href="results.html" aria-current="page">Results</a><a href="https://github.com/AdityaKuranjekar/halfread">GitHub</a></div>
+  <details>
+    <summary><span class="sr">Menu and settings</span><svg class="gear" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9m5 0h2M4 17h2m5 0h9"/><circle cx="15.5" cy="7" r="2.5"/><circle cx="8.5" cy="17" r="2.5"/></svg><svg class="burger" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>
+    <div class="sheet"><div class="links"><a href="test.html">Test my AI</a><a href="own.html">Check a document</a><a href="results.html" aria-current="page">Results</a><a href="https://github.com/AdityaKuranjekar/halfread">GitHub</a></div><div id="top-settings"></div></div>
+  </details>
+  <a class="get" href="tools.html#extension">Add<span>&nbsp;to Chrome</span></a>
 </nav>
 <main class="results">
   <header>
@@ -223,6 +232,10 @@
     <p class="note">GitHub needs a free account. The issue is public, so don’t add anything private.</p>
   </section>
 </main>
+<footer class="foot">
+  <p>Free and open source.</p>
+  <div><a href="tools.html">Add to your AI</a><a href="index.html#questions">Questions</a><a href="https://github.com/AdityaKuranjekar/halfread/tree/main/evidence">All our tests</a><a href="https://github.com/AdityaKuranjekar/halfread/issues">Report a problem</a></div>
+</footer>
 <script type="module" src="results.js"></script>
 </body>
 </html>
