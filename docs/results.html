@@ -14,7 +14,15 @@
 <link rel="preload" href="atkinson.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 <style>
+  body { max-width: 1184px; }
   .results { max-width: none; }
+  .lost { margin: 40px 0 48px; }
+  .path { list-style: none; margin: 20px 0 12px; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .path li { padding: 16px 18px; border-radius: 20px 20px 20px 6px; background: var(--mist); display: grid; gap: 8px; align-content: start; }
+  .path b { font: 700 1.15rem/1.1 var(--head); }
+  .path .bad { background: var(--ink); color: #fff; }
+  .path .bad b { color: var(--pink); }
+  @media (max-width: 760px) { .path { grid-template-columns: minmax(0, 1fr); } }
   .controls { display: flex; flex-wrap: wrap; gap: 12px 24px; margin: 28px 0 16px; }
   .controls label { display: grid; gap: 6px; font-weight: 700; }
   .controls select { min-height: 48px; font: inherit; font-weight: 400; color: inherit; border: 2px solid var(--edge); border-radius: 14px; background: var(--paper); padding: 8px 12px; }
@@ -47,11 +55,16 @@
     <h1>What happened when we tested real AI tools</h1>
     <p class="lede">A few runs, on invented contracts. This is not a ranking.</p>
   </header>
-  <div class="notes">
-    <p>Each row is one tool or setting, run once on each of six made-up contracts. The numbers are copied from our evidence. Rows are in date order, not by score.</p>
-    <p>The Ollama chat was set up so that the contract did not fit the model’s window at 8192 tokens.</p>
-    <p>Claude Code drove the runs in its rows, so those rows are not an outside check.</p>
-  </div>
+  <section class="lost" aria-labelledby="lost-head">
+    <h2 id="lost-head">Where one answer got lost</h2>
+    <ol class="path">
+      <li><b>On the page</b><span>Page 11: “…and nowhere else, the Customer must not buy the same services from anyone but the Supplier.”</span></li>
+      <li><b>What it had</b><span>The whole file, in its folder. We can’t tell how much it read.</span></li>
+      <li class="bad"><b>Words it searched</b><span>For this fact, “exclusive” and “only supplier”</span></li>
+      <li class="bad"><b>Its answer</b><span>“Not in the contract”</span></li>
+    </ol>
+    <p class="note">Codex, low effort, one run on a made-up contract. <a href="https://github.com/AdityaKuranjekar/halfread/blob/main/evidence/README.md#11-two-ai-tools-on-250-page-contracts">See the evidence</a></p>
+  </section>
 
   <div class="controls">
     <label>Tool
@@ -177,6 +190,11 @@
     </table>
   </div>
   <p class="note" id="none" role="status"></p>
+  <div class="notes">
+    <p>Each row is one tool or setting, run once on each of six made-up contracts. The numbers are copied from our evidence. Rows are in date order, not by score.</p>
+    <p>The Ollama chat was set up so that the contract didn’t fit in the model’s 8192-token window.</p>
+    <p>Claude Code drove the runs in its rows, so those rows are not an outside check.</p>
+  </div>
 
   <section class="add" aria-labelledby="add-head">
     <h2 id="add-head">Add your result</h2>
@@ -185,7 +203,7 @@
       <a class="button" href="test.html">Take the test</a>
       <a class="button quiet" href="https://github.com/AdityaKuranjekar/halfread/issues/new?title=My%20test%20result&amp;body=Contract%20number%20(for%20example%20HR-20001-X)%3A%0ATool%20and%20version%3A%0ASetting%20or%20model%3A%0ADate%3A%0AYour%20AI%20reply%3A%20paste%20the%20whole%20reply%2C%20or%20say%20why%20you%20cannot%20share%20it.%0A%0AGitHub%20issues%20are%20public.%20Do%20not%20add%20anything%20private." target="_blank" rel="noopener">Post it as a GitHub issue</a>
     </p>
-    <p class="note">GitHub needs a free account. The issue is public, so do not add anything private.</p>
+    <p class="note">GitHub needs a free account. The issue is public, so don’t add anything private.</p>
   </section>
 </main>
 <script type="module" src="results.js"></script>
