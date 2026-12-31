@@ -22,6 +22,19 @@
   }
 
   document.addEventListener("DOMContentLoaded", () => {
+    const top = document.querySelector(".top"), links = top?.querySelector(".links");
+    if (links) {
+      // one soft highlight that slides between the pages and rests on the page you're on
+      const glide = document.createElement("i"), here = links.querySelector("[aria-current]");
+      glide.className = "glide"; links.prepend(glide);
+      const to = (a) => { glide.style.opacity = a ? 1 : 0; if (a) { glide.style.width = `${a.offsetWidth}px`; glide.style.transform = `translateX(${a.offsetLeft}px)`; } };
+      to(here); document.fonts?.ready.then(() => to(here));
+      links.addEventListener("pointerover", (e) => { const a = e.target.closest("a"); if (a) to(a); });
+      links.addEventListener("focusin", (e) => to(e.target));
+      for (const kind of ["pointerleave", "focusout"]) links.addEventListener(kind, () => to(here));
+      const moved = () => top.classList.toggle("moved", scrollY > 16);
+      moved(); addEventListener("scroll", moved, { passive: true });
+    }
     const menu = document.querySelector(".top details"), place = document.getElementById("top-settings");
     if (!menu || !place) return;
     const options = search();

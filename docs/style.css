@@ -3,7 +3,7 @@
 @font-face { font-family: Atk; src: url(atkinson.woff2) format("woff2"); font-weight: 200 800; font-display: swap; }
 :root { --ink:#0e1420; --ink2:#182031; --ink3:#2a354b; --paper:#fff; --mist:#eef1f6; --line:#dde2ec; --edge:#76829a; --grey:#56627a; --greyd:#a3aec4; --pink:#ff4f8b; --pinkd:#c01455; --ease:cubic-bezier(.22,.8,.2,1);
   --head:Anek,"Segoe UI",system-ui,sans-serif;
-  font: 18px/1.55 Atk,system-ui,sans-serif; scroll-behavior: smooth; scrollbar-gutter: stable; accent-color: var(--ink); color: var(--ink); background: var(--paper); -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%; }
+  font: 18px/1.55 Atk,system-ui,sans-serif; scroll-behavior: smooth; scroll-padding-top: 96px; scrollbar-gutter: stable; accent-color: var(--ink); color: var(--ink); background: var(--paper); -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%; }
 * { box-sizing: border-box; }
 body { margin: 0 auto; max-width: 704px; padding: 8px 32px 56px; }
 h1, h2, h3 { font-family: var(--head); font-weight: 700; margin: 0; text-wrap: balance; letter-spacing: -.02em; }
@@ -17,9 +17,7 @@ a:hover { text-decoration-thickness: 3px; }
 :focus-visible { outline: 3px solid var(--pinkd); outline-offset: 3px; }
 [hidden] { display: none !important; }
 
-nav { left: 50%; width: min(1184px, calc(100vw - 72px)); transform: translateX(-50%); margin-bottom: clamp(24px, 6vh, 64px); }
-.mark { display: inline-flex; align-items: center; min-height: 48px; font: 800 26px/1 var(--head); letter-spacing: -.03em; text-decoration: none; }
-.mark span { color: var(--grey); font-weight: 300; }
+nav.top { margin-bottom: clamp(28px, 7vh, 72px); }
 main > header { margin-bottom: 36px; }
 .lede { font-size: 1.2rem; line-height: 1.4; }
 .sr { position: absolute !important; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -164,7 +162,6 @@ tbody th { font-weight: 400; }
 @media (max-width: 760px) {
   :root { font-size: 17px; }
   body { padding: 4px 16px 40px; }
-  nav { width: 100%; }
   legend { float: none; }
   fieldset { gap: 4px 10px; } fieldset label { gap: 5px; font-size: 16px; } input[type=radio] { width: 18px; min-height: 18px; }
   .row button.main { flex: 1 1 100%; }
