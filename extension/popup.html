@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>halfread</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <main class="popup">
+    <header class="head">
+      <h1 class="mark">half<span>read</span></h1>
+    </header>
+    <p class="note">Reads replies on this page only. Sends nothing.</p>
+    <fieldset class="sites">
+      <legend class="sr">Sites</legend>
+      <label class="row">
+        <span>ChatGPT</span>
+        <input type="checkbox" id="chatgpt" checked>
+      </label>
+      <label class="row">
+        <span>Claude</span>
+        <input type="checkbox" id="claude" checked>
+      </label>
+      <label class="row">
+        <span>Gemini</span>
+        <input type="checkbox" id="gemini" checked>
+      </label>
+    </fieldset>
+    <p id="status" class="status" role="status"></p>
+  </main>
+  <script src="detect.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

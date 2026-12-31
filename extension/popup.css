@@ -1,0 +1,105 @@
+:root {
+  --ink: #0e1420;
+  --paper: #ffffff;
+  --mist: #eef1f6;
+  --line: #dde2ec;
+  --grey: #56627a;
+  --pinkd: #c01455;
+  color: var(--ink);
+  background: var(--paper);
+  font: 14px/1.45 "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  width: 260px;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.popup {
+  padding: 16px;
+}
+
+.head {
+  margin-bottom: 8px;
+}
+
+.mark {
+  margin: 0;
+  font-size: 22px;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-weight: 800;
+}
+
+.mark span {
+  color: var(--grey);
+  font-weight: 300;
+}
+
+.note {
+  margin: 0 0 14px;
+  color: var(--grey);
+  font-size: 13px;
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.sites {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 40px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: var(--mist);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.row input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--ink);
+  cursor: pointer;
+}
+
+.row input[type="checkbox"]:focus-visible {
+  outline: 3px solid var(--pinkd);
+  outline-offset: 2px;
+}
+
+.status {
+  margin: 10px 0 0;
+  min-height: 18px;
+  font-size: 12.5px;
+  color: var(--grey);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
