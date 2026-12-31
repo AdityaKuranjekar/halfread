@@ -26,6 +26,17 @@
   .tool ol { margin: 0; padding-left: 1.3em; display: grid; gap: 6px; }
   .tool button { justify-self: start; }
   code { font: .9em Consolas, "Cascadia Mono", Menlo, monospace; overflow-wrap: anywhere; }
+  .dl { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 14px 24px; border-radius: 14px; background: var(--ink); color: var(--paper); font-weight: 700; font-size: 17px; line-height: 1; text-decoration: none; transition: transform .18s var(--ease), background-color .18s; }
+  .dl:hover { background: var(--pinkd); transform: translateY(-2px); text-decoration: none; }
+  .dl:active { transform: translateY(1px) scale(.98); }
+  .tool .ext-steps { list-style: none; counter-reset: ext; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .ext-steps li { counter-increment: ext; min-width: 0; padding: 16px; border-radius: 18px; background: var(--mist); border: 1px solid var(--line); display: grid; align-content: start; gap: 10px; }
+  .ext-steps li::before { content: counter(ext); width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center; background: var(--ink); color: var(--paper); font: 700 16px/1 var(--head); }
+  .ext-addr { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+  .ext-addr code { padding: 8px 10px; border-radius: 10px; background: var(--paper); border: 1px solid var(--line); font-size: 15px; overflow-wrap: anywhere; min-width: 0; }
+  .ext-addr button { min-height: 48px; padding: 12px 16px; }
+  .ext-warn { padding: 14px 16px; border-radius: 16px; border: 1px solid var(--pinkd); background: var(--mist); }
+  @media (max-width: 600px) { .tool .ext-steps { grid-template-columns: minmax(0, 1fr); } }
 </style>
 <script>document.documentElement.classList.add("js")</script>
 <script src="bar.js"></script>
@@ -55,13 +66,19 @@
   <section class="tool" id="extension">
     <p class="for">ChatGPT, Claude and Gemini in Chrome</p>
     <h2>Chrome extension</h2>
-    <p>Adds a “Check this” button beside “not found”. It never sends a message for you.</p>
-    <ol>
-      <li><a href="https://github.com/AdityaKuranjekar/halfread/archive/refs/heads/main.zip">Download halfread</a> and unzip it.</li>
-      <li>Open <code>chrome://extensions</code> and turn on Developer mode.</li>
-      <li>Choose “Load unpacked” and pick the <code>extension</code> folder.</li>
+    <p>Adds a “Check this” button beside “not found”. It never sends a message for you. Or select text on any page, right-click, and choose Check with halfread.</p>
+    <p class="ext-warn" id="ext-warn" hidden>This needs Chrome, Edge, Brave or Opera on a computer.</p>
+    <p><a class="dl" href="halfread-extension.zip" download>Download extension</a></p>
+    <ol class="ext-steps">
+      <li><span>Download and unzip the file.</span></li>
+      <li>
+        <span>Open your extensions page:</span>
+        <span class="ext-addr"><code id="ext-url">chrome://extensions</code><button type="button" data-copy="ext-url">Copy</button></span>
+      </li>
+      <li><span>Turn on <strong>Developer mode</strong> in the top right.</span></li>
+      <li><span>Click <strong>Load unpacked</strong> and pick the <code>halfread-extension</code> folder.</span></li>
     </ol>
-    <p class="note">It isn’t in the Chrome Web Store yet.</p>
+    <p class="note">Made for Chrome. Only Chrome-type browsers can load it. It isn’t in the Chrome Web Store yet.</p>
   </section>
 
   <section class="tool" id="skill">
@@ -117,6 +134,30 @@ document.querySelectorAll("[data-copy]").forEach((button) => {
     setTimeout(() => { button.textContent = label; }, 1800);
   });
 });
+(() => {
+  const urlEl = document.getElementById("ext-url");
+  const warnEl = document.getElementById("ext-warn");
+  if (!urlEl || !warnEl) return;
+  const ua = navigator.userAgent || "";
+  const isPhone = /Android|iPhone|iPad|iPod|Mobile/i.test(ua)
+    || Boolean(navigator.userAgentData && navigator.userAgentData.mobile)
+    || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const isFirefox = /Firefox\//i.test(ua);
+  const isSafari = /Safari\//i.test(ua) && !/Chrome|Chromium|Edg|OPR|CriOS|FxiOS/i.test(ua);
+  if (isPhone || isFirefox || isSafari) {
+    warnEl.hidden = false;
+    return;
+  }
+  if (/Edg\//i.test(ua)) {
+    urlEl.textContent = "edge://extensions";
+  } else if (/OPR\//i.test(ua)) {
+    urlEl.textContent = "opera://extensions";
+  } else if (navigator.brave && typeof navigator.brave.isBrave === "function") {
+    navigator.brave.isBrave().then((yes) => {
+      if (yes) urlEl.textContent = "brave://extensions";
+    }).catch(() => {});
+  }
+})();
 </script>
 </body>
 </html>
