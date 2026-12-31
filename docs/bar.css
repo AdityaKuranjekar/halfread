@@ -1,5 +1,6 @@
 /* The bar, the footer and the dark theme, shared by every page. */
-:root { color-scheme: light; --shade: 0 24px 50px -20px rgb(14 20 32 / .35); }
+/* one set of text sizes for every page: page title, section title, card title, lead, body, small */
+:root { --t1: clamp(32px, 3.5vw, 48px); --t2: clamp(26px, 2.6vw, 36px); --t3: 22px; --t4: 18px; --t5: 17px; --t6: 15px; color-scheme: light; --shade: 0 24px 50px -20px rgb(14 20 32 / .35); }
 [data-theme=dark] { color-scheme: dark; }
 :root[data-theme=dark], [data-theme=dark] .panelw {
   --ink: #f1f4f9; --ink2: #dde3ee; --ink3: #c3ccdc; --paper: #121a29; --mist: #1f2a3f; --line: #33415c; --edge: #8794ad; --grey: #a9b5ca; --greyd: #a3aec4; --pinkd: #ff7fab; --shade: 0 24px 50px -16px rgb(0 0 0 / .7); }
@@ -65,7 +66,7 @@ html:not(.js) #top-settings { display: none; }
   .top details { order: 3; margin-left: 4px; }
   .top details > .sheet { right: -5px; top: 60px; width: calc(100vw - 20px); max-height: calc(100svh - 84px); overflow-y: auto; overscroll-behavior: contain; }
   .top .pages { display: grid; margin: -8px 0 0; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
-  .top .pages a { display: flex; align-items: center; min-height: 48px; font-size: 19px; text-decoration: none; }
+  .top .pages a { display: flex; align-items: center; min-height: 48px; font-size: var(--t4); text-decoration: none; }
   .top .pages a[aria-current] { font-weight: 700; }
 }
 @media (max-width: 700px) {
@@ -82,7 +83,7 @@ button.howto { display: inline-flex; align-items: center; min-height: 44px; padd
 button.howto:hover { background: none; transform: none; text-decoration-thickness: 2px; }
 .guide-ring { position: fixed; z-index: 30; border-radius: 26px; pointer-events: none; box-shadow: 0 0 0 3px var(--pink), 0 0 0 200vmax rgb(14 20 32 / .5); transition: top .35s cubic-bezier(.22,.8,.2,1), left .35s cubic-bezier(.22,.8,.2,1), width .35s cubic-bezier(.22,.8,.2,1), height .35s cubic-bezier(.22,.8,.2,1); }
 .guide { position: fixed; z-index: 31; width: min(340px, calc(100vw - 24px)); padding: 18px 18px 14px 22px; border-radius: 22px 22px 22px 6px; background: var(--paper); color: var(--ink); box-shadow: var(--shade); font: 400 18px/1.4 Atk, system-ui, sans-serif; }
-.guide p { margin: 0; font-size: 19px; }
+.guide p { margin: 0; font-size: var(--t4); }
 .guide div { display: flex; align-items: center; gap: 4px; margin-top: 12px; }
 .guide span { margin-right: auto; color: var(--grey); font-size: 16px; }
 .guide button { min-height: 48px; padding: 0 18px; border: 0; border-radius: 14px; background: none; box-shadow: none; color: var(--ink); font: 700 17px/1 Atk, system-ui, sans-serif; cursor: pointer; }

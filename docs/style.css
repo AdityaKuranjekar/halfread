@@ -3,13 +3,13 @@
 @font-face { font-family: Atk; src: url(atkinson.woff2) format("woff2"); font-weight: 200 800; font-display: swap; }
 :root { --ink:#0e1420; --ink2:#182031; --ink3:#2a354b; --paper:#fff; --mist:#eef1f6; --line:#dde2ec; --edge:#76829a; --grey:#56627a; --greyd:#a3aec4; --pink:#ff4f8b; --pinkd:#c01455; --ease:cubic-bezier(.22,.8,.2,1);
   --head:Anek,"Segoe UI",system-ui,sans-serif;
-  font: 18px/1.55 Atk,system-ui,sans-serif; scroll-behavior: smooth; scroll-padding-top: 96px; scrollbar-gutter: stable; accent-color: var(--ink); color: var(--ink); background: var(--paper); -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%; }
+  font: 17px/1.55 Atk,system-ui,sans-serif; scroll-behavior: smooth; scroll-padding-top: 96px; scrollbar-gutter: stable; accent-color: var(--ink); color: var(--ink); background: var(--paper); -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%; }
 * { box-sizing: border-box; }
 body { margin: 0 auto; max-width: 704px; padding: 8px 32px 56px; }
 h1, h2, h3 { font-family: var(--head); font-weight: 700; margin: 0; text-wrap: balance; letter-spacing: -.02em; }
-h1 { font-size: clamp(2.4rem, 6vw, 3.8rem); line-height: 1.02; font-stretch: 88%; margin-bottom: 18px; }
-h2 { font-size: clamp(1.75rem, 3.4vw, 2.2rem); line-height: 1.08; font-stretch: 90%; }
-h3 { font-size: 1.4rem; line-height: 1.2; }
+h1 { font-size: var(--t1); line-height: 1.04; font-stretch: 88%; margin-bottom: 18px; }
+h2 { font-size: var(--t2); line-height: 1.08; font-stretch: 90%; }
+h3 { font-size: var(--t3); line-height: 1.2; }
 p { margin: 0; max-width: 62ch; text-wrap: pretty; }
 a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: 1px; }
 a:hover { text-decoration-thickness: 3px; }
@@ -19,7 +19,7 @@ a:hover { text-decoration-thickness: 3px; }
 
 nav.top { margin-bottom: clamp(28px, 7vh, 72px); }
 main > header { margin-bottom: 36px; }
-.lede { font-size: 1.2rem; line-height: 1.4; }
+.lede { font-size: var(--t4); line-height: 1.4; }
 .sr { position: absolute !important; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 input, textarea, button { font: inherit; color: inherit; border: 0; border-radius: 14px; min-height: 48px; }
@@ -100,7 +100,7 @@ summary { font-weight: 400; text-decoration: underline; text-underline-offset: .
 .loaded .pick .other { display: inline; background: none; color: var(--ink); padding: 14px 0; font-weight: 400; font-size: 16px; text-decoration: underline; text-underline-offset: .2em; }
 
 #find { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
-#find > label { font: 700 clamp(1.75rem, 5vw, 2.4rem)/1.08 var(--head); font-stretch: 90%; letter-spacing: -.02em; }
+#find > label { font: 700 var(--t2)/1.08 var(--head); font-stretch: 90%; letter-spacing: -.02em; }
 #find > .row:first-of-type { flex-wrap: nowrap; gap: 8px; max-width: none; background: var(--mist); border-radius: 22px; padding: 8px; }
 #find > .row:first-of-type:focus-within { box-shadow: 0 0 0 3px var(--pinkd); }
 #find > .row:first-of-type button { display: grid; place-items: center; flex: none; width: 56px; padding: 0; }
@@ -143,7 +143,7 @@ table { border-collapse: collapse; width: 100%; font-size: 16px; }
 th, td { text-align: left; vertical-align: top; padding: 10px 14px 10px 0; border-bottom: 1px solid var(--line); }
 tbody th { font-weight: 400; }
 .bad { color: var(--pinkd); font-weight: 700; }
-#advice { list-style: none; margin: 0; padding: 0; font: 700 1.45rem/1.25 var(--head); letter-spacing: -.01em; }
+#advice { list-style: none; margin: 0; padding: 0; font: 700 var(--t3)/1.25 var(--head); letter-spacing: -.01em; }
 
 /* "Half", the sheet of paper that only knows what is highlighted */
 .half svg { display: block; width: 84px; overflow: visible; }
@@ -160,7 +160,6 @@ tbody th { font-weight: 400; }
 @keyframes blink { 0%, 95%, 100% { transform: scaleY(1); } 97.5% { transform: scaleY(.08); } }
 
 @media (max-width: 760px) {
-  :root { font-size: 17px; }
   body { padding: 4px 16px 40px; }
   legend { float: none; }
   fieldset { gap: 4px 10px; } fieldset label { gap: 5px; font-size: 16px; } input[type=radio] { width: 18px; min-height: 18px; }
