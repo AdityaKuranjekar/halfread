@@ -73,7 +73,7 @@ On GitHub Actions, add these steps to a workflow:
   with:
     python-version: "3.14"
 # install your own project here, if your reader imports it
-- uses: AdityaKuranjekar/halfread@v0.4.0
+- uses: AdityaKuranjekar/halfread@v0.5.0
   with:
     reader: my_reader.py:read
     options: --markdown   # leave out if you need no options

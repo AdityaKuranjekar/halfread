@@ -90,6 +90,8 @@ def main(argv: list[str] | None = None) -> int:
                                 "Fails when it hands back the wrong text, or only part of it, without saying so.")
     p.add_argument("reader", nargs="?", help="file.py:function or module:function, called as function(text, request)")
     p.add_argument("--init", action="store_true", help="create a working sample in my_reader.py")
+    p.add_argument("--serve", action="store_true", help="run the stdio MCP server")
+    p.add_argument("--root", metavar="FOLDER", help="with --serve: only read files inside this folder")
     p.add_argument("--mcp", metavar="COMMAND", help="ask a stdio MCP server instead, started with this command")
     p.add_argument("--tool", help="with --mcp: the tool to call")
     p.add_argument("--arg", action="append", default=[], metavar="NAME=VALUE",
@@ -104,6 +106,13 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--report", metavar="FILE.html", help="write a self-contained HTML map of the lines returned")
     args = p.parse_args(argv)
 
+    if args.serve:
+        if args.init or args.reader or args.mcp or args.report:
+            p.error("run --serve on its own")
+        from .serve import serve
+        return serve(args.root or ".")
+    if args.root:
+        p.error("--root goes with --serve")
     if args.init:
         if args.reader or args.mcp or args.report:
             p.error("run --init on its own")

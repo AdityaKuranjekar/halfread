@@ -42,6 +42,23 @@
   .add a.button:hover { background: var(--pinkd); }
   .add a.button.quiet { background: var(--paper); color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); }
   .add a.button.quiet:hover { background: var(--mist); }
+  @media (max-width: 760px) { /* each row becomes a card, so nothing hides off the side */
+    .results table, .results tbody { display: block; }
+    .results thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .results tr:not([hidden]) { display: grid; gap: 6px; padding: 16px 18px; margin-bottom: 12px; border-radius: 20px 20px 20px 6px; background: var(--mist); }
+    .results td { border: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+    .results td::before { color: var(--grey); }
+    .results td:nth-child(-n+3) { display: block; }
+    .results td:nth-child(2) { font-weight: 700; font-size: 18px; order: -1; }
+    .bar { background: var(--paper); grid-column: 1 / -1; width: 100%; margin: 4px 0 0; order: 3; }
+    .results td:nth-child(4)::before { content: "Document"; }
+    .results td:nth-child(5)::before { content: "Runs"; }
+    .results td:nth-child(6)::before { content: "Facts found"; }
+    .results td:nth-child(7)::before { content: "Wrongly said “not in the contract”"; }
+    .results td:nth-child(8)::before { content: "Said “cannot tell”"; }
+    .results td:nth-child(9)::before { content: "Made up"; }
+    .results td:nth-child(10)::before { content: "Evidence"; }
+  }
   @media (prefers-reduced-motion: reduce) { :root { scroll-behavior: auto; } *, *::before, *::after { transition: none !important; animation: none !important; } }
 </style>
 <script>document.documentElement.classList.add("js")</script>

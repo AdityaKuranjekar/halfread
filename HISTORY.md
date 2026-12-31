@@ -32,6 +32,15 @@ Before this repo was made public on 24 December 2026, the work lived in a privat
 
 Results are in [evidence](evidence/README.md). Later changes are in the commit log.
 
+## 0.5.0
+
+- Added an MCP server, `halfread --serve`. It searches a document for your words and related words, and says what it tried and couldn't read. It opens only files inside the folder you choose.
+- Added an AI skill that asks an AI to search again in other words before it says "not found".
+- Added a Chrome extension with a "Check this" button. It was tested on a local copy of a chat page, not on the live ChatGPT, Claude and Gemini sites.
+- Added connectors for LangChain and LlamaIndex. Both examples ran with langchain-core 1.9.8 and llama-index-core 0.14.26.
+- The document search also tries related words, with settings to turn this off. The test page sorts mistakes by harm and shows where a fact got lost.
+- Added pages for results and tools.
+
 ## 0.4.0
 
 - Fixed three false passes. The checker keeps standalone amounts, rates and dates, rejects matches inside longer numbers or words, and counts repeated lines. Sections with identical bodies need their own headings.
