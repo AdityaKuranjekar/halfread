@@ -231,9 +231,10 @@ function variants(text, query) {
 
 /**
  * Where the words are: { total, places: [{ before, match, after, at }], inside, variants }. `at` is from 0 to 1.
- * Whole words only. When there are none, `inside` names the longer words that hold the same letters.
+ * Whole words unless `whole` is false. When there are none, `inside` names the longer words that hold the same letters.
+ * `from` and `to` are the place in the text itself. `bare` skips `inside` and `variants`.
  */
-export function find(text, query, starts) {
+export function find(text, query, starts, { whole: wholeWords = true, bare = false } = {}) {
   const words = trim(query);
   if (!words) return { total: 0, places: [], inside: [], variants: {} };
   text = text.normalize("NFC");
@@ -247,7 +248,7 @@ export function find(text, query, starts) {
   const edge = (c) => new RegExp(WORD, "u").test(c) && !UNSPACED.test(c);
   const first = words[0], last = words.at(-1);
   const body = pattern("");
-  const whole = (split) => (edge(first) ? `(?<!${WORD})` : "") + (/\p{N}/u.test(first) ? String.raw`(?<!\p{N}[.,])` : "")
+  const whole = (split) => !wholeWords ? pattern(split) : (edge(first) ? `(?<!${WORD})` : "") + (/\p{N}/u.test(first) ? String.raw`(?<!\p{N}[.,])` : "")
     + pattern(split)
     + (/\p{N}/u.test(last) ? String.raw`(?![.,]\p{N})` : "") + (edge(last) ? `(?!${WORD})` : "");
 
@@ -270,13 +271,13 @@ export function find(text, query, starts) {
     // no half words at the cut ends
     if (m.index > AROUND) before = before.replace(/^\S* /, "");
     if (end + AROUND < text.length) after = after.replace(/ \S*$/, "");
-    const place = { before: before.trimStart(), match: m[0].replace(/\s+/g, " "), after: after.trimEnd(), at: m.index / text.length };
+    const place = { before: before.trimStart(), match: m[0].replace(/\s+/g, " "), after: after.trimEnd(), at: m.index / text.length, from: m.index, to: end };
     if (starts) place.page = pageAt(starts, m.index);
     return place;
   });
 
   const inside = new Set();
-  if (!places.length) {
+  if (!places.length && !bare) {
     const left = new RegExp(`${WORD}*$`, "u"), right = new RegExp(`^${WORD}*`, "u");
     for (const m of text.matchAll(new RegExp(body, "giu"))) {
       const end = m.index + m[0].length;
@@ -285,5 +286,46 @@ export function find(text, query, starts) {
       if (inside.size === 6) break;
     }
   }
-  return { total: places.length, places, inside: [...inside], variants: places.length ? {} : variants(text, words) };
+  return { total: places.length, places, inside: [...inside], variants: places.length || bare ? {} : variants(text, words) };
+}
+
+/**
+ * Places for the other terms of every row the query names: { words: [{ word, count }], places: [{ ..., word }] }.
+ * Whole words only. No place is counted twice, or again when it is already among `exact`.
+ */
+export function related(text, query, rows, starts, exact = []) {
+  const only = { bare: true };
+  const has = (within, term) => find(within, term, undefined, only).total > 0;
+  const terms = new Set(rows.filter((row) => row.some((term) => has(query, term))).flat());
+  const all = [...terms].filter((term) => !has(query, term))
+    .flatMap((word) => find(text, word, starts, only).places.map((place) => ({ ...place, word })));
+  const taken = [...exact], places = [];
+  // the longer term wins where two overlap: "written notice" rather than "notice"
+  for (const place of all.sort((a, b) => (b.to - b.from) - (a.to - a.from))) {
+    if (taken.some((other) => place.from < other.to && other.from < place.to)) continue;
+    taken.push(place);
+    places.push(place);
+  }
+  places.sort((a, b) => a.from - b.from);
+  const counts = new Map();
+  for (const { word } of places) counts.set(word, (counts.get(word) ?? 0) + 1);
+  return { words: [...counts].map(([word, count]) => ({ word, count })), places };
+}
+
+/** The words in own.html#words=..., as plain text of at most 100 characters. */
+export function hashWords(hash) {
+  const found = /^#words=([^&]*)/.exec(hash ?? "");
+  if (!found) return "";
+  try { return decodeURIComponent(found[1]).replace(/\s+/g, " ").trim().slice(0, 100).trim(); } catch { return ""; }
+}
+
+// The two search settings, kept on this device when the browser allows it
+const OPTIONS = "halfread-search";
+export function loadOptions(storage = () => localStorage) {
+  let was = null;
+  try { was = JSON.parse(storage().getItem(OPTIONS)); } catch { /* storage refused, or nothing kept */ }
+  return { related: was?.related !== false, whole: was?.whole !== false };
+}
+export function saveOptions(options, storage = () => localStorage) {
+  try { storage().setItem(OPTIONS, JSON.stringify(options)); } catch { /* they last until the page is closed */ }
 }

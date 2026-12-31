@@ -7,7 +7,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { deflateRawSync, crc32 } from "node:zlib";
 import { build } from "../docs/contract.js";
-import { plant, ask, check, clean, find, mainWords, PAGE } from "../docs/own.js";
+import { plant, ask, check, clean, find, mainWords, PAGE, related, hashWords, loadOptions, saveOptions } from "../docs/own.js";
+import { WORDS } from "../docs/words.js";
 import { toDocx, fromDocx, LIMITS } from "../docs/docx.js";
 
 const sentence = "The depot manager records each pallet before the morning shift begins. ";
@@ -450,4 +451,48 @@ test("Word: hidden text is left out", async () => {
   const run = (props, words) => `<w:r><w:rPr>${props}</w:rPr><w:t xml:space="preserve">${words}</w:t></w:r>`;
   const got = await fromDocx(word(`<w:p>${run("", "Seen ")}${run("<w:vanish/>", "SECRET ")}${run('<w:vanish w:val="0"/>', "too")}</w:p>`));
   assert.equal(got, "Seen too");
+});
+
+// ---- related words and search settings
+
+test("related: exclusive finds nowhere else and anyone but", () => {
+  const text = "In Kenya, and nowhere else, the Buyer shall not buy from anyone but the Supplier.";
+  assert.equal(find(text, "exclusive").total, 0);
+  const r = related(text, "Exclusive", WORDS);
+  assert.deepEqual(r.words, [{ word: "nowhere else", count: 1 }, { word: "anyone but", count: 1 }]);
+  assert.deepEqual(r.places.map((p) => p.match), ["nowhere else", "anyone but"]);
+  assert.deepEqual(related(text, "pallet", WORDS), { words: [], places: [] });
+  assert.deepEqual(related(text, "inexclusive", WORDS).places, []);
+});
+
+test("related: no place twice, and none that the exact words already show", () => {
+  const text = "Written notice is needed. Notices go by post. Give notice.";
+  const exact = find(text, "notice").places;
+  const r = related(text, "notice", WORDS, undefined, exact);
+  assert.deepEqual(r.places.map((p) => p.match), ["Notices"]);
+  const all = related(text, "notify", WORDS).places;
+  assert.deepEqual(all.map((p) => p.match), ["Written notice", "Notices", "notice"]);
+});
+
+test("find: whole words can be switched off", () => {
+  const text = "The Supplier shall deliver overall.";
+  assert.equal(find(text, "all").total, 0);
+  assert.equal(find(text, "all", undefined, { whole: false }).total, 2);
+});
+
+test("settings: defaults, kept choices, and refused storage", () => {
+  const kept = new Map(), storage = () => ({ getItem: (k) => kept.get(k) ?? null, setItem: (k, v) => kept.set(k, v) });
+  assert.deepEqual(loadOptions(storage), { related: true, whole: true });
+  saveOptions({ related: false, whole: false }, storage);
+  assert.deepEqual(loadOptions(storage), { related: false, whole: false });
+  const refused = () => { throw new Error("refused"); };
+  assert.deepEqual(loadOptions(refused), { related: true, whole: true });
+  saveOptions({ related: false, whole: true }, refused);
+});
+
+test("link words: decoded, limited to 100 characters, and bad input ignored", () => {
+  assert.equal(hashWords("#words=price%20increase"), "price increase");
+  assert.equal(hashWords("#words=%3Cb%3E"), "<b>");
+  assert.equal(hashWords(`#words=${"a".repeat(300)}`).length, 100);
+  for (const hash of ["", "#", "#other=1", "#words=", "#words=%E0%A4%A", undefined]) assert.equal(hashWords(hash), "");
 });
