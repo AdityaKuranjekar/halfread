@@ -13,6 +13,32 @@
 <link rel="preload" href="anek.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="atkinson.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
+<style>
+.harm { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 10px; font-size: 16px; }
+.harm li { padding: 6px 12px; border-radius: 12px; line-height: 1.25; }
+.harm .harm-1 { background: var(--pink); color: var(--ink); font-weight: 700; }
+.harm .harm-2 { background: var(--ink2); box-shadow: inset 0 0 0 2px var(--pink); color: #fff; font-weight: 700; }
+.harm .harm-3 { background: var(--ink2); box-shadow: inset 0 0 0 1px var(--greyd); color: #fff; }
+.lost, .misses-box { display: grid; gap: 14px; }
+.chain { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.2fr); gap: 20px; }
+.chain li { position: relative; display: grid; align-content: start; gap: 6px; padding: 14px; border-radius: 18px 18px 18px 6px; min-width: 0; }
+.chain li.known { background: var(--mist); border: 2px solid var(--ink); color: var(--ink); }
+.chain li.known.answer-step { border-color: var(--pinkd); }
+.chain li.unknown { background: var(--paper); border: 2px dashed var(--edge); color: var(--grey); }
+.chain li:not(:last-child)::after { content: "→"; position: absolute; right: -18px; top: 50%; transform: translateY(-50%); color: var(--grey); font-weight: 700; font-size: 16px; line-height: 1; }
+.step-label { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--grey); }
+.step-main { font-size: 16px; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+.step-sub { font-size: 14px; line-height: 1.45; color: var(--ink3); overflow-wrap: anywhere; }
+.follow-label { font-weight: 700; }
+.misses { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.misses li { background: var(--mist); border-radius: 16px 16px 16px 6px; padding: 12px 16px; display: grid; gap: 4px; overflow-wrap: anywhere; }
+.miss-head { font-weight: 700; line-height: 1.35; }
+.miss-detail { font-size: 16px; color: var(--ink3); line-height: 1.4; }
+@media (max-width: 680px) {
+  .chain { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+  .chain li:not(:last-child)::after { content: "↓"; right: auto; left: 50%; top: auto; bottom: -20px; transform: translateX(-50%); }
+}
+</style>
 <script>document.documentElement.classList.add("js")</script>
 </head>
 <body>
@@ -71,6 +97,7 @@
     <div class="result">
     <div class="headline"><div><h2 id="headline"></h2><p id="meaning"></p></div><div id="half"></div></div>
     <p id="why" hidden></p>
+    <ul id="harm" class="harm" aria-label="Mistakes by harm" hidden></ul>
     <figure class="pages">
       <div id="track" role="img"></div>
       <figcaption><span>Page 1</span><span id="last"></span></figcaption>
@@ -78,6 +105,17 @@
     <p class="legend"><span class="key right">Found</span><span class="key denied">Said it wasn’t there</span><span class="key wrong">Wrong answer</span><span class="key unsure">Couldn’t tell</span><span class="key blank">No answer</span><span class="key none">No question on this page</span></p>
     </div>
     <div id="next"><ul id="advice"></ul></div>
+    <section id="lost" class="lost" aria-labelledby="lost-head" hidden>
+      <h3 id="lost-head">Where it got lost</h3>
+      <ol id="lost-chain" class="chain"></ol>
+      <p class="follow-label">Ask your AI this next</p>
+      <pre id="followup" tabindex="0" aria-label="Follow-up question for your AI"></pre>
+      <p class="row"><button type="button" id="copy-followup">Copy question</button><span class="note" id="followup-copied" role="status"></span></p>
+    </section>
+    <section id="misses-box" class="misses-box" aria-labelledby="misses-head" hidden>
+      <h3 id="misses-head">Misses, worst first</h3>
+      <ol id="misses" class="misses"></ol>
+    </section>
     <details id="sharing"><summary>Share</summary>
       <label for="ai">AI name (optional)</label>
       <input id="ai" type="text" maxlength="40" autocomplete="off">

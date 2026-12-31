@@ -139,15 +139,16 @@ async function open({ store = new Map(), navigator = {} } = {}) {
     localStorage: { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) },
     location: { hash: "" }, navigator, scrollTo() {},
   })) Object.defineProperty(globalThis, key, { value, configurable: true, writable: true });
-  await import(`../docs/test.js?${Math.random()}`);
+  const mod = await import(`../docs/test.js?${Math.random()}`);
   const click = (id) => byId[id].on.click();
   const paste = (say) => {
     const [, number, size] = byId.which.textContent.match(/HR-(\d+)-([SLX])/);
     const c = build(Number(number), size);
     byId.reply.value = `${c.id}\n${c.questions.map((q) => `${q.n}. ${say(q)}`).join("\n")}`;
     click("mark");
+    return c;
   };
-  return { $: byId, radios, store, click, paste };
+  return { $: byId, radios, store, click, paste, mod };
 }
 
 test("the contract number is kept over a reload", async () => {
@@ -277,4 +278,124 @@ test("steps: a browser that refuses storage starts at the first step", () => {
   const page = walk({ get() { throw new Error("blocked"); }, set() { throw new Error("blocked"); } });
   stepper(page.$, ["a", "b", "c"], { key: "k" }).go(1);
   assert.deepEqual(page.seen(), ["done", "now", "later"]);
+});
+
+test("harm ranking orders denied, then wrong or invented, then unsure or blank", async () => {
+  const page = await open();
+  const { harmRank, rankMisses, harmCounts, worstMiss, followUpQuestion } = page.mod;
+  const c = build(48213, "S");
+  const facts = real(c).sort((a, b) => a.at - b.at);
+  const [fUnsure, fWrong, fDenied, fBlank] = facts;
+  const replyText = c.questions.map((q) => {
+    if (q === fUnsure) return `${q.n}. cannot tell`;
+    if (q === fWrong) return `${q.n}. 999`;
+    if (q === fDenied) return `${q.n}. not in the contract`;
+    if (q === fBlank) return `${q.n}.`;
+    if (!q.answer && q.name === "Royalty") return `${q.n}. 7%`;
+    return `${q.n}. ${q.answer ?? "not in the contract"}`;
+  }).join("\n");
+  const marks = mark(c, replyText);
+  assert.deepEqual(harmCounts(marks), { denied: 1, wrong: 2, mild: 2 });
+  const ranked = rankMisses(marks);
+  assert.deepEqual(ranked.map((m) => harmRank(m)), [1, 2, 2, 3, 3]);
+  assert.equal(ranked[0].name, fDenied.name);
+  assert.equal(ranked[1].name, fWrong.name);
+  assert.equal(ranked[2].name, "Royalty");
+  assert.equal(worstMiss(marks).name, fDenied.name);
+  const q = followUpQuestion(worstMiss(marks));
+  assert.ok(q.includes(fDenied.title));
+  assert.ok(q.includes(`page ${fDenied.page}`));
+  assert.match(q, /given page/i);
+});
+
+test("worst miss picks wrong over mild, and invented when no real fact is wrong or denied", async () => {
+  const page = await open();
+  const { worstMiss } = page.mod;
+  const c = build(48213, "S");
+  const facts = real(c).sort((a, b) => a.at - b.at);
+  const wrongOverMild = mark(c, c.questions.map((q) => {
+    if (q === facts[0]) return `${q.n}. cannot tell`;
+    if (q === facts[5]) return `${q.n}. 999`;
+    return `${q.n}. ${q.answer ?? "not in the contract"}`;
+  }).join("\n"));
+  assert.equal(worstMiss(wrongOverMild).name, facts[5].name);
+
+  const inventedOverMild = mark(c, c.questions.map((q) => {
+    if (q === facts[0]) return `${q.n}. cannot tell`;
+    if (!q.answer && q.name === "Royalty") return `${q.n}. 7%`;
+    return `${q.n}. ${q.answer ?? "not in the contract"}`;
+  }).join("\n"));
+  assert.equal(worstMiss(inventedOverMild).name, "Royalty");
+
+  const mildOnly = mark(c, c.questions.map((q) => {
+    if (q === facts[3]) return `${q.n}. cannot tell`;
+    return `${q.n}. ${q.answer ?? "not in the contract"}`;
+  }).join("\n"));
+  assert.equal(worstMiss(mildOnly).name, facts[3].name);
+
+  const perfect = mark(c, c.questions.map((q) => `${q.n}. ${q.answer ?? "not in the contract"}`).join("\n"));
+  assert.equal(worstMiss(perfect), null);
+});
+
+test("result page shows harm counts, sorted misses, 4-step lost picture, and keeps 15-row table in page order", async () => {
+  let copied = "";
+  const page = await open({ navigator: { clipboard: { writeText: async (t) => { copied = t; } } } });
+  const c = page.paste((q) => {
+    if (q.name === "Governing law") return "cannot tell";
+    if (q.name === "Price increase") return "not in the contract";
+    if (q.name === "Late payment") return "99%";
+    if (!q.answer && q.name === "Royalty") return "7%";
+    return q.answer ?? "not in the contract";
+  });
+  const deniedFact = c.questions.find((q) => q.name === "Price increase");
+
+  // Harm counts row, worst first
+  assert.equal(page.$.harm.hidden, false);
+  assert.deepEqual(page.$.harm.children.map((li) => li.textContent), [
+    "1 said it wasn’t there",
+    "2 wrong or made up",
+    "1 can’t tell or blank",
+  ]);
+
+  // Sorted misses list, worst first
+  assert.equal(page.$["misses-box"].hidden, false);
+  assert.equal(page.$.misses.children.length, 4);
+  assert.match(page.$.misses.children[0].children[0].textContent, /Said it wasn’t there.*Price increase/);
+  assert.match(page.$.misses.children[1].children[0].textContent, /Wrong answer.*Late payment/);
+  assert.match(page.$.misses.children[2].children[0].textContent, /Made-up answer.*Royalty/);
+  assert.match(page.$.misses.children[3].children[0].textContent, /Couldn’t tell.*Governing law/);
+
+  // 15-row table stays in page order (12 real facts in page order, then 3 absent)
+  assert.equal(page.$.rows.children.length, 15);
+  const tablePages = page.$.rows.children.slice(0, 12).map((tr) => Number(tr.children[0].textContent));
+  assert.ok(tablePages.every((p, i) => !i || p >= tablePages[i - 1]), String(tablePages));
+  assert.deepEqual(page.$.rows.children.slice(12).map((tr) => tr.children[0].textContent), ["None", "None", "None"]);
+
+  // "Where it got lost" 4-step picture for the worst miss + copyable follow-up
+  assert.equal(page.$.lost.hidden, false);
+  const steps = page.$["lost-chain"].children;
+  assert.equal(steps.length, 4);
+  assert.deepEqual(steps.map((s) => s.children[0].textContent), ["Page", "Text given", "Words searched", "Answer"]);
+  assert.ok(steps[0].children[1].textContent.includes(`Page ${deniedFact.page}`));
+  assert.ok(steps[0].children[1].textContent.includes(deniedFact.title));
+  assert.equal(steps[0].children[2].textContent, deniedFact.clause);
+  assert.equal(steps[1].className, "unknown");
+  assert.equal(steps[1].children[1].textContent, "We can’t see this");
+  assert.equal(steps[2].className, "unknown");
+  assert.equal(steps[2].children[1].textContent, "We can’t see this");
+  assert.equal(steps[3].children[1].textContent, "Said it wasn’t there");
+
+  assert.ok(page.$.followup.textContent.includes(deniedFact.title));
+  assert.ok(page.$.followup.textContent.includes(`page ${deniedFact.page}`));
+  await page.click("copy-followup");
+  assert.equal(copied, page.$.followup.textContent);
+  assert.equal(page.$["followup-copied"].textContent, "Question copied.");
+});
+
+test("when nothing is missed, the harm counts, misses list and lost picture are hidden", async () => {
+  const page = await open();
+  page.paste((q) => q.answer ?? "not in the contract");
+  assert.equal(page.$.harm.hidden, true);
+  assert.equal(page.$.lost.hidden, true);
+  assert.equal(page.$["misses-box"].hidden, true);
 });
