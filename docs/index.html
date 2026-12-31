@@ -294,20 +294,20 @@ html:not(.js) .stage canvas{display:none}
         <div class="pict docs" id="docs" role="img" aria-label="In 87 of 100 cases, only part came back without warning."></div>
         <p class="num" id="n87"><span>87</span> <small>of 100</small></p>
         <p class="what">merger agreements</p>
-        <p>where Stateful Swarms left parts out without warning.</p>
+        <p>where Stateful Swarms left parts out without warning when asked for “all”, before our fix.</p>
         <button type="button" class="switch needs" id="fix">Show it with our fix</button>
       </div>
       <div>
         <div class="pict six" id="six" role="img" aria-label="All six chats lost the contract without warning."></div>
         <p class="num"><span>6</span> <small>of 6</small></p>
         <p class="what">chats</p>
-        <p>A small AI on our computer ran out of room, dropped the contract and said “not in the contract.”</p>
+        <p>We gave a small AI more than it had room for. It dropped the contract and said “not in the contract.”</p>
       </div>
       <div>
         <div class="pict thirty" id="thirty" role="img" aria-label="In 28 tests, the tools found every fact. In two, they said a fact was missing when it was there."></div>
         <p class="num"><span>28</span> <small>of 30</small></p>
         <p class="what">tests</p>
-        <p>AI coding tools found all 12 facts in a <span class="nb">250-page</span> contract.</p>
+        <p>AI coding tools found all 12 facts we hid in a made-up <span class="nb">250-page</span> contract.</p>
       </div>
     </div>
   </div>
@@ -333,6 +333,7 @@ html:not(.js) .stage canvas{display:none}
         <div>
           <p>Fail the build if your tool gives back the wrong text without warning.</p>
           <pre id="cmd" tabindex="0" role="group" aria-label="Commands to install and run halfread">pip install git+https://github.com/AdityaKuranjekar/halfread
+halfread --init
 halfread my_reader.py:read</pre>
           <button type="button" class="needs" id="copy">Copy commands</button>
         </div>
@@ -348,7 +349,7 @@ halfread my_reader.py:read</pre>
       <details name="more" id="sources">
         <summary>Sources and credits</summary>
         <div>
-          <p>The tool was Stateful Swarms by IRYS. <a href="https://github.com/dl1683/irys-stateful-swarms/pull/60">Our fix is open for review</a></p>
+          <p>The tool was Stateful Swarms by IRYS. <a href="https://github.com/dl1683/irys-stateful-swarms/pull/60">IRYS merged our fix</a> on 31 December 2026.</p>
           <p><a href="https://github.com/AdityaKuranjekar/halfread">GitHub</a><br><a href="https://github.com/AdityaKuranjekar/halfread/tree/main/evidence">All our tests, including the ones that failed</a></p>
           <p>Contract from CUAD, The Atticus Project, CC BY 4.0.<br>Built for the IRYS Prove &amp; Build challenge.</p>
         </div>
@@ -389,7 +390,7 @@ let fixed=false;
 $("fix").onclick=()=>{
   fixed=!fixed;$("fix").textContent=fixed?"Show it without our fix":"Show it with our fix";
   $("docs").classList.toggle("fixed",fixed);count($("n87").firstChild,fixed?87:0,fixed?0:87,fixed?900:1300);
-  $("docs").setAttribute("aria-label",fixed?"With our proposed fix, that happened in 0 of 100 cases.":"In 87 of 100 cases, only part came back without warning.");
+  $("docs").setAttribute("aria-label",fixed?"With our fix, that happened in 0 of 100 cases.":"In 87 of 100 cases, only part came back without warning.");
 };
 $("copy").onclick=()=>{
   const b=$("copy"),ok=()=>{b.textContent="Copied";setTimeout(()=>b.textContent="Copy commands",1600)};

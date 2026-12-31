@@ -69,7 +69,7 @@ Add `--report result.html` to see which lines went missing. Each row is one requ
 
 [![The report for the original Swarms reader. For the request all, 2 of 27 lines came back and 25 are marked as missing.](docs/charts/report.png)](https://adityakuranjekar.github.io/halfread/report-before.html)
 
-Compare the reports [before](https://adityakuranjekar.github.io/halfread/report-before.html) and [after](https://adityakuranjekar.github.io/halfread/report-after.html) our proposed fix.
+Compare the reports [before](https://adityakuranjekar.github.io/halfread/report-before.html) and [after](https://adityakuranjekar.github.io/halfread/report-after.html) our fix.
 
 [Developer guide](GUIDE.md) · [Your own documents](GUIDE.md#check-with-your-own-document) · [GitHub Actions](GUIDE.md#add-it-to-your-build) · [MCP servers](GUIDE.md#check-an-mcp-server)
 
@@ -198,7 +198,7 @@ A label such as "page 1 of 3" can explain a partial reply to `all`. For a sectio
 
 ## The fix for Stateful Swarms
 
-[Pull request #60](https://github.com/dl1683/irys-stateful-swarms/pull/60) is open for review.
+[Pull request #60](https://github.com/dl1683/irys-stateful-swarms/pull/60) was merged into Stateful Swarms on 31 December 2026.
 
 <details>
 <summary><b>What the two patches change</b></summary>

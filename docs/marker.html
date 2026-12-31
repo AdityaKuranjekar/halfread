@@ -281,7 +281,7 @@ footer p{color:var(--grey)}
  </div>
  <div class="cols">
   <p>It sent back that one clause and never mentioned the rest.</p>
-  <p>A real bug in Stateful Swarms, an open-source tool by IRYS. <a href="https://github.com/dl1683/irys-stateful-swarms/pull/60">Our fix</a> is open for review, not accepted yet.</p>
+  <p>A real bug in Stateful Swarms, an open-source tool by IRYS. <a href="https://github.com/dl1683/irys-stateful-swarms/pull/60">Our fix</a> was merged on 31 December 2026.</p>
  </div>
 </section>
 
@@ -363,7 +363,7 @@ footer p{color:var(--grey)}
  <ul>
   <li><a href="https://github.com/AdityaKuranjekar/halfread">Code on GitHub</a></li>
   <li><a href="https://github.com/AdityaKuranjekar/halfread/tree/main/evidence">All tests, failed ones too</a></li>
-  <li><a href="https://github.com/dl1683/irys-stateful-swarms/pull/60">Our pull request, still open</a></li>
+  <li><a href="https://github.com/dl1683/irys-stateful-swarms/pull/60">Our pull request, merged</a></li>
   <li><a href="classic.html">The bug, replayed step by step</a></li>
  </ul>
  <p>Contract: CUAD, The Atticus Project, CC BY 4.0. Built for the IRYS Prove &amp; Build challenge.</p>
@@ -543,7 +543,7 @@ function tallies(){
 
 $('#fix').onclick=e=>{const b=e.currentTarget,on=b.getAttribute('aria-checked')!=='true';b.setAttribute('aria-checked',on);
  $('#n87').innerHTML=(on?'0':'87')+' <small>of 100</small>';
- $('#t87').innerHTML=on?'merger agreements came back in part with our fix, which is open for review and not accepted yet.':'merger agreements came back in part when we asked that tool for &ldquo;all&rdquo;, with no warning.';
+ $('#t87').innerHTML=on?'merger agreements came back in part with our fix, which IRYS merged on 31 December 2026.':'merger agreements came back in part when we asked that tool for &ldquo;all&rdquo;, with no warning.';
  marks87(on)};
 function marks87(on){$('#t1').querySelectorAll('[data-hit]').forEach(p=>p.setAttribute('stroke',on?'#131712':'#e0450f'))}
 $('#copy').onclick=e=>{const b=e.currentTarget,say=t=>{b.textContent=t;setTimeout(()=>b.textContent='Copy the commands',2000)};

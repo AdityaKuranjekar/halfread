@@ -28,6 +28,7 @@ Before this repo was made public on 24 December 2026, the work lived in a privat
 | 26 Dec | Ran the no-code test on Claude Code, and on a local model through Ollama | Claude Code found everything. We expected Ollama to cut long contracts silently. It did not: it refused them with an error |
 | 26 Dec | Added a test for your own document, and Word files | |
 | 27 Dec | Tried the other ways of using Ollama | Single messages are refused with an error. In a longer chat, the contract was dropped silently, 6 of 6 times. Others had reported this before us |
+| 31 Dec | IRYS merged [pull request #60](https://github.com/dl1683/irys-stateful-swarms/pull/60) into Stateful Swarms | Final reports are still not shown to be better |
 
 Results are in [evidence](evidence/README.md). Later changes are in the commit log.
 
