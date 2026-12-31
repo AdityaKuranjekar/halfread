@@ -70,7 +70,9 @@ async function copy(text, status, done) {
     $(status).textContent = done;
     return true;
   } catch {
-    $(status).textContent = status === "copied" ? "Select the questions below and copy them." : "Select the result and copy it.";
+    $(status).textContent = status === "copied" ? "Select the questions below and copy them."
+      : status === "followup-copied" ? "Select the question above and copy it."
+      : "Select the result and copy it.";
     if (status === "copied") $("prompt").parentElement.open = true;
   }
 }
@@ -89,6 +91,42 @@ $("clip").addEventListener("click", async () => {
 
 const VERDICT = { right: "Found", denied: "Said it wasn’t there", wrong: "Wrong answer", unsure: "Couldn’t tell", blank: "No answer" };
 const times = (n, one) => `${n} ${n === 1 ? one : `${one}s`}`;
+const clip = (s) => (s.length > 90 ? `${s.slice(0, 90)}…` : s);
+
+/** Harm order: 1 denied (worst), 2 wrong or made up, 3 can't tell or blank (mild), 0 right. */
+export function harmRank(m) {
+  if (m.verdict === "denied") return 1;
+  if (m.verdict === "wrong") return 2;
+  if (m.verdict === "unsure" || m.verdict === "blank") return 3;
+  return 0;
+}
+
+export function rankMisses(marks) {
+  return marks
+    .filter((m) => harmRank(m) > 0)
+    .sort((a, b) => harmRank(a) - harmRank(b) || (a.answer ? 0 : 1) - (b.answer ? 0 : 1) || (a.at ?? 2) - (b.at ?? 2) || a.n - b.n);
+}
+
+export function harmCounts(marks) {
+  const counts = { denied: 0, wrong: 0, mild: 0 };
+  for (const m of marks) {
+    const r = harmRank(m);
+    if (r === 1) counts.denied += 1;
+    else if (r === 2) counts.wrong += 1;
+    else if (r === 3) counts.mild += 1;
+  }
+  return counts;
+}
+
+export function worstMiss(marks) {
+  return rankMisses(marks)[0] ?? null;
+}
+
+export function followUpQuestion(miss) {
+  if (!miss) return "";
+  if (miss.answer) return `Read the "${miss.title}" clause on page ${miss.page} and answer: ${miss.question} Also tell me whether you were given page ${miss.page}.`;
+  return `Check the contract again for "${miss.name}". Quote the exact clause if it is there, or say it is not in the contract, and tell me whether you were given the whole document.`;
+}
 
 // headline, one line, the mascot's face, and the one thing to do next
 function headline(s, marks) {
@@ -133,6 +171,69 @@ function show(reply, target, from = "", why = "") {
   const todo = document.createElement("li");
   todo.textContent = next;
   $("advice").replaceChildren(todo);
+  const misses = rankMisses(marks);
+  const counts = harmCounts(marks);
+  const harmItems = [
+    [counts.denied, `${counts.denied} said it wasn’t there`, "harm-1"],
+    [counts.wrong, `${counts.wrong} wrong or made up`, "harm-2"],
+    [counts.mild, `${counts.mild} can’t tell or blank`, "harm-3"],
+  ].filter(([n]) => n > 0).map(([, text, cls]) => {
+    const li = document.createElement("li");
+    li.className = cls;
+    li.textContent = text;
+    return li;
+  });
+  $("harm").replaceChildren(...harmItems);
+  $("harm").hidden = harmItems.length === 0;
+  const worst = worstMiss(marks);
+  if (worst) {
+    const step = (cls, label, main, sub) => {
+      const li = document.createElement("li");
+      li.className = cls;
+      const a = document.createElement("span");
+      a.className = "step-label";
+      a.textContent = label;
+      const b = document.createElement("span");
+      b.className = "step-main";
+      b.textContent = main;
+      const c = document.createElement("span");
+      c.className = "step-sub";
+      c.textContent = sub;
+      li.append(a, b, c);
+      return li;
+    };
+    const answerLabel = !worst.answer && worst.verdict === "wrong" ? "Made-up answer" : VERDICT[worst.verdict];
+    const answerDetail = worst.said ? `AI said: ${clip(worst.said)}` : "AI left this blank.";
+    $("lost-chain").replaceChildren(
+      step("known", "Page", worst.answer ? `Page ${worst.page}: ${worst.title}` : "Not in the contract", worst.answer ? worst.clause : `There’s no clause for ${worst.name.toLowerCase()}.`),
+      step("unknown", "Text given", "We can’t see this", "Chat apps don’t show which pages were passed to the model."),
+      step("unknown", "Words searched", "We can’t see this", "Chat apps don’t show which words the model looked up."),
+      step("known answer-step", "Answer", answerLabel, answerDetail),
+    );
+    $("followup").textContent = followUpQuestion(worst);
+    $("followup-copied").textContent = "";
+    $("lost").hidden = false;
+  } else {
+    $("lost-chain").replaceChildren();
+    $("followup").textContent = "";
+    $("followup-copied").textContent = "";
+    $("lost").hidden = true;
+  }
+  $("misses").replaceChildren(...misses.map((m) => {
+    const li = document.createElement("li");
+    const head = document.createElement("span");
+    head.className = harmRank(m) <= 2 ? "miss-head bad" : "miss-head";
+    const kind = !m.answer && m.verdict === "wrong" ? "Made-up answer" : VERDICT[m.verdict];
+    head.textContent = m.page ? `${kind} · Page ${m.page}: ${m.name}` : `${kind} · ${m.name}`;
+    const detail = document.createElement("span");
+    detail.className = "miss-detail";
+    const truth = m.answer ? `Contract says: ${m.answer}.` : "Not in the contract.";
+    const aiSaid = m.said ? ` AI said: ${clip(m.said)}` : "";
+    detail.textContent = `${truth}${aiSaid}`;
+    li.append(head, detail);
+    return li;
+  }));
+  $("misses-box").hidden = misses.length === 0;
   $("last").textContent = `Page ${target.pages}`;
   const real = marks.filter((m) => m.answer).sort((a, b) => a.at - b.at);
   const said = (m) => `Page ${m.page}. ${m.name}. ${VERDICT[m.verdict]}.`;
@@ -196,6 +297,10 @@ $("mark").addEventListener("click", () => {
   }
 });
 const copyResult = () => copy(shareText(result), "shared", "Result copied.");
+$("copy-followup").addEventListener("click", () => {
+  const q = $("followup").textContent;
+  if (q) copy(q, "followup-copied", "Question copied.");
+});
 $("ai").addEventListener("input", () => { if (result) $("preview").textContent = shareText(result); });
 $("share").addEventListener("click", copyResult);
 if (navigator.share) {
