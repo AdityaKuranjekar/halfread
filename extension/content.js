@@ -89,7 +89,7 @@
   let activePanel = null;
   let activeTrigger = null;
 
-  const checkedText = new WeakMap();
+  let checkedText = new WeakMap();
 
   function getBlockTextWithoutCode(el) {
     let text = "";
@@ -158,7 +158,9 @@
     return null;
   }
 
+  // Never replaces words the person has already typed: then the question is copied instead.
   function fillChatInput(el, text) {
+    if ((el.value ?? el.textContent ?? "").trim()) return false;
     el.focus();
     if (el.tagName === "TEXTAREA" || el.tagName === "INPUT") {
       const proto = Object.getPrototypeOf(el);
@@ -173,9 +175,9 @@
       return true;
     }
     if (el.isContentEditable) {
-      el.textContent = text;
-      el.dispatchEvent(new InputEvent("input", { bubbles: true, data: text, inputType: "insertText" }));
-      return true;
+      // the editors on these sites follow real typing, not a changed textContent
+      document.execCommand("insertText", false, text);
+      return el.textContent.trim().length > 0;
     }
     return false;
   }
@@ -385,9 +387,9 @@
       }
       try {
         await navigator.clipboard.writeText(question);
-        status.textContent = "Couldn't find the chat box, so I copied it. Paste it in.";
+        status.textContent = "Copied. Paste it into the chat box.";
       } catch {
-        status.textContent = "Couldn't find the chat box. Copy the question below.";
+        status.textContent = "Copy this question into the chat box.";
         if (!panel.querySelector(".fallback")) {
           const area = document.createElement("textarea");
           area.className = "fallback";
@@ -530,6 +532,7 @@
 
   function removeAllInjected() {
     closePanel(false);
+    checkedText = new WeakMap(); // so the buttons come back when the site is turned on again
     for (const node of document.querySelectorAll("[data-halfread-host]")) {
       node.remove();
     }

@@ -4,12 +4,13 @@ import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const require = createRequire(import.meta.url);
 const here = dirname(fileURLToPath(import.meta.url));
 const extDir = resolve(here, "../extension");
-const detect = require(join(extDir, "detect.js"));
+await import(pathToFileURL(join(extDir, "detect.js")).href); // a classic script: it puts its functions on globalThis
+const detect = globalThis.HalfreadDetect;
 
 const TRUE_PHRASES = [
   "An exclusivity clause was not found in the contract.",
@@ -277,6 +278,29 @@ test("browser check: injects button and shadow panel on a local fake chat page",
     assert.match(panel.boxVal, /cannot tell/i);
     assert.equal(submitted, false, "Must never send the chat message");
     assert.ok(panel.right <= 360, `Panel should fit within 360px viewport (right=${panel.right})`);
+
+    // words the person has already typed stay as they are
+    const kept = await page.evaluate(async () => {
+      const box = document.getElementById("prompt-textarea");
+      box.value = "my own draft";
+      document.querySelector('[data-halfread-host="panel"]').shadowRoot.querySelector("button.btn").click();
+      return box.value;
+    });
+    assert.equal(kept, "my own draft");
+
+    // a rich text box, as these sites use
+    const rich = await page.evaluate(async () => {
+      const old = document.getElementById("prompt-textarea");
+      const box = document.createElement("div");
+      box.id = "prompt-textarea";
+      box.contentEditable = "true";
+      box.style.cssText = "width:200px;height:60px";
+      old.replaceWith(box);
+      document.querySelector('[data-halfread-host="panel"]').shadowRoot.querySelector("button.btn").click();
+      return box.textContent;
+    });
+    assert.match(rich, /three other wordings/i);
+    assert.equal(submitted, false, "Must never send the chat message");
   } finally {
     await browser.close();
   }
