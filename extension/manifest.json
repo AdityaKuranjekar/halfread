@@ -1,11 +1,15 @@
 {
   "manifest_version": 3,
   "name": "halfread",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Checks AI \"not found\" claims on ChatGPT, Claude, and Gemini.",
   "permissions": [
-    "storage"
+    "storage",
+    "contextMenus"
   ],
+  "background": {
+    "service_worker": "background.js"
+  },
   "icons": {
     "16": "icons/icon-16.png",
     "48": "icons/icon-48.png",

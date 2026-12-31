@@ -10,7 +10,9 @@ const require = createRequire(import.meta.url);
 const here = dirname(fileURLToPath(import.meta.url));
 const extDir = resolve(here, "../extension");
 await import(pathToFileURL(join(extDir, "detect.js")).href); // a classic script: it puts its functions on globalThis
+await import(pathToFileURL(join(extDir, "background.js")).href);
 const detect = globalThis.HalfreadDetect;
+const bg = globalThis.HalfreadBackground;
 
 const TRUE_PHRASES = [
   "An exclusivity clause was not found in the contract.",
@@ -131,8 +133,10 @@ test("manifest.json is valid MV3 with minimal permissions and existing files", (
   const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
 
   assert.equal(manifest.manifest_version, 3);
-  assert.deepEqual(manifest.permissions, ["storage"]);
+  assert.equal(manifest.version, "0.2.0");
+  assert.deepEqual([...manifest.permissions].sort(), ["contextMenus", "storage"]);
   assert.equal(manifest.host_permissions, undefined);
+  assert.equal(manifest.background?.service_worker, "background.js");
 
   const expectedMatches = [
     "https://chatgpt.com/*",
@@ -146,6 +150,7 @@ test("manifest.json is valid MV3 with minimal permissions and existing files", (
     ...Object.values(manifest.icons || {}),
     ...Object.values(manifest.action?.default_icon || {}),
     manifest.action?.default_popup,
+    manifest.background?.service_worker,
     ...manifest.content_scripts.flatMap((cs) => [...(cs.js || []), ...(cs.css || [])]),
   ].filter(Boolean));
 
@@ -177,6 +182,95 @@ test("security hygiene: no innerHTML, no inline scripts, no remote code", () => 
   const popupHtml = readFileSync(join(extDir, "popup.html"), "utf8");
   assert.doesNotMatch(popupHtml, /<script(?![^>]*\bsrc=)[^>]*>/i, "popup.html must not have inline scripts");
   assert.doesNotMatch(popupHtml, /\bon[a-z]+\s*=/i, "popup.html must not have inline event handlers");
+});
+
+function makeFakeChrome() {
+  const installedListeners = [];
+  const clickedListeners = [];
+  const createdMenus = [];
+  const openedTabs = [];
+  return {
+    createdMenus,
+    openedTabs,
+    chrome: {
+      runtime: {
+        onInstalled: { addListener: (fn) => installedListeners.push(fn) },
+      },
+      contextMenus: {
+        create: (opts) => createdMenus.push(opts),
+        onClicked: { addListener: (fn) => clickedListeners.push(fn) },
+      },
+      tabs: {
+        create: (opts) => openedTabs.push(opts),
+      },
+    },
+    triggerInstalled() {
+      for (const fn of installedListeners) fn();
+    },
+    triggerClick(info) {
+      for (const fn of clickedListeners) fn(info);
+    },
+  };
+}
+
+test("context menu: creates item on install and opens encoded link on click", () => {
+  const fake = makeFakeChrome();
+  bg.register(fake.chrome);
+
+  assert.equal(fake.createdMenus.length, 0);
+  fake.triggerInstalled();
+  assert.equal(fake.createdMenus.length, 1);
+  assert.equal(fake.createdMenus[0].title, "Check with halfread");
+  assert.deepEqual(fake.createdMenus[0].contexts, ["selection"]);
+  const menuId = fake.createdMenus[0].id;
+  assert.ok(menuId);
+
+  const sample = '  "किराया"\n\t&  #2  rules  ';
+  fake.triggerClick({ menuItemId: menuId, selectionText: sample });
+  assert.equal(fake.openedTabs.length, 1);
+  const openedUrl = fake.openedTabs[0].url;
+  assert.equal(
+    openedUrl,
+    `https://adityakuranjekar.github.io/halfread/own.html#words=${encodeURIComponent('"किराया" & #2 rules')}`
+  );
+  assert.equal(decodeURIComponent(openedUrl.split("#words=")[1]), '"किराया" & #2 rules');
+});
+
+test("context menu: long text is squashed, trimmed, and cut to <=100 chars at a word end", () => {
+  const longText =
+    "  alpha   beta gamma delta epsilon zeta eta theta iota kappa lambda " +
+    "mu nu xi omicron pi rho sigma tau upsilon phi chi psi omega  ";
+  const url = bg.selectionToUrl(longText);
+  assert.ok(url);
+  const decoded = decodeURIComponent(url.split("#words=")[1]);
+  assert.ok(decoded.length <= 100, `Expected <= 100 chars, got ${decoded.length}`);
+  assert.ok(!/\s{2,}/.test(decoded), "Whitespace should be squashed");
+  assert.equal(decoded, decoded.trim());
+  // Ensure it did not cut in the middle of a word
+  const fullClean = longText.replace(/\s+/g, " ").trim();
+  assert.equal(fullClean.charAt(decoded.length), " ");
+
+  // Single word over 100 chars still respects the 100-char cap
+  const oneWord = "a".repeat(130);
+  const oneWordDecoded = decodeURIComponent(bg.selectionToUrl(oneWord).split("#words=")[1]);
+  assert.equal(oneWordDecoded.length, 100);
+});
+
+test("context menu: empty or whitespace-only selection is ignored", () => {
+  const fake = makeFakeChrome();
+  bg.register(fake.chrome);
+  fake.triggerInstalled();
+  const menuId = fake.createdMenus[0].id;
+
+  assert.equal(bg.selectionToUrl(""), null);
+  assert.equal(bg.selectionToUrl("   \n\t  "), null);
+  assert.equal(bg.selectionToUrl(undefined), null);
+
+  fake.triggerClick({ menuItemId: menuId, selectionText: "" });
+  fake.triggerClick({ menuItemId: menuId, selectionText: "   \n\t " });
+  fake.triggerClick({ menuItemId: menuId });
+  fake.triggerClick({ menuItemId: "other-item", selectionText: "arbitration" });
+  assert.equal(fake.openedTabs.length, 0);
 });
 
 function loadPlaywright() {
