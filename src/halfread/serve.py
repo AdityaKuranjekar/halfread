@@ -8,7 +8,7 @@ from typing import TextIO
 
 from .search import SearchError, check, read_lines
 
-SERVER_INFO = {"name": "halfread", "version": "0.5.0"}
+SERVER_INFO = {"name": "halfread", "version": "0.6.0"}
 SUPPORTED_VERSIONS = {"2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"}
 DEFAULT_VERSION = "2025-11-25"
 

@@ -45,3 +45,10 @@ test("weighted scroll: the same speed on every screen, and every part ends in pl
   assert.equal(away(0, 900, 5000), 0);
   assert.equal(away(700, 900, 200), 0); // the page ends here, so this part must already be in place
 });
+
+test("the wall shows every section once, and marks only the one with the answer", () => {
+  const holds = C.sections.filter(([, a, b]) => C.answer[0] >= a && C.answer[0] < b);
+  assert.equal(holds.length, 1);
+  assert.equal(C.sections.length % 2, 0); // two rows
+  assert.ok(html.includes("flat(C.text.slice(...C.answer))"));
+});

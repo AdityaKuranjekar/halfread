@@ -32,6 +32,15 @@ Before this repo was made public on 24 December 2026, the work lived in a privat
 
 Results are in [evidence](evidence/README.md). Later changes are in the commit log.
 
+## 0.6.0
+
+- Every page now has the same top bar, with settings for a light or dark theme and for the document search.
+- The home page opens with the contract's 36 sections as a wall of pages. Phones show a simpler version.
+- Added "Show me how": three short steps on the home, test and document pages. It never opens by itself.
+- Added "Try a sample" to the document page, with a made-up contract.
+- The Chrome extension has its own small download, and a right-click item that opens the words you selected in the document search. It hasn't been tested on the live ChatGPT, Claude and Gemini sites.
+- Added short questions and answers to the home page.
+
 ## 0.5.0
 
 - Added an MCP server, `halfread --serve`. It searches a document for your words and related words, and says what it tried and couldn't read. It opens only files inside the folder you choose.

@@ -71,11 +71,11 @@ It reads text, Markdown, Word and PDF files, and only inside the folder you choo
 
 ### Chrome extension
 
-Adds "Check this" beside replies such as "not found" in ChatGPT, Claude and Gemini. It never sends a message for you.
+Adds "Check this" beside replies such as "not found" in ChatGPT, Claude and Gemini. It never sends a message for you. You can also select text on any page, right-click, and choose **Check with halfread**.
 
-1. [Download halfread](https://github.com/AdityaKuranjekar/halfread/archive/refs/heads/main.zip) and unzip it.
+1. [Download the extension](https://adityakuranjekar.github.io/halfread/halfread-extension.zip) and unzip it.
 2. Open `chrome://extensions` and turn on Developer mode.
-3. Choose **Load unpacked** and pick the `extension` folder.
+3. Choose **Load unpacked** and pick the `halfread-extension` folder.
 
 It isn't in the Chrome Web Store yet. [What it can read](extension/README.md)
 

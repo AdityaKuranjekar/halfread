@@ -44,7 +44,7 @@
 <main id="test">
   <header>
     <h1>What did your AI say was missing?</h1>
-    <p class="lede">Look for those words in a PDF, Word (.docx) or text file.</p>
+    <p class="lede">Look for those words in a PDF, Word (.docx) or text file. <button type="button" class="howto" data-guide="own" hidden>Show me how</button></p>
   </header>
   <noscript><p class="nojs">Turn on JavaScript to search your document.</p></noscript>
   <div id="drop">
@@ -55,7 +55,7 @@
     <p id="trouble" role="alert" hidden></p>
     <p class="note" id="wait">Your file stays in your browser.</p>
     <details id="pasting"><summary>Paste text instead</summary><label for="source">Paste your document here</label><textarea id="source" rows="7"></textarea><p class="row"><button type="button" class="main" id="use">Use this text</button><button type="button" class="link" id="unpaste">Choose a file instead</button></p></details>
-    <p id="sampling"><button type="button" class="link" id="sample">Try a sample</button></p>
+    <p id="sampling"><button type="button" id="sample">Try a sample</button></p>
     <p class="note" id="waiting-words" role="status" hidden></p>
     <p class="sr" id="said" role="status"></p>
   </div>
@@ -127,5 +127,6 @@
   <div><b>About</b><a href="index.html#questions">Questions</a><a href="https://github.com/AdityaKuranjekar/halfread">GitHub</a><a href="https://github.com/AdityaKuranjekar/halfread/issues">Report a problem</a></div>
 </footer>
 <script type="module" src="own-page.js"></script>
+<script type="module" src="guide.js"></script>
 </body>
 </html>
