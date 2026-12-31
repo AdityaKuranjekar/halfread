@@ -1,0 +1,283 @@
+// Tests for the halfread Chrome extension. Run: node --test tests/test_extension.mjs
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createRequire } from "node:module";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const require = createRequire(import.meta.url);
+const here = dirname(fileURLToPath(import.meta.url));
+const extDir = resolve(here, "../extension");
+const detect = require(join(extDir, "detect.js"));
+
+const TRUE_PHRASES = [
+  "An exclusivity clause was not found in the contract.",
+  "Price increase terms are not in the document.",
+  "The contract does not mention arbitration.",
+  "The file doesn't contain any refund policy.",
+  "This agreement does not specify a deadline for delivery.",
+  "I couldn't find any mention of a liability cap.",
+  "I could not find a non-compete clause in the PDF.",
+  "There is no mention of governing law in the text.",
+  "There is no clause covering late payment penalties.",
+  "Indemnification is not stated in the uploaded file.",
+  "Renewal terms are missing from the agreement.",
+  "Audit rights are absent from this contract.",
+  "Nothing in the document addresses intellectual property ownership.",
+  "Nowhere in the contract is a warranty period listed.",
+  "The report did not include any insurance coverage details.",
+  "Notice period: not found.",
+];
+
+const FALSE_PHRASES = [
+  "I found it on page 3.",
+  "The contract mentions a price increase in Section 4.2.",
+  "404 Not Found",
+  "HTTP 404 not found when fetching the endpoint.",
+  "bash: halfread: command not found",
+  "Module not found: Error: Can't resolve 'react'",
+  "If not found, return null.",
+  "When a key is not found, the dictionary raises KeyError.",
+  "The defendant was not found to be liable.",
+  "No errors found in your script.",
+  "I found no issues with the formatting.",
+  "He does not have a car.",
+  "This function does not return a value.",
+  "The renewal clause is found on page 12 of the PDF.",
+  "Check whether arbitration is in the agreement.",
+];
+
+test("detects at least 12 true denial phrases", () => {
+  assert.ok(TRUE_PHRASES.length >= 12);
+  for (const phrase of TRUE_PHRASES) {
+    const found = detect.findDenialSentence(phrase);
+    assert.ok(found, `Expected match for: ${phrase}`);
+  }
+});
+
+test("ignores at least 12 non-denial, code, and positive phrases", () => {
+  assert.ok(FALSE_PHRASES.length >= 12);
+  for (const phrase of FALSE_PHRASES) {
+    const found = detect.findDenialSentence(phrase);
+    assert.equal(found, null, `Expected NO match for: ${phrase}`);
+  }
+});
+
+test("ignores user messages and code blocks even when text contains denial words", () => {
+  const phrase = "The contract does not mention arbitration.";
+  assert.equal(detect.findDenialSentence(phrase, { isUser: true }), null);
+  assert.equal(detect.findDenialSentence("404 not found", { isCode: true }), null);
+  assert.equal(detect.findDenialSentence(phrase, { isCode: true }), null);
+});
+
+test("extracts the matching sentence from a multi-sentence paragraph", () => {
+  const para =
+    "I reviewed Sec. 1.1 and Dr. Smith's note on page 2. " +
+    "The contract does not mention a price increase. " +
+    "Let me know if you want to check another section.";
+  const got = detect.findDenialSentence(para);
+  assert.equal(got, "The contract does not mention a price increase.");
+});
+
+test("guessWords picks 1 to 4 useful words from the sentence", () => {
+  const cases = [
+    ['I could not find "price increase" in the file.', "price increase"],
+    ["The contract does not mention arbitration.", "arbitration"],
+    ["There is no mention of a liability cap in the document.", "liability cap"],
+    ["Audit rights are absent from this contract.", "audit rights"],
+    ["The PDF does not contain any refund rules.", "refund rules"],
+  ];
+  for (const [sentence, expected] of cases) {
+    const words = detect.guessWords(sentence);
+    assert.equal(words, expected);
+    const count = words.split(/\s+/).filter(Boolean).length;
+    assert.ok(count >= 1 && count <= 4, `Expected 1-4 words, got ${count}: ${words}`);
+  }
+});
+
+test("buildQuestion asks for 3+ wordings, pages read, and 'cannot tell'", () => {
+  const sentence = "The contract does not mention arbitration.";
+  const q = detect.buildQuestion(sentence, "arbitration");
+  assert.ok(q.includes(sentence));
+  assert.ok(q.includes("arbitration"));
+  assert.match(q, /three other wordings/i);
+  assert.match(q, /pages/i);
+  assert.match(q, /cannot tell/i);
+});
+
+test("buildSearchUrl builds the shared own.html#words= link", () => {
+  assert.equal(
+    detect.buildSearchUrl("price increase"),
+    "https://adityakuranjekar.github.io/halfread/own.html#words=price%20increase"
+  );
+  assert.equal(
+    detect.buildSearchUrl(""),
+    "https://adityakuranjekar.github.io/halfread/own.html"
+  );
+});
+
+test("siteForHost recognizes only the three supported chat sites", () => {
+  assert.equal(detect.siteForHost("chatgpt.com"), "chatgpt");
+  assert.equal(detect.siteForHost("claude.ai"), "claude");
+  assert.equal(detect.siteForHost("gemini.google.com"), "gemini");
+  assert.equal(detect.siteForHost("example.com"), null);
+});
+
+test("manifest.json is valid MV3 with minimal permissions and existing files", () => {
+  const manifestPath = join(extDir, "manifest.json");
+  assert.ok(existsSync(manifestPath), "manifest.json must exist");
+  const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+
+  assert.equal(manifest.manifest_version, 3);
+  assert.deepEqual(manifest.permissions, ["storage"]);
+  assert.equal(manifest.host_permissions, undefined);
+
+  const expectedMatches = [
+    "https://chatgpt.com/*",
+    "https://claude.ai/*",
+    "https://gemini.google.com/*",
+  ];
+  assert.equal(manifest.content_scripts.length, 1);
+  assert.deepEqual(manifest.content_scripts[0].matches, expectedMatches);
+
+  const referencedFiles = new Set([
+    ...Object.values(manifest.icons || {}),
+    ...Object.values(manifest.action?.default_icon || {}),
+    manifest.action?.default_popup,
+    ...manifest.content_scripts.flatMap((cs) => [...(cs.js || []), ...(cs.css || [])]),
+  ].filter(Boolean));
+
+  for (const rel of referencedFiles) {
+    const full = join(extDir, rel);
+    assert.ok(existsSync(full), `Missing file referenced in manifest: ${rel}`);
+  }
+
+  // Verify PNG signature and exact dimensions for 16, 48, 128
+  for (const [sizeStr, rel] of Object.entries(manifest.icons)) {
+    const size = Number(sizeStr);
+    const buf = readFileSync(join(extDir, rel));
+    assert.deepEqual([...buf.subarray(0, 8)], [137, 80, 78, 71, 13, 10, 26, 10], `Not a PNG: ${rel}`);
+    const width = buf.readUInt32BE(16);
+    const height = buf.readUInt32BE(20);
+    assert.equal(width, size, `${rel} width should be ${size}`);
+    assert.equal(height, size, `${rel} height should be ${size}`);
+  }
+});
+
+test("security hygiene: no innerHTML, no inline scripts, no remote code", () => {
+  const jsFiles = readdirSync(extDir).filter((f) => f.endsWith(".js"));
+  for (const file of jsFiles) {
+    const src = readFileSync(join(extDir, file), "utf8");
+    assert.doesNotMatch(src, /\.innerHTML\b/, `${file} must not use innerHTML`);
+    assert.doesNotMatch(src, /\beval\s*\(/, `${file} must not use eval`);
+    assert.doesNotMatch(src, /\bnew\s+Function\b/, `${file} must not use new Function`);
+  }
+  const popupHtml = readFileSync(join(extDir, "popup.html"), "utf8");
+  assert.doesNotMatch(popupHtml, /<script(?![^>]*\bsrc=)[^>]*>/i, "popup.html must not have inline scripts");
+  assert.doesNotMatch(popupHtml, /\bon[a-z]+\s*=/i, "popup.html must not have inline event handlers");
+});
+
+function loadPlaywright() {
+  const candidates = [
+    "playwright",
+    join(process.env.APPDATA || "", "npm", "node_modules", "playwright"),
+  ];
+  for (const id of candidates) {
+    if (!id) continue;
+    try {
+      return require(id);
+    } catch {
+      // try next
+    }
+  }
+  return null;
+}
+
+const pw = loadPlaywright();
+
+test("browser check: injects button and shadow panel on a local fake chat page", { skip: !pw && "Playwright not installed" }, async (t) => {
+  let browser = null;
+  let lastErr = null;
+  for (const opts of [{ headless: true }, { headless: true, channel: "chrome" }, { headless: true, channel: "msedge" }]) {
+    try {
+      browser = await pw.chromium.launch(opts);
+      break;
+    } catch (err) {
+      lastErr = err;
+    }
+  }
+  if (!browser) {
+    t.skip(`Chromium unavailable: ${lastErr?.message.split("\n")[0] || "unknown"}`);
+    return;
+  }
+  try {
+    const page = await browser.newPage({ viewport: { width: 360, height: 700 } });
+    let submitted = false;
+    await page.exposeFunction("onFormSubmit", () => { submitted = true; });
+    await page.setContent(`<!doctype html>
+      <html><body>
+        <div data-message-author-role="user">
+          <p>The contract does not mention arbitration, right?</p>
+        </div>
+        <div data-message-author-role="assistant">
+          <p id="p-found">I found it on page 3.</p>
+          <p id="p-deny">The contract does not mention arbitration.</p>
+          <pre><code>404 not found</code></pre>
+          <ul>
+            <li id="li-deny">I couldn't find any mention of a liability cap.</li>
+            <li id="li-code">Check <code>not found</code> in the logs.</li>
+          </ul>
+        </div>
+        <form onsubmit="event.preventDefault(); window.onFormSubmit();">
+          <textarea id="prompt-textarea"></textarea>
+          <button type="submit">Send</button>
+        </form>
+      </body></html>`);
+
+    await page.addScriptTag({ path: join(extDir, "detect.js") });
+    await page.addScriptTag({ path: join(extDir, "content.js") });
+    await page.waitForTimeout(700);
+
+    const triggerCount = await page.locator('[data-halfread-host="trigger"]').count();
+    assert.equal(triggerCount, 2, "Should add buttons only to the 2 AI denial blocks");
+
+    // Mutate the DOM and verify no duplicate buttons are added
+    await page.evaluate(() => {
+      const span = document.createElement("span");
+      span.textContent = " ";
+      document.body.append(span);
+    });
+    await page.waitForTimeout(700);
+    assert.equal(await page.locator('[data-halfread-host="trigger"]').count(), 2);
+
+    // Open the shadow DOM panel from the first trigger
+    await page.evaluate(() => {
+      const host = document.querySelector('[data-halfread-host="trigger"]');
+      host.shadowRoot.querySelector("button").click();
+    });
+
+    const panel = await page.evaluate(() => {
+      const host = document.querySelector('[data-halfread-host="panel"]');
+      if (!host) return null;
+      const sr = host.shadowRoot;
+      const quote = sr.querySelector(".quote")?.textContent;
+      const href = sr.querySelector("a.link-btn")?.href;
+      const rect = sr.querySelector(".panel")?.getBoundingClientRect();
+      sr.querySelector("button.btn").click();
+      const status = sr.querySelector(".status")?.textContent;
+      const boxVal = document.getElementById("prompt-textarea").value;
+      return { quote, href, status, boxVal, width: rect?.width, right: rect?.right };
+    });
+
+    assert.ok(panel, "Shadow DOM panel should open");
+    assert.equal(panel.quote, "The contract does not mention arbitration.");
+    assert.equal(panel.href, "https://adityakuranjekar.github.io/halfread/own.html#words=arbitration");
+    assert.match(panel.boxVal, /three other wordings/i);
+    assert.match(panel.boxVal, /cannot tell/i);
+    assert.equal(submitted, false, "Must never send the chat message");
+    assert.ok(panel.right <= 360, `Panel should fit within 360px viewport (right=${panel.right})`);
+  } finally {
+    await browser.close();
+  }
+});
