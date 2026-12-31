@@ -1,6 +1,12 @@
 # halfread browser extension
 
-Adds a small "Check this" button next to AI replies that say something isn't in your document.
+Adds a small "Check this" button next to AI replies that say something isn't in your document, and a right-click **Check with halfread** item for selected text on any page.
+
+## Right-click check
+
+Select words on any page, right-click, and choose **Check with halfread**. It opens the halfread search page in a new tab with those words filled in.
+
+The selected words go in the part of the link after `#`, which browsers don't send to the server. No page is read until you use it.
 
 ## Install (Load unpacked)
 
@@ -13,8 +19,9 @@ This extension isn't in the Chrome Web Store. To load it locally in Chrome:
 
 ## What it can read
 
-- It only runs on `chatgpt.com`, `claude.ai`, and `gemini.google.com`.
-- It reads AI replies on the page to spot "not found" sentences. It skips your own messages and code blocks.
+- The "Check this" button only runs on `chatgpt.com`, `claude.ai`, and `gemini.google.com`.
+- On those three sites, it reads AI replies on the page to spot "not found" sentences. It skips your own messages and code blocks.
+- On all other pages, nothing runs and no page is read until you select text and click **Check with halfread**.
 - It sends nothing anywhere. Your on/off settings for the three sites stay in Chrome storage.
 - "Ask it to look again" puts a follow-up question in the chat box. It never sends the message for you.
 
