@@ -1,7 +1,7 @@
 /* The bar, the footer and the dark theme, shared by every page. */
 :root { color-scheme: light; --shade: 0 24px 50px -20px rgb(14 20 32 / .35); }
 [data-theme=dark] { color-scheme: dark; }
-[data-theme=dark], [data-theme=dark] .panelw {
+:root[data-theme=dark], [data-theme=dark] .panelw {
   --ink: #f1f4f9; --ink2: #dde3ee; --ink3: #c3ccdc; --paper: #121a29; --mist: #1f2a3f; --line: #33415c; --edge: #8794ad; --grey: #a9b5ca; --greyd: #a3aec4; --pinkd: #ff7fab; --shade: 0 24px 50px -16px rgb(0 0 0 / .7); }
 /* blocks that are dark in both themes keep the light theme's colours inside */
 [data-theme=dark] :is(.behind, .stage, .front.dark .top, .block.a, .result, .path .bad, .harm li) {
@@ -39,8 +39,8 @@ html:not(.js) #top-settings { display: none; }
 #top-settings .themes input { position: absolute; opacity: 0; width: 1px; min-height: 0; height: 1px; }
 #top-settings .themes label:has(:checked) { background: var(--ink); color: var(--paper); font-weight: 700; }
 #top-settings .themes label:has(:focus-visible) { outline: 3px solid var(--pinkd); outline-offset: 2px; }
-#top-settings [role=switch] { appearance: none; flex: none; width: 50px; height: 30px; min-height: 0; margin: 0; padding: 0; border: 2px solid var(--edge); border-radius: 15px; background: var(--paper); cursor: pointer; transition: background-color .18s; }
-#top-settings [role=switch]::before { content: ""; display: block; width: 18px; height: 18px; margin: 4px; border-radius: 50%; background: var(--edge); transition: transform .18s; }
+#top-settings [role=switch] { appearance: none; display: flex; align-items: center; flex: none; width: 50px; height: 30px; min-height: 0; margin: 0; padding: 0; border: 2px solid var(--edge); border-radius: 15px; background: var(--paper); cursor: pointer; transition: background-color .18s; }
+#top-settings [role=switch]::before { content: ""; display: block; width: 18px; height: 18px; margin: 0 4px; border-radius: 50%; background: var(--edge); transition: transform .18s; }
 #top-settings [role=switch]:checked { background: var(--ink); border-color: var(--ink); }
 #top-settings [role=switch]:checked::before { background: var(--paper); transform: translateX(20px); }
 
