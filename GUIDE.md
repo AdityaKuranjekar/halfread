@@ -109,6 +109,26 @@ Results read as above. An error from the tool counts as **told**. halfread exits
 
 It only works with servers that run on your computer and talk over stdio, not ones reached by a web address. It runs the command you give it, with your permissions. A tool that has no argument for choosing a section can only be asked for the same thing every time, so most of the requests say little about it.
 
+## Let your AI search with halfread
+
+`halfread --serve --root FOLDER` starts an MCP server with two tools.
+
+| Tool | What it does |
+|---|---|
+| `check_not_found` | Searches the whole file for your words and for related words. Returns the places, the words it tried, and anything it couldn't read. |
+| `read_lines` | Returns up to 200 lines, and says which lines they are and how many there are in total. |
+
+It opens only files inside `FOLDER`. For PDFs, install the `pdf` extra. The related words are in [`words.json`](src/halfread/words.json). They're a short list, so a missing match never proves that something isn't in the document.
+
+## Check a LangChain or LlamaIndex retriever
+
+`halfread.connect` has `langchain(make)` and `llama_index(make)`. `make(text)` must build your retriever from the text and return it. Try the examples, which need no model or key.
+
+```sh
+pip install langchain-core
+halfread examples/langchain_reader.py:read
+```
+
 ## Develop
 
 ```

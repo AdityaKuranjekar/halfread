@@ -206,8 +206,10 @@ function show(reply, target, from = "", why = "") {
     const answerDetail = worst.said ? `AI said: ${clip(worst.said)}` : "AI left this blank.";
     $("lost-chain").replaceChildren(
       step("known", "Page", worst.answer ? `Page ${worst.page}: ${worst.title}` : "Not in the contract", worst.answer ? worst.clause : `There’s no clause for ${worst.name.toLowerCase()}.`),
-      step("unknown", "Text given", "We can’t see this", "Chat apps don’t show which pages were passed to the model."),
-      step("unknown", "Words searched", "We can’t see this", "Chat apps don’t show which words the model looked up."),
+      why ? step("known", "Text given", "It had the whole file", "We can’t tell how much of it the AI read.")
+        : step("unknown", "Text given", "We can’t see this", "Your AI doesn’t show us which pages it got."),
+      why ? step("known", "Words searched", "We saw its search", why)
+        : step("unknown", "Words searched", "We can’t see this", "Your AI doesn’t show us which words it tried."),
       step("known answer-step", "Answer", answerLabel, answerDetail),
     );
     $("followup").textContent = followUpQuestion(worst);
@@ -233,7 +235,7 @@ function show(reply, target, from = "", why = "") {
     li.append(head, detail);
     return li;
   }));
-  $("misses-box").hidden = misses.length === 0;
+  $("misses-box").hidden = misses.length < 2; // a single miss is already in the picture
   $("last").textContent = `Page ${target.pages}`;
   const real = marks.filter((m) => m.answer).sort((a, b) => a.at - b.at);
   const said = (m) => `Page ${m.page}. ${m.name}. ${VERDICT[m.verdict]}.`;
