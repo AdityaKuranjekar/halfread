@@ -2,39 +2,84 @@
 
 <h1>halfread</h1>
 
-**Your AI says "not found". Did it get the whole document?**<br>
-halfread checks whether the tool that gives your AI the text leaves parts out without warning.
+### Your AI says "not found". Did it really look?
+
+halfread shows you what your AI missed in a document, and makes it look again.
 
 [![tests](https://github.com/AdityaKuranjekar/halfread/actions/workflows/test.yml/badge.svg)](https://github.com/AdityaKuranjekar/halfread/actions/workflows/test.yml)
 ![Python 3.10 or newer](https://img.shields.io/badge/python-3.10%2B-0e1420)
 ![No dependencies](https://img.shields.io/badge/dependencies-none-0e1420)
 [![MIT licence](https://img.shields.io/badge/licence-MIT-0e1420)](LICENSE)
+[![Fix merged into Stateful Swarms](https://img.shields.io/badge/fix_merged-Stateful_Swarms_%2360-c01455)](https://github.com/dl1683/irys-stateful-swarms/pull/60)
 
-[**Be the AI for a minute**](https://adityakuranjekar.github.io/halfread/) · [**Test your AI**](https://adityakuranjekar.github.io/halfread/test.html) · [**Check your document**](https://adityakuranjekar.github.io/halfread/own.html) · [**Developer guide**](GUIDE.md)
+[**Try it**](https://adityakuranjekar.github.io/halfread/) · [**Test your AI**](https://adityakuranjekar.github.io/halfread/test.html) · [**Check a document**](https://adityakuranjekar.github.io/halfread/own.html) · [**Add it to your AI**](https://adityakuranjekar.github.io/halfread/tools.html) · [**Results**](https://adityakuranjekar.github.io/halfread/results.html)
 
 [![You play the AI: you get one clause, you answer, and then you see the whole contract and the part you were never given.](docs/demo.gif)](https://adityakuranjekar.github.io/halfread/)
 
 </div>
 
-## Start here
+## Why it happens
 
-| What do you want to do? | Where to start | What happens |
-|---|---|---|
-| See how this happens | [Be the AI for a minute](https://adityakuranjekar.github.io/halfread/) | Answer one question. Then see the part of the contract you never got. |
-| Test your AI | [Get a made-up contract](https://adityakuranjekar.github.io/halfread/test.html) | Give your AI the file and 15 questions. Paste back its answers to see which facts it missed and where they were. |
-| Check something your AI couldn't find | [Search your PDF, Word or text file](https://adityakuranjekar.github.io/halfread/own.html) | See where the words appear. Your file stays in your browser. |
-| Test a document reader you built | [Run halfread](#check-your-own-reader) | Find requests that got wrong or incomplete text without warning. |
-
-The web pages need no code or sign-up.
-
-We asked the document reader in IRYS's [Stateful Swarms](https://github.com/dl1683/irys-stateful-swarms) for "all" of a public contract. It returned **196 of 14,171 characters** without warning.
+The answer can get lost in three places. Your AI may just say "not found".
 
 ```mermaid
 flowchart LR
-    Q["Can they check<br/>our books?"] --> A["The AI asks<br/>for <b>all</b>"]
-    A --> R["The reader finds<br/><b>all</b> in sh<b>all</b>"]
-    R -->|"1 clause of 36"| N["The answer is<br/>in another clause"]
+    P["The page"] --> T["Text the AI<br/>was given"] --> S["Words it<br/>searched"] --> A["not found"]
+    T -.- T1["The page was<br/>never handed over"]
+    S -.- S1["It searched <b>exclusive</b><br/>The page says <b>nowhere else</b>"]
+    A -.- A1["It didn't say<br/>what it checked"]
 ```
+
+We've seen this happen:
+
+- We asked the document reader in IRYS's [Stateful Swarms](https://github.com/dl1683/irys-stateful-swarms) for "all" of a public contract. It found "all" inside "sh**all**" and returned **196 of 14,171 characters** without warning. [Our fix is merged.](#the-fix-for-stateful-swarms)
+- Codex, on low effort, searched for "exclusive" and "only supplier". The contract said "nowhere else". It answered "not in the contract". [See the evidence.](evidence/README.md#11-two-ai-tools-on-250-page-contracts)
+
+## Pick your tool
+
+| You want to... | Use | Setup |
+|---|---|---|
+| Test the AI you use | [15 questions on a made-up contract](https://adityakuranjekar.github.io/halfread/test.html) | None |
+| Find what your AI said was missing | [Search your PDF, Word or text file](https://adityakuranjekar.github.io/halfread/own.html). It stays in your browser. | None |
+| Get a "Check this" button in ChatGPT, Claude or Gemini | [Chrome extension](#chrome-extension) | 1 minute |
+| Make your AI look again by itself | [AI skill](#ai-skill) or [MCP server](#mcp-server) | 1 command |
+| Test a retriever or document reader you built | [Command line](#check-your-own-reader), [LangChain, LlamaIndex](#langchain-and-llamaindex) | 3 commands |
+| Stop a build when text goes missing | [GitHub Action](GUIDE.md#add-it-to-your-build) | 1 step |
+
+## Add it to your AI
+
+### AI skill
+
+Before your AI says "not found", it searches again in other words and tells you what it checked.
+
+```sh
+git clone https://github.com/AdityaKuranjekar/halfread
+mkdir -p ~/.claude/skills
+cp -r halfread/skills/halfread ~/.claude/skills/
+```
+
+### MCP server
+
+Gives any MCP app two tools: `check_not_found` and `read_lines`. Ask for "exclusive" and it also tries "nowhere else", "sole" and "anyone but".
+
+```sh
+pip install "halfread[pdf] @ git+https://github.com/AdityaKuranjekar/halfread"
+claude mcp add halfread -- halfread --serve --root .
+```
+
+It reads text, Markdown, Word and PDF files, and only inside the folder you choose. Without `[pdf]`, there's nothing extra to install.
+
+### Chrome extension
+
+Adds "Check this" beside replies such as "not found" in ChatGPT, Claude and Gemini. It never sends a message for you.
+
+1. [Download halfread](https://github.com/AdityaKuranjekar/halfread/archive/refs/heads/main.zip) and unzip it.
+2. Open `chrome://extensions` and turn on Developer mode.
+3. Choose **Load unpacked** and pick the `extension` folder.
+
+It isn't in the Chrome Web Store yet. [What it can read](extension/README.md)
+
+> A match is a place to check. "No match" never proves something isn't there.
 
 ## Check your own reader
 
@@ -73,7 +118,25 @@ Compare the reports [before](https://adityakuranjekar.github.io/halfread/report-
 
 [Developer guide](GUIDE.md) · [Your own documents](GUIDE.md#check-with-your-own-document) · [GitHub Actions](GUIDE.md#add-it-to-your-build) · [MCP servers](GUIDE.md#check-an-mcp-server)
 
+### LangChain and LlamaIndex
+
+Wrap the retriever you already have.
+
+```python
+from halfread.connect import langchain  # or llama_index
+
+read = langchain(make_retriever)  # make_retriever(text) returns your retriever
+```
+
+```sh
+halfread my_reader.py:read
+```
+
+A retriever that returns only its best few chunks will usually show `SILENT` for "all". That's the point: your AI should know it got only part. [See both examples.](examples)
+
 ## What we measured
+
+[See the results page](https://adityakuranjekar.github.io/halfread/results.html) for every AI tool we tried.
 
 <details>
 <summary><b>How often did Swarms leave text out without warning?</b></summary>
