@@ -1,9 +1,9 @@
 {
   "about": "Few runs on invented contracts. Not a ranking. Rows are in date order. Numbers copied from evidence/README.md.",
   "evidence": {
-    "section11": "https://github.com/AdityaKuranjekar/halfread/blob/main/evidence/README.md#11-two-ai-tools-on-250-page-contracts",
-    "section12": "https://github.com/AdityaKuranjekar/halfread/blob/main/evidence/README.md#12-a-local-model-through-ollama-and-claude-code",
-    "section13": "https://github.com/AdityaKuranjekar/halfread/blob/main/evidence/README.md#13-a-contract-pasted-earlier-in-a-chat-ollama-dropped-it-without-a-word"
+    "section11": "https://github.com/kuranchy/halfread/blob/main/evidence/README.md#11-two-ai-tools-on-250-page-contracts",
+    "section12": "https://github.com/kuranchy/halfread/blob/main/evidence/README.md#12-a-local-model-through-ollama-and-claude-code",
+    "section13": "https://github.com/kuranchy/halfread/blob/main/evidence/README.md#13-a-contract-pasted-earlier-in-a-chat-ollama-dropped-it-without-a-word"
   },
   "rows": [
     {

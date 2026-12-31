@@ -108,7 +108,7 @@ class SearchTests(unittest.TestCase):
             with self.assertRaises(SearchError) as ctx:
                 check(pdf, ["exclusive"])
             self.assertIn(
-                'pip install "halfread[pdf] @ git+https://github.com/AdityaKuranjekar/halfread"',
+                'pip install "halfread[pdf] @ git+https://github.com/kuranchy/halfread"',
                 str(ctx.exception),
             )
 

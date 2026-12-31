@@ -18,7 +18,7 @@ QUOTE_AROUND = 80
 
 PDF_INSTALL_HINT = (
     'PDF support needs pypdf. Install it with: '
-    'pip install "halfread[pdf] @ git+https://github.com/AdityaKuranjekar/halfread"'
+    'pip install "halfread[pdf] @ git+https://github.com/kuranchy/halfread"'
 )
 
 W_NS = {

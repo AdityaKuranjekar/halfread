@@ -8,8 +8,8 @@
 <meta property="og:title" content="Be the AI for 20 seconds">
 <meta property="og:description" content="You asked for the whole contract. Can you answer one question about it?">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://adityakuranjekar.github.io/halfread/classic.html">
-<meta property="og:image" content="https://adityakuranjekar.github.io/halfread/card.png">
+<meta property="og:url" content="https://kuranchy.github.io/halfread/classic.html">
+<meta property="og:image" content="https://kuranchy.github.io/halfread/card.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preload" href="atkinson.woff2" as="font" type="font/woff2" crossorigin>
@@ -50,8 +50,8 @@
 <section id="measured" aria-labelledby="t-measured">
   <h2 id="t-measured">What we measured</h2>
   <ul class="facts">
-    <li><b class="bad">87 of 100</b><span>merger agreements where asking a real open-source tool for “all” gave back only part, with no warning. With our fix: 0.</span><a href="https://github.com/AdityaKuranjekar/halfread/tree/main/evidence#10-a-second-set-of-contracts-merger-agreements-2-of-4-marks-passed">See the test</a></li>
-    <li><b class="bad">6 of 6</b><span>chats where a small AI on our own computer ran out of room, dropped the contract without a word, then said “not in the contract”.</span><a href="https://github.com/AdityaKuranjekar/halfread/tree/main/evidence#13-a-contract-pasted-earlier-in-a-chat-ollama-dropped-it-without-a-word">See the test</a></li>
+    <li><b class="bad">87 of 100</b><span>merger agreements where asking a real open-source tool for “all” gave back only part, with no warning. With our fix: 0.</span><a href="https://github.com/kuranchy/halfread/tree/main/evidence#10-a-second-set-of-contracts-merger-agreements-2-of-4-marks-passed">See the test</a></li>
+    <li><b class="bad">6 of 6</b><span>chats where a small AI on our own computer ran out of room, dropped the contract without a word, then said “not in the contract”.</span><a href="https://github.com/kuranchy/halfread/tree/main/evidence#13-a-contract-pasted-earlier-in-a-chat-ollama-dropped-it-without-a-word">See the test</a></li>
     <li><b class="ok">28 of 30</b><span>runs where AI coding tools found every fact in a 250-page contract. The other two wrongly said “not in the contract”.</span><a href="#results">See all results</a></li>
   </ul>
 </section>
@@ -99,7 +99,7 @@
       <p><button type="button" id="copy-vendor">Copy the questions</button></p>
     </div>
   </div>
-  <p>The third one matters. We showed a small AI model parts of 62 contracts and asked about clauses that were in the missing parts. Allowed only yes or no, it wrongly said “no” <b>94%</b> of the time. Allowed to say “cannot tell” as well, <b>6%</b>. The price: when it had the whole contract, it gave a correct “no” less often, 60% instead of 94%. <a href="https://github.com/AdityaKuranjekar/halfread/tree/main/evidence#6-letting-the-ai-say-cannot-tell-2-of-3-marks-passed">The full test</a></p>
+  <p>The third one matters. We showed a small AI model parts of 62 contracts and asked about clauses that were in the missing parts. Allowed only yes or no, it wrongly said “no” <b>94%</b> of the time. Allowed to say “cannot tell” as well, <b>6%</b>. The price: when it had the whole contract, it gave a correct “no” less often, 60% instead of 94%. <a href="https://github.com/kuranchy/halfread/tree/main/evidence#6-letting-the-ai-say-cannot-tell-2-of-3-marks-passed">The full test</a></p>
 </section>
 
 <section id="developers" aria-labelledby="t-dev">
@@ -108,9 +108,9 @@
     <div>
       <p>Point halfread at the function that hands text to your AI. It asks for sections whose text it already knows, and fails your build if the wrong text comes back with no warning.</p>
       <p>Works with Python functions and MCP servers. No API key, no AI calls, no other packages.</p>
-      <p class="row"><a class="button" href="https://github.com/AdityaKuranjekar/halfread#readme">Read the guide on GitHub</a></p>
+      <p class="row"><a class="button" href="https://github.com/kuranchy/halfread#readme">Read the guide on GitHub</a></p>
     </div>
-    <pre tabindex="0" aria-label="Example of the command and its result"><code>pip install git+https://github.com/AdityaKuranjekar/halfread
+    <pre tabindex="0" aria-label="Example of the command and its result"><code>pip install git+https://github.com/kuranchy/halfread
 halfread my_reader.py:read
 
 <span class="bad">SILENT</span>  all                 2 of 27 lines
@@ -168,7 +168,7 @@ halfread my_reader.py:read
       <tr><th scope="row">Give three AI coding tools a 250-page contract, 30 runs</th><td data-label="What happened">28 runs found all 12 facts. 2 runs of Codex, on its low effort setting, said “not in the contract” about a clause that was there.</td><td data-label="Verdict">Mostly good</td></tr>
     </tbody>
   </table></div>
-  <p><a href="https://github.com/AdityaKuranjekar/halfread/tree/main/evidence">Every test, with its data and the ones that failed</a></p>
+  <p><a href="https://github.com/kuranchy/halfread/tree/main/evidence">Every test, with its data and the ones that failed</a></p>
 </section>
 </main>
 

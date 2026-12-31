@@ -184,7 +184,7 @@ test("the shared text has the name, twelve squares, the score and the link", asy
   assert.match(sent, /I tested Gemini free/);
   assert.match(sent, /^■{6}□{6}$/m);
   assert.match(sent, /found 6 of 12/);
-  assert.match(sent, /https:\/\/adityakuranjekar\.github\.io\/halfread\/test\.html/);
+  assert.match(sent, /https:\/\/kuranchy\.github\.io\/halfread\/test\.html/);
   assert.equal(page.$.preview.textContent, sent);
 });
 
@@ -209,7 +209,7 @@ test("the note about confusion goes into the GitHub draft", async () => {
   page.$.confused.value = "step 2 & the file";
   page.$.confused.on.input();
   const url = new URL(page.$.issue.href);
-  assert.equal(url.pathname, "/AdityaKuranjekar/halfread/issues/new");
+  assert.equal(url.pathname, "/kuranchy/halfread/issues/new");
   assert.equal(url.searchParams.get("body"), "step 2 & the file");
 });
 

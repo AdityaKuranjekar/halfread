@@ -5,7 +5,7 @@ import { stepper } from "./steps.js";
 
 const $ = (id) => document.getElementById(id);
 const fresh = () => 10000 + Math.floor(Math.random() * 90000);
-const SITE = "https://adityakuranjekar.github.io/halfread/test.html";
+const SITE = "https://kuranchy.github.io/halfread/test.html";
 const KEEP = "halfread-contract";
 // The number is kept so that a tab the phone reloaded still shows and marks the same contract.
 function kept() {
@@ -320,7 +320,7 @@ $("send").addEventListener("click", async () => {
 
 const note = () => $("confused").value.trim();
 $("confused").addEventListener("input", () => {
-  $("issue").href = `https://github.com/AdityaKuranjekar/halfread/issues/new?${new URLSearchParams({ title: "Confusing on the test page", body: note() })}`;
+  $("issue").href = `https://github.com/kuranchy/halfread/issues/new?${new URLSearchParams({ title: "Confusing on the test page", body: note() })}`;
 });
 $("note").addEventListener("click", () => {
   if (note()) copy(note(), "noted", "Copied.");

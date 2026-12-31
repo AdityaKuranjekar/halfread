@@ -13,7 +13,7 @@ How to check your own document reader with halfread. The [README](README.md) say
 Install it first. You need Python 3.10 or newer, and nothing else.
 
 ```
-pip install git+https://github.com/AdityaKuranjekar/halfread
+pip install git+https://github.com/kuranchy/halfread
 ```
 
 Start with a working sample. The first command creates `my_reader.py` and leaves any existing file untouched.
@@ -73,7 +73,7 @@ On GitHub Actions, add these steps to a workflow:
   with:
     python-version: "3.14"
 # install your own project here, if your reader imports it
-- uses: AdityaKuranjekar/halfread@v0.6.0
+- uses: kuranchy/halfread@v0.6.0
   with:
     reader: my_reader.py:read
     options: --markdown   # leave out if you need no options
@@ -84,7 +84,7 @@ The step fails when halfread exits with 1 or 2, and the results appear in the ru
 Anywhere else, install it without cloning and run the same command:
 
 ```
-pip install git+https://github.com/AdityaKuranjekar/halfread
+pip install git+https://github.com/kuranchy/halfread
 ```
 
 ## Check an MCP server

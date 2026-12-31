@@ -112,11 +112,11 @@ test("buildQuestion asks for 3+ wordings, pages read, and 'cannot tell'", () => 
 test("buildSearchUrl builds the shared own.html#words= link", () => {
   assert.equal(
     detect.buildSearchUrl("price increase"),
-    "https://adityakuranjekar.github.io/halfread/own.html#words=price%20increase"
+    "https://kuranchy.github.io/halfread/own.html#words=price%20increase"
   );
   assert.equal(
     detect.buildSearchUrl(""),
-    "https://adityakuranjekar.github.io/halfread/own.html"
+    "https://kuranchy.github.io/halfread/own.html"
   );
 });
 
@@ -231,7 +231,7 @@ test("context menu: creates item on install and opens encoded link on click", ()
   const openedUrl = fake.openedTabs[0].url;
   assert.equal(
     openedUrl,
-    `https://adityakuranjekar.github.io/halfread/own.html#words=${encodeURIComponent('"किराया" & #2 rules')}`
+    `https://kuranchy.github.io/halfread/own.html#words=${encodeURIComponent('"किराया" & #2 rules')}`
   );
   assert.equal(decodeURIComponent(openedUrl.split("#words=")[1]), '"किराया" & #2 rules');
 });
@@ -367,7 +367,7 @@ test("browser check: injects button and shadow panel on a local fake chat page",
 
     assert.ok(panel, "Shadow DOM panel should open");
     assert.equal(panel.quote, "The contract does not mention arbitration.");
-    assert.equal(panel.href, "https://adityakuranjekar.github.io/halfread/own.html#words=arbitration");
+    assert.equal(panel.href, "https://kuranchy.github.io/halfread/own.html#words=arbitration");
     assert.match(panel.boxVal, /three other wordings/i);
     assert.match(panel.boxVal, /cannot tell/i);
     assert.equal(submitted, false, "Must never send the chat message");

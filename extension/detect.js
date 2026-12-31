@@ -1,7 +1,7 @@
 (function (root) {
   "use strict";
 
-  const OWN_URL = "https://adityakuranjekar.github.io/halfread/own.html";
+  const OWN_URL = "https://kuranchy.github.io/halfread/own.html";
 
   const SITES = {
     chatgpt: "chatgpt.com",

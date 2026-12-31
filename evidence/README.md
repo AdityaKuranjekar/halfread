@@ -79,7 +79,7 @@ We published the script for test 5 while it was running. The marks and the scrip
 
 ## 6. Letting the AI say "cannot tell": 2 of 3 marks passed
 
-`q_two_lines.py`, saved answers in `q_results.json`. 80 random contracts that tests 2 and 5 did not use, the same small model, the same text each time. We changed two things: the allowed answers (yes/no, or yes/no/cannot tell) and the line from test 5. We got the idea from the first 9 texts of test 5, and [published the marks](https://github.com/AdityaKuranjekar/halfread/commit/a60d14a) before this test ran.
+`q_two_lines.py`, saved answers in `q_results.json`. 80 random contracts that tests 2 and 5 did not use, the same small model, the same text each time. We changed two things: the allowed answers (yes/no, or yes/no/cannot tell) and the line from test 5. We got the idea from the first 9 texts of test 5, and [published the marks](https://github.com/kuranchy/halfread/commit/a60d14a) before this test ran.
 
 | | Yes or no only | "Cannot tell" allowed | Only the line | Both |
 |---|---|---|---|---|

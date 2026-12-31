@@ -6,15 +6,15 @@
 
 halfread shows you what your AI missed in a document, and makes it look again.
 
-[![tests](https://github.com/AdityaKuranjekar/halfread/actions/workflows/test.yml/badge.svg)](https://github.com/AdityaKuranjekar/halfread/actions/workflows/test.yml)
+[![tests](https://github.com/kuranchy/halfread/actions/workflows/test.yml/badge.svg)](https://github.com/kuranchy/halfread/actions/workflows/test.yml)
 ![Python 3.10 or newer](https://img.shields.io/badge/python-3.10%2B-0e1420)
 ![No dependencies](https://img.shields.io/badge/dependencies-none-0e1420)
 [![MIT licence](https://img.shields.io/badge/licence-MIT-0e1420)](LICENSE)
 [![Fix merged into Stateful Swarms](https://img.shields.io/badge/fix_merged-Stateful_Swarms_%2360-c01455)](https://github.com/dl1683/irys-stateful-swarms/pull/60)
 
-[**Try it**](https://adityakuranjekar.github.io/halfread/) · [**Test your AI**](https://adityakuranjekar.github.io/halfread/test.html) · [**Check a document**](https://adityakuranjekar.github.io/halfread/own.html) · [**Add it to your AI**](https://adityakuranjekar.github.io/halfread/tools.html) · [**Results**](https://adityakuranjekar.github.io/halfread/results.html)
+[**Try it**](https://kuranchy.github.io/halfread/) · [**Test your AI**](https://kuranchy.github.io/halfread/test.html) · [**Check a document**](https://kuranchy.github.io/halfread/own.html) · [**Add it to your AI**](https://kuranchy.github.io/halfread/tools.html) · [**Results**](https://kuranchy.github.io/halfread/results.html)
 
-[![You play the AI: you get one clause, you answer, and then you see the whole contract and the part you were never given.](docs/demo.gif)](https://adityakuranjekar.github.io/halfread/)
+[![You play the AI: you get one clause, you answer, and then you see the whole contract and the part you were never given.](docs/demo.gif)](https://kuranchy.github.io/halfread/)
 
 </div>
 
@@ -39,8 +39,8 @@ We've seen this happen:
 
 | You want to... | Use | Setup |
 |---|---|---|
-| Test the AI you use | [15 questions on a made-up contract](https://adityakuranjekar.github.io/halfread/test.html) | None |
-| Find what your AI said was missing | [Search your PDF, Word or text file](https://adityakuranjekar.github.io/halfread/own.html). It stays in your browser. | None |
+| Test the AI you use | [15 questions on a made-up contract](https://kuranchy.github.io/halfread/test.html) | None |
+| Find what your AI said was missing | [Search your PDF, Word or text file](https://kuranchy.github.io/halfread/own.html). It stays in your browser. | None |
 | Get a "Check this" button in ChatGPT, Claude or Gemini | [Chrome extension](#chrome-extension) | 1 minute |
 | Make your AI look again by itself | [AI skill](#ai-skill) or [MCP server](#mcp-server) | 1 command |
 | Test a retriever or document reader you built | [Command line](#check-your-own-reader), [LangChain, LlamaIndex](#langchain-and-llamaindex) | 3 commands |
@@ -53,7 +53,7 @@ We've seen this happen:
 Before your AI says "not found", it searches again in other words and tells you what it checked.
 
 ```sh
-git clone https://github.com/AdityaKuranjekar/halfread
+git clone https://github.com/kuranchy/halfread
 mkdir -p ~/.claude/skills
 cp -r halfread/skills/halfread ~/.claude/skills/
 ```
@@ -63,7 +63,7 @@ cp -r halfread/skills/halfread ~/.claude/skills/
 Gives any MCP app two tools: `check_not_found` and `read_lines`. Ask for "exclusive" and it also tries "nowhere else", "sole" and "anyone but".
 
 ```sh
-pip install "halfread[pdf] @ git+https://github.com/AdityaKuranjekar/halfread"
+pip install "halfread[pdf] @ git+https://github.com/kuranchy/halfread"
 claude mcp add halfread -- halfread --serve --root .
 ```
 
@@ -73,7 +73,7 @@ It reads text, Markdown, Word and PDF files, and only inside the folder you choo
 
 Adds "Check this" beside replies such as "not found" in ChatGPT, Claude and Gemini. It never sends a message for you. You can also select text on any page, right-click, and choose **Check with halfread**.
 
-1. [Download the extension](https://adityakuranjekar.github.io/halfread/halfread-extension.zip) and unzip it.
+1. [Download the extension](https://kuranchy.github.io/halfread/halfread-extension.zip) and unzip it.
 2. Open `chrome://extensions` and turn on Developer mode.
 3. Choose **Load unpacked** and pick the `halfread-extension` folder.
 
@@ -88,7 +88,7 @@ You need Python 3.10 or newer. There are no extra packages or API keys.
 Try the sample reader first.
 
 ```sh
-pip install git+https://github.com/AdityaKuranjekar/halfread
+pip install git+https://github.com/kuranchy/halfread
 halfread --init
 halfread my_reader.py:read
 ```
@@ -112,9 +112,9 @@ ok      9.07 Governing Law       exactly what was asked for
 
 Add `--report result.html` to see which lines went missing. Each row is one request. Pink marks show what was left out without warning.
 
-[![The report for the original Swarms reader. For the request all, 2 of 27 lines came back and 25 are marked as missing.](docs/charts/report.png)](https://adityakuranjekar.github.io/halfread/report-before.html)
+[![The report for the original Swarms reader. For the request all, 2 of 27 lines came back and 25 are marked as missing.](docs/charts/report.png)](https://kuranchy.github.io/halfread/report-before.html)
 
-Compare the reports [before](https://adityakuranjekar.github.io/halfread/report-before.html) and [after](https://adityakuranjekar.github.io/halfread/report-after.html) our fix.
+Compare the reports [before](https://kuranchy.github.io/halfread/report-before.html) and [after](https://kuranchy.github.io/halfread/report-after.html) our fix.
 
 [Developer guide](GUIDE.md) · [Your own documents](GUIDE.md#check-with-your-own-document) · [GitHub Actions](GUIDE.md#add-it-to-your-build) · [MCP servers](GUIDE.md#check-an-mcp-server)
 
@@ -136,7 +136,7 @@ A retriever that returns only its best few chunks will usually show `SILENT` for
 
 ## What we measured
 
-[See the results page](https://adityakuranjekar.github.io/halfread/results.html) for every AI tool we tried.
+[See the results page](https://kuranchy.github.io/halfread/results.html) for every AI tool we tried.
 
 <details>
 <summary><b>How often did Swarms leave text out without warning?</b></summary>

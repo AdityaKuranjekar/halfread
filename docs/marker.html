@@ -9,8 +9,8 @@
 <meta property="og:title" content="Did your AI see the whole document?">
 <meta property="og:description" content="You’re the AI. You get one clause of a contract and one question. Can you answer it?">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://adityakuranjekar.github.io/halfread/">
-<meta property="og:image" content="https://adityakuranjekar.github.io/halfread/card.png">
+<meta property="og:url" content="https://kuranchy.github.io/halfread/">
+<meta property="og:image" content="https://kuranchy.github.io/halfread/card.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preload" href="data.js" as="script">
@@ -342,7 +342,7 @@ footer p{color:var(--grey)}
   <div>
    <p>On 510 public contracts, asking the tool for &ldquo;all&rdquo; gave back the wrong text, or only part of it, with no warning. That was 228 before our fix and 0 after.</p>
    <p>We showed a small AI parts of 62 contracts and asked about the parts it didn&rsquo;t have. It wrongly said &ldquo;no&rdquo; 94% of the time. Allowed to say &ldquo;cannot tell&rdquo;, that fell to 6%. The price was that with the whole contract, correct &ldquo;no&rdquo; answers fell from 94% to 60%.</p>
-   <p><a href="https://github.com/AdityaKuranjekar/halfread/tree/main/evidence">All the tests, including the failed ones</a></p>
+   <p><a href="https://github.com/kuranchy/halfread/tree/main/evidence">All the tests, including the failed ones</a></p>
   </div>
  </details>
 </section>
@@ -352,7 +352,7 @@ footer p{color:var(--grey)}
  <p>Run this on your reader. Your build fails if wrong text comes back with no warning.</p>
  <div class="cmd">
   <pre tabindex="0" aria-label="Install and run commands"><span>$ </span>pip install <span class="brk">\
-    </span>git+https://github.com/AdityaKuranjekar/halfread
+    </span>git+https://github.com/kuranchy/halfread
 <span>$ </span>halfread my_reader.py:read</pre>
   <button type="button" class="copy" id="copy">Copy the commands</button>
  </div>
@@ -361,8 +361,8 @@ footer p{color:var(--grey)}
 
 <footer>
  <ul>
-  <li><a href="https://github.com/AdityaKuranjekar/halfread">Code on GitHub</a></li>
-  <li><a href="https://github.com/AdityaKuranjekar/halfread/tree/main/evidence">All tests, failed ones too</a></li>
+  <li><a href="https://github.com/kuranchy/halfread">Code on GitHub</a></li>
+  <li><a href="https://github.com/kuranchy/halfread/tree/main/evidence">All tests, failed ones too</a></li>
   <li><a href="https://github.com/dl1683/irys-stateful-swarms/pull/60">Our pull request, merged</a></li>
   <li><a href="classic.html">The bug, replayed step by step</a></li>
  </ul>
@@ -547,7 +547,7 @@ $('#fix').onclick=e=>{const b=e.currentTarget,on=b.getAttribute('aria-checked')!
  marks87(on)};
 function marks87(on){$('#t1').querySelectorAll('[data-hit]').forEach(p=>p.setAttribute('stroke',on?'#131712':'#e0450f'))}
 $('#copy').onclick=e=>{const b=e.currentTarget,say=t=>{b.textContent=t;setTimeout(()=>b.textContent='Copy the commands',2000)};
- const txt='pip install git+https://github.com/AdityaKuranjekar/halfread\nhalfread my_reader.py:read';
+ const txt='pip install git+https://github.com/kuranchy/halfread\nhalfread my_reader.py:read';
  navigator.clipboard?navigator.clipboard.writeText(txt).then(()=>say('Copied'),()=>say('Select the text to copy')):say('Select the text to copy')};
 /* ALL lifts out of shALL */
 const shall=$('#shall'),lift=()=>shall.classList.add('lifted'),drop=()=>shall.classList.remove('lifted');

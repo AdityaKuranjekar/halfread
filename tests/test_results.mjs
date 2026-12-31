@@ -9,7 +9,7 @@ const data = JSON.parse(read("results.json"));
 const html = read("results.html");
 const js = read("results.js");
 const readme = read("evidence/README.md", new URL("../", import.meta.url));
-const repo = "https://github.com/AdityaKuranjekar/halfread/blob/main/evidence/README.md#";
+const repo = "https://github.com/kuranchy/halfread/blob/main/evidence/README.md#";
 const KEYS = ["id", "date", "group", "tool", "setting", "document", "contracts", "runs", "found", "total", "wrong_not_there", "cannot_tell", "made_up", "evidence", "evidence_row"];
 const sections = { section11: "## 11.", section12: "## 12.", section13: "## 13." };
 const slug = (heading) => heading.replace(/^#+\s*/, "").toLowerCase().replace(/[^a-z0-9 -]/g, "").trim().replace(/ /g, "-");
@@ -71,7 +71,7 @@ test("the table in the page shows the same rows as the JSON", () => {
 
 test("every evidence link is well formed and points at a real heading", () => {
   const headings = new Set(readme.split("\n").filter((l) => l.startsWith("## ")).map(slug));
-  const links = [...html.matchAll(/href="(https:\/\/github\.com\/AdityaKuranjekar\/halfread\/blob\/main\/evidence\/README\.md#[^"]+)"/g)].map((m) => m[1]);
+  const links = [...html.matchAll(/href="(https:\/\/github\.com\/kuranchy\/halfread\/blob\/main\/evidence\/README\.md#[^"]+)"/g)].map((m) => m[1]);
   assert.ok(links.length >= 3);
   for (const link of links) {
     const url = new URL(link);
@@ -87,7 +87,7 @@ test("the add-your-result links are well formed", () => {
   const test_page = new URL("test.html", docs);
   assert.ok(html.includes('href="test.html"'));
   assert.ok(readFileSync(test_page, "utf8").length > 0);
-  const issue = [...html.matchAll(/href="(https:\/\/github\.com\/AdityaKuranjekar\/halfread\/issues\/new\?[^"]+)"/g)].map((m) => new URL(m[1].replace(/&amp;/g, "&")));
+  const issue = [...html.matchAll(/href="(https:\/\/github\.com\/kuranchy\/halfread\/issues\/new\?[^"]+)"/g)].map((m) => new URL(m[1].replace(/&amp;/g, "&")));
   assert.equal(issue.length, 1);
   const body = issue[0].searchParams.get("body");
   assert.ok(issue[0].searchParams.get("title"));
@@ -99,7 +99,7 @@ test("the page keeps to the house rules", () => {
     assert.ok(!text.includes("\u2014"), "no em dash");
     assert.ok(!/chatgpt/i.test(text), "no ChatGPT");
     assert.ok(!text.includes("innerHTML"), "no innerHTML");
-    assert.ok(!/(?:src|href)="(?:https?:)?\/\/(?!github\.com|adityakuranjekar\.github\.io)/.test(html), "nothing loaded from other sites");
+    assert.ok(!/(?:src|href)="(?:https?:)?\/\/(?!github\.com|kuranchy\.github\.io)/.test(html), "nothing loaded from other sites");
   }
   assert.ok(html.includes("prefers-reduced-motion"));
   assert.ok(html.includes('<meta name="viewport" content="width=device-width, initial-scale=1">'));
