@@ -1,4 +1,5 @@
-import { plant, ask, check, find, mainWords } from "./own.js";
+import { plant, ask, check, find, mainWords, related, hashWords, loadOptions, saveOptions } from "./own.js";
+import { WORDS } from "./words.js";
 import { toDocx, fromDocx } from "./docx.js";
 import { mascot } from "./mascot.js";
 import { fromPdf } from "./pdf.js";
@@ -7,6 +8,30 @@ import { stepper } from "./steps.js";
 const $ = (id) => document.getElementById(id);
 let planted = null, name = "document";
 let loaded = "", unlisted = null, places = []; // for the search box, which needs no test first
+
+const options = loadOptions();
+for (const key of ["related", "whole"]) {
+  const box = $(`opt-${key}`);
+  box.defaultChecked = box.checked = options[key]; // the default too, so a form reset keeps the choice
+  box.addEventListener("change", () => {
+    box.defaultChecked = options[key] = box.checked;
+    saveOptions(options);
+    if ($("found").textContent) search();
+  });
+}
+let wanted = ""; // words from the link, looked for once a document is ready
+function fromLink() {
+  wanted = hashWords(location.hash);
+  if (!wanted) return say("waiting-words", "");
+  if (loaded) return searchWanted();
+  say("waiting-words", `We’ll look for “${wanted}”. Choose your file.`);
+}
+function searchWanted() {
+  $("missing").value = wanted;
+  wanted = "";
+  say("waiting-words", "");
+  search();
+}
 
 // The marks test survives a reload of this tab: the marks and a few words after each, never the whole document.
 const KEEP = "halfread-own";
@@ -75,6 +100,7 @@ function use(text, title, starts) {
     loadedView(title);
     $("pasting").open = false;
     $("said").textContent = `${title} is ready to search. Searching ${title}`;
+    if (wanted) searchWanted();
   }
   $("marks").hidden = !loaded;
   try {
@@ -172,6 +198,9 @@ function clearSearch() {
   $("others").replaceChildren();
   $("hits").replaceChildren();
   $("more").hidden = true;
+  $("related").hidden = true;
+  $("related-words").replaceChildren();
+  $("related-hits").replaceChildren();
 }
 // The nearest reading mark before a place. It is only mentioned once an answer has been checked.
 function markNote(at) {
@@ -194,26 +223,44 @@ function showPlaces(count) {
   }));
   $("more").hidden = $("hits").children.length >= places.length;
 }
+function wordButton(word, label) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.textContent = label;
+  button.setAttribute("aria-label", `Search for ${label}`);
+  button.addEventListener("click", () => {
+    $("missing").value = word;
+    search();
+    $("missing").focus();
+  });
+  return button;
+}
+// Other words from the shared list: shown after their own words, and always named as different words
+function showRelated(r) {
+  if (!r.places.length) return;
+  $("related-words").replaceChildren(...r.words.map(({ word, count }) => wordButton(word, `${word} (${count})`)));
+  $("related-hits").replaceChildren(...r.places.slice(0, 3).map((p) => {
+    const li = document.createElement("li"), where = document.createElement("span"), mark = document.createElement("mark");
+    const percent = Math.round(p.at * 100);
+    where.className = "note";
+    where.textContent = `Related word “${p.word}”. ${p.page ? `Page ${p.page}` : percent < 1 ? "At the start" : `About ${percent}% of the way through`}`;
+    mark.textContent = p.match;
+    li.append(where, document.createElement("br"), `…${p.before}`, mark, `${p.after}…`);
+    return li;
+  }));
+  $("related").hidden = false;
+}
 function suggest(intro, words, counts) {
   if (!words.length) return;
-  $("others").replaceChildren(intro, ...words.map((word) => {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.textContent = Object.hasOwn(counts, word) ? `${word} (${counts[word]})` : word;
-    button.setAttribute("aria-label", `Search for ${button.textContent}`);
-    button.addEventListener("click", () => {
-      $("missing").value = word;
-      search();
-      $("missing").focus();
-    });
-    return button;
-  }));
+  $("others").replaceChildren(intro, ...words.map((word) => wordButton(word, Object.hasOwn(counts, word) ? `${word} (${counts[word]})` : word)));
 }
 function search() {
   clearSearch();
   const query = $("missing").value.trim();
   if (!query) return void ($("found").textContent = "Type a word or a short phrase first.");
-  const r = find(loaded, query, pages);
+  const r = find(loaded, query, pages, { whole: options.whole });
+  const near = options.related ? related(loaded, query, WORDS, pages, r.places) : { words: [], places: [] };
+  showRelated(near);
   if (r.total) {
     places = r.places;
     $("found").textContent = `We found “${query}” ${r.total === 1 ? "once" : `${r.total.toLocaleString("en-US")} times`}.`;
@@ -221,7 +268,7 @@ function search() {
   }
   $("found").textContent = [
     `We couldn’t find “${query}”.`,
-    "The document may use different words.",
+    near.places.length ? "We did find related words. They’re not what you typed." : "The document may use different words.",
     r.inside.length ? "We found those letters inside longer words." : "",
     pages ? $("skipped").textContent : word ? "We skipped headers, footnotes and hidden text in this Word file." : "",
   ].filter(Boolean).join(" ");
@@ -286,6 +333,9 @@ for (const type of ["dragover", "drop"]) $("drop").addEventListener(type, (event
   $("file").files = event.dataTransfer.files;
   $("file").dispatchEvent(new Event("change"));
 });
+
+addEventListener("hashchange", fromLink);
+fromLink();
 
 // back after a reload, on the step the person had reached
 try {

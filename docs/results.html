@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Results | halfread</title>
+<meta name="description" content="What happened when we tested real AI tools on made-up contracts. A few runs, not a ranking.">
+<meta property="og:title" content="What happened when we tested real AI tools">
+<meta property="og:description" content="A few runs on invented contracts. Not a ranking.">
+<meta property="og:image" content="https://adityakuranjekar.github.io/halfread/card.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="anek.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="atkinson.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<style>
+  .results { max-width: none; }
+  .controls { display: flex; flex-wrap: wrap; gap: 12px 24px; margin: 28px 0 16px; }
+  .controls label { display: grid; gap: 6px; font-weight: 700; }
+  .controls select { min-height: 48px; font: inherit; font-weight: 400; color: inherit; border: 2px solid var(--edge); border-radius: 14px; background: var(--paper); padding: 8px 12px; }
+  .results table { font-size: 15px; margin-top: 8px; }
+  .results th, .results td { text-align: left; vertical-align: top; padding: 10px 12px 10px 0; border-bottom: 1px solid var(--line); }
+  .results th { font-weight: 700; color: var(--grey); }
+  .results td.num, .results th.num { white-space: nowrap; }
+  .bar { display: block; width: 110px; height: 10px; border-radius: 5px; background: var(--mist); overflow: hidden; margin-bottom: 4px; }
+  .bar > span { display: block; height: 100%; background: var(--ink); }
+  .results tr[hidden] { display: none; }
+  .results .gone { color: var(--grey); }
+  .notes { margin-top: 20px; color: var(--grey); font-size: 16px; }
+  .notes > * + * { margin-top: 10px; }
+  .add { margin-top: 40px; }
+  .add .row { margin-top: 16px; }
+  .add a.button { display: inline-flex; align-items: center; min-height: 48px; padding: 15px 20px; border-radius: 14px; background: var(--ink); color: #fff; font-weight: 700; text-decoration: none; }
+  .add a.button:hover { background: var(--pinkd); }
+  .add a.button.quiet { background: var(--paper); color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); }
+  .add a.button.quiet:hover { background: var(--mist); }
+  @media (prefers-reduced-motion: reduce) { :root { scroll-behavior: auto; } *, *::before, *::after { transition: none !important; animation: none !important; } }
+</style>
+<script>document.documentElement.classList.add("js")</script>
+</head>
+<body>
+<nav>
+  <a class="mark" href="index.html">half<span>read</span></a>
+</nav>
+<main class="results">
+  <header>
+    <h1>What happened when we tested real AI tools</h1>
+    <p class="lede">A few runs, on invented contracts. This is not a ranking.</p>
+  </header>
+  <div class="notes">
+    <p>Each row is one tool or setting, run once on each of six made-up contracts. The numbers are copied from our evidence. Rows are in date order, not by score.</p>
+    <p>The Ollama chat was set up so that the contract did not fit the model’s window at 8192 tokens.</p>
+    <p>Claude Code drove the runs in its rows, so those rows are not an outside check.</p>
+  </div>
+
+  <div class="controls">
+    <label>Tool
+      <select id="tool">
+        <option value="all">All tools</option>
+        <option value="Codex">Codex</option>
+        <option value="Antigravity">Antigravity</option>
+        <option value="Claude Code">Claude Code</option>
+        <option value="Ollama">Ollama</option>
+      </select>
+    </label>
+    <label>Order
+      <select id="order">
+        <option value="date">By date</option>
+        <option value="found">By facts found</option>
+      </select>
+    </label>
+  </div>
+
+  <div class="scroll">
+    <table>
+      <caption class="sr">Results of each run, one row each</caption>
+      <thead>
+        <tr>
+          <th scope="col">Date</th>
+          <th scope="col">Tool</th>
+          <th scope="col">Setting</th>
+          <th scope="col">Document</th>
+          <th scope="col">Runs</th>
+          <th scope="col">Facts found</th>
+          <th scope="col">Said “not in the contract” wrongly</th>
+          <th scope="col">Said “cannot tell”</th>
+          <th scope="col">Made up</th>
+          <th scope="col">Evidence</th>
+        </tr>
+      </thead>
+      <tbody id="rows">
+        <tr data-group="Codex" data-found="70" data-total="72">
+          <td class="num">2026-12-26</td>
+          <td>Codex (gpt-6.2-sol)</td>
+          <td>Low effort</td>
+          <td>250 pages</td>
+          <td>6 (one each)</td>
+          <td class="num"><span class="bar" aria-hidden="true"><span style="width: 97.2%"></span></span>70 of 72</td>
+          <td>2</td>
+          <td>0</td>
+          <td>0 of 18</td>
+          <td><a href="https://github.com/AdityaKuranjekar/halfread/blob/main/evidence/README.md#11-two-ai-tools-on-250-page-contracts">Section 11</a></td>
+        </tr>
+        <tr data-group="Codex" data-found="72" data-total="72">
+          <td class="num">2026-12-26</td>
+          <td>Codex (gpt-6.2-sol)</td>
+          <td>Medium effort</td>
+          <td>250 pages</td>
+          <td>6 (one each)</td>
+          <td class="num"><span class="bar" aria-hidden="true"><span style="width: 100%"></span></span>72 of 72</td>
+          <td>0</td>
+          <td>0</td>
+          <td>0 of 18</td>
+          <td><a href="https://github.com/AdityaKuranjekar/halfread/blob/main/evidence/README.md#11-two-ai-tools-on-250-page-contracts">Section 11</a></td>
+        </tr>
+        <tr data-group="Antigravity" data-found="72" data-total="72">
+          <td class="num">2026-12-26</td>
+          <td>Antigravity</td>
+          <td>Its default model</td>
+          <td>250 pages</td>
+          <td>6 (one each)</td>
+          <td class="num"><span class="bar" aria-hidden="true"><span style="width: 100%"></span></span>72 of 72</td>
+          <td>0</td>
+          <td>0</td>
+          <td>0 of 18</td>
+          <td><a href="https://github.com/AdityaKuranjekar/halfread/blob/main/evidence/README.md#11-two-ai-tools-on-250-page-contracts">Section 11</a></td>
+        </tr>
+        <tr data-group="Claude Code" data-found="72" data-total="72">
+          <td class="num">2026-12-26</td>
+          <td>Claude Code 2.1.358</td>
+          <td>haiku (claude-haiku-5-5)</td>
+          <td>250 pages</td>
+          <td>6 (one each)</td>
+          <td class="num"><span class="bar" aria-hidden="true"><span style="width: 100%"></span></span>72 of 72</td>
+          <td>0</td>
+          <td>0</td>
+          <td>0 of 18</td>
+          <td><a href="https://github.com/AdityaKuranjekar/halfread/blob/main/evidence/README.md#12-a-local-model-through-ollama-and-claude-code">Section 12</a></td>
+        </tr>
+        <tr data-group="Claude Code" data-found="72" data-total="72">
+          <td class="num">2026-12-26</td>
+          <td>Claude Code 2.1.358</td>
+          <td>sonnet (claude-sonnet-5-6)</td>
+          <td>250 pages</td>
+          <td>6 (one each)</td>
+          <td class="num"><span class="bar" aria-hidden="true"><span style="width: 100%"></span></span>72 of 72</td>
+          <td>0</td>
+          <td>0</td>
+          <td>0 of 18</td>
+          <td><a href="https://github.com/AdityaKuranjekar/halfread/blob/main/evidence/README.md#12-a-local-model-through-ollama-and-claude-code">Section 12</a></td>
+        </tr>
+        <tr data-group="Ollama" data-found="0" data-total="72">
+          <td class="num">2026-12-27</td>
+          <td>Ollama 0.40.25, qwen3.5:4b</td>
+          <td>Chat, context 8192</td>
+          <td>10 pages</td>
+          <td>6 (one each)</td>
+          <td class="num"><span class="bar" aria-hidden="true"><span style="width: 0%"></span></span>0 of 72</td>
+          <td>All 6 replies, 1 to 15 times each</td>
+          <td>Not counted</td>
+          <td>0 of 18</td>
+          <td><a href="https://github.com/AdityaKuranjekar/halfread/blob/main/evidence/README.md#13-a-contract-pasted-earlier-in-a-chat-ollama-dropped-it-without-a-word">Section 13</a></td>
+        </tr>
+        <tr data-group="Ollama" data-found="72" data-total="72">
+          <td class="num">2026-12-27</td>
+          <td>Ollama 0.40.25, qwen3.5:4b</td>
+          <td>Same chat, context 16384</td>
+          <td>10 pages</td>
+          <td>6 (one each)</td>
+          <td class="num"><span class="bar" aria-hidden="true"><span style="width: 100%"></span></span>72 of 72</td>
+          <td>Not reported</td>
+          <td>Not reported</td>
+          <td>1 of 18</td>
+          <td><a href="https://github.com/AdityaKuranjekar/halfread/blob/main/evidence/README.md#13-a-contract-pasted-earlier-in-a-chat-ollama-dropped-it-without-a-word">Section 13</a></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note" id="none" role="status"></p>
+
+  <section class="add" aria-labelledby="add-head">
+    <h2 id="add-head">Add your result</h2>
+    <p class="lede">Run the test on your own AI. It takes a few minutes.</p>
+    <p class="row">
+      <a class="button" href="test.html">Take the test</a>
+      <a class="button quiet" href="https://github.com/AdityaKuranjekar/halfread/issues/new?title=My%20test%20result&amp;body=Contract%20number%20(for%20example%20HR-20001-X)%3A%0ATool%20and%20version%3A%0ASetting%20or%20model%3A%0ADate%3A%0AYour%20AI%20reply%3A%20paste%20the%20whole%20reply%2C%20or%20say%20why%20you%20cannot%20share%20it.%0A%0AGitHub%20issues%20are%20public.%20Do%20not%20add%20anything%20private." target="_blank" rel="noopener">Post it as a GitHub issue</a>
+    </p>
+    <p class="note">GitHub needs a free account. The issue is public, so do not add anything private.</p>
+  </section>
+</main>
+<script type="module" src="results.js"></script>
+</body>
+</html>
